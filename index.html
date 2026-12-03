@@ -52,6 +52,21 @@
     .ficha ul,.ficha ol{padding-inline-start:20px}
     .ficha li{margin-bottom:5px}
     .ficha figcaption{font-size:13px;margin:4px 0 0}.ficha figure{margin:0}
+    .perfil-especie{max-width:520px;margin-inline:auto}
+    .nome-cientifico{color:#496476;margin-top:3px}
+    .foto-especie img{height:clamp(112px,19vh,164px);object-fit:cover;object-position:center 52%;margin-top:10px}
+    .foto-especie figcaption{font-size:12px;color:#496476}
+    .porte-especie{margin:12px 0 6px;padding:8px 0 10px;border-bottom:1px solid var(--linha)}
+    .porte-especie strong{color:var(--azul);font:700 22px/1.15 "DM Sans",system-ui,sans-serif}
+    .regua-especie{display:block;height:10px;margin-top:6px;border-inline:2px solid #146bb3;border-bottom:2px solid #146bb3;background:linear-gradient(to right,transparent 23%,#8ab3d2 23% 25%,transparent 25% 48%,#8ab3d2 48% 50%,transparent 50% 73%,#8ab3d2 73% 75%,transparent 75%) bottom / 100% 5px no-repeat}
+    .traco-especie{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--linha)}
+    .traco-especie svg{width:62px;height:40px;border-radius:8px;background:#eaf4f8;color:#124c80}
+    .traco-especie strong{font-weight:700;color:var(--azul)}
+    .traco-especie p,.aviso-especie p{margin:2px 0 0}
+    .aviso-especie{margin-top:12px;padding:8px 10px;border-left:3px solid #947040;background:#f8f4ed;border-radius:0 8px 8px 0}
+    .aviso-especie strong{color:#613a20}
+    .fontes-especie{margin-top:10px;font-size:14px}
+    .fontes-especie summary{width:fit-content;min-height:38px;display:list-item;padding:8px 0;color:var(--azul);font-weight:700;cursor:pointer}
     .mapa-acoes{position:absolute;z-index:1;top:13px;inset-inline:15px;display:grid;gap:9px;justify-items:end;pointer-events:none}
     .mapa-acoes>*{pointer-events:auto}
     .busca{display:flex;width:100%;min-height:44px;background:white;box-shadow:0 2px 10px #18344735;border-radius:24px;overflow:hidden}
@@ -108,9 +123,9 @@
     <symbol id="icone-camadas" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
     <symbol id="icone-geo" viewBox="0 0 24 24"><path d="M2.5 18.5 9 6l5.5 9 2.5-4 4.5 7.5zM7 10l2 1.5 2-1.5"/></symbol>
     <symbol id="icone-localizar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></symbol>
-    <symbol id="icone-mar" viewBox="0 0 24 24"><path fill="currentColor" d="M2 6c2 0 2.5-2 5-2s3 2 5 2 2.5-2 5-2 3 2 5 2v2.5c-2.5 0-3-2-5-2s-2.5 2-5 2-3-2-5-2-2.5 2-5 2zm0 5.5c2 0 2.5-2 5-2s3 2 5 2 2.5-2 5-2 3 2 5 2V14c-2.5 0-3-2-5-2s-2.5 2-5 2-3-2-5-2-2.5 2-5 2zm0 5.5c2 0 2.5-2 5-2s3 2 5 2 2.5-2 5-2 3 2 5 2v2.5c-2.5 0-3-2-5-2s-2.5 2-5 2-3-2-5-2-2.5 2-5 2z"/></symbol>
-    <symbol id="icone-caso" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2a8.5 8.5 0 0 0-8.5 8.5c0 5 8.5 11.5 8.5 11.5s8.5-6.5 8.5-11.5A8.5 8.5 0 0 0 12 2zm0 4a2.2 2.2 0 1 0 0 4.4A2.2 2.2 0 0 0 12 6zm0 5.5c-2.4 0-4.2 1.6-4.2 3.5h8.4c0-1.9-1.8-3.5-4.2-3.5z"/></symbol>
-    <symbol id="icone-especie" viewBox="0 0 24 24"><path fill="currentColor" d="M2 6c1.7 0 3.8 1 5.2 2.6a14 14 0 0 1 4.2-1.1c.7-1.6 2-3.6 3.4-4.5l1 4.6c3 .5 5.3 1.9 7.2 4.2-2 .9-4.2 1.4-6.4 1.6l-3 3.5-.1-3.6c-2.4-.2-4.5-.8-6.3-1.8C5.8 13.2 3.7 14 2 14c.5-2.1 1.5-3.3 2.4-4C3.4 9.3 2.5 8 2 6z"/></symbol>
+    <symbol id="icone-mar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.8c2.4 0 2.6-1.8 5-1.8s2.6 1.8 5 1.8S14.6 5 17 5s2.6 1.8 5 1.8"/><path d="M2 12c5.2 0 5.4 4 10 4s4.8-4 10-4M2 17.5c5.2 0 5.4 4 10 4s4.8-4 10-4"/></g></symbol>
+    <symbol id="icone-caso" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.85 3.1a1.3 1.3 0 0 1 2.3 0l7.1 12.4a1.3 1.3 0 0 1-1.1 2H4.85a1.3 1.3 0 0 1-1.1-2zM12 7.6v4.1M2 21c2.4 0 2.6-1 5-1s2.6 1 5 1 2.6-1 5-1 2.6 1 5 1"/></g><circle cx="12" cy="14.55" r="1" fill="currentColor"/></symbol>
+    <symbol id="icone-especie" viewBox="0 0 24 24"><path fill="currentColor" d="M.8 8.4c2.4.3 3.8 1.5 5.2 3 1.3-.9 2.7-1.7 4.3-2.2A12 12 0 0 1 14.8 4l.5 4.5c3.5.2 6.4 1.6 8 3.9-1.8 1.7-4.5 2.6-7.8 2.7L12 19l-.3-4.2c-2.2-.2-4.1-.7-5.7-1.7C4.6 15 3.2 16.2 1 16.5l1.8-4.1z"/><circle cx="19.55" cy="11.65" r=".8" fill="#eaf4f8"/></symbol>
   </defs></svg>
   <header>
     <img src="logo-radar-tubarao-pe-proposta-02.png" alt="Radar Tubarão PE">
@@ -198,15 +213,34 @@
         <p><b>Localização</b> · Posição ilustrativa</p>
         <p>Exemplo de como a ficha pode apresentar o local documentado, a data e a fonte de um incidente histórico.</p>
         <p><a href="${cemit}" target="_blank" rel="noopener">Consultar portal oficial do CEMIT</a></p>`,
-      especie: `<h2>Tubarão-tigre</h2><p><i>Galeocerdo cuvier</i> · registro científico regional</p>
-        <figure><img src="https://upload.wikimedia.org/wikipedia/commons/3/39/Tiger_shark.jpg" alt="Tubarão-tigre fotografado em águas das Bahamas">
-        <figcaption>Foto de identificação nas Bahamas · <a href="https://commons.wikimedia.org/wiki/File:Tiger_shark.jpg" target="_blank" rel="noopener">Albert Kok</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></figcaption></figure>
-        <ul><li><b>Porte.</b> Até cerca de 5,5 m, segundo o guia da NOAA.</li>
-        <li><b>Identificação.</b> Focinho largo e faixas mais visíveis nos animais jovens.</li>
-        <li><b>Habitat.</b> Águas costeiras e plataforma continental.</li>
-        <li><b>Interações com pessoas.</b> A espécie é apontada na literatura entre as envolvidas em incidentes na Região Metropolitana do Recife.</li></ul>
-        <p class="nota">O símbolo fica em posição ilustrativa. A pesquisa documenta a espécie no litoral pernambucano. A posição serve para testar a navegação.</p>
-        <p><a href="https://repositorio.ufc.br/ri/handle/riufc/54448" target="_blank" rel="noopener">Estudo no litoral de Pernambuco</a> · <a href="https://www.fisheries.noaa.gov/new-england-mid-atlantic/atlantic-highly-migratory-species/shark-identification-cooperative-shark-0" target="_blank" rel="noopener">Guia da NOAA</a></p>`
+      especie: `<article class="perfil-especie">
+        <h2>Tubarão-tigre</h2><p class="nome-cientifico"><i>Galeocerdo cuvier</i></p>
+        <figure class="foto-especie">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/3/39/Tiger_shark.jpg" alt="Tubarão-tigre nas Bahamas, com focinho largo e faixas escuras nas laterais">
+          <figcaption>Foto nas Bahamas · Albert Kok</figcaption>
+        </figure>
+        <div class="porte-especie"><span>Porte</span> <strong>Até cerca de 5,5 m</strong><span class="regua-especie" aria-hidden="true"></span></div>
+        <div class="traco-especie">
+          <svg viewBox="0 0 62 40" aria-hidden="true"><path d="M4 13c7 1 10 3 13 6 3-2 6-4 11-5l8-8 1 8c11 0 19 3 22 9-5 3-13 4-23 4l-7 6-1-7c-4-.3-8-1.7-11-3-4 3-8 4-13 5l4-8z" fill="#86b8ce"/><path d="m27 16 2 6m5-7 2 7m5-7 2 6m5-5 2 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="52" cy="22" r="1" fill="currentColor"/></svg>
+          <div><strong>Como reconhecer</strong><p>Focinho largo e listras escuras mais visíveis nos jovens.</p></div>
+        </div>
+        <div class="traco-especie">
+          <svg viewBox="0 0 62 40" aria-hidden="true"><path d="M0 16h62v24H0z" fill="#8bd4dc"/><path d="M0 29h62v11H0z" fill="#4e98be"/><path d="M0 9h10l12 10 15 3 10 4 9 14H0z" fill="#d8ba85"/><path d="M21 19l16 3 10 4 9 14" fill="none" stroke="#916147" stroke-width="1.5"/><path d="M23 15h12m7 0h16" stroke="#207caa" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <div><strong>Onde vive</strong><p>No mar, perto das praias e em águas mais afastadas, inclusive ao redor de ilhas.</p></div>
+        </div>
+        <div class="aviso-especie"><strong>Encontros com pessoas</strong>
+          <p>Pode atacar pessoas e causar ferimentos graves. Confundir uma pessoa com uma presa é uma hipótese em alguns casos.</p>
+        </div>
+        <p class="nota">O ponto no mapa é ilustrativo.</p>
+        <details class="fontes-especie"><summary>Fontes e créditos</summary>
+          <ul>
+            <li><a href="https://www.fisheries.noaa.gov/new-england-mid-atlantic/atlantic-highly-migratory-species/shark-identification-cooperative-shark-0" target="_blank" rel="noopener">NOAA · identificação e porte</a></li>
+            <li><a href="https://www.floridamuseum.ufl.edu/shark-attacks/odds/how-where-when/" target="_blank" rel="noopener">International Shark Attack File · mordidas</a></li>
+            <li><a href="https://pubmed.ncbi.nlm.nih.gov/24068092/" target="_blank" rel="noopener">Estudo da espécie no Nordeste</a></li>
+            <li><a href="https://commons.wikimedia.org/wiki/File:Tiger_shark.jpg" target="_blank" rel="noopener">Foto de Albert Kok</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a> · enquadramento recortado</li>
+          </ul>
+        </details>
+      </article>`
     };
 
     function enquadrar(){
