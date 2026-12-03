@@ -132,7 +132,7 @@
     .acoes-barraca a{display:inline-flex;align-items:center;text-decoration:none}
     .acoes-barraca .rota{color:white;background:var(--azul)}
     @media(max-width:500px){.cartoes .simbolo{width:42px;height:42px;border-radius:12px}.cartoes .simbolo svg{width:26px;height:26px}.cartoes .cartao strong{font-size:11px}}
-    @media(max-width:370px){.cartoes{gap:4px}.cartao{padding-inline:2px}.cartoes .simbolo{width:38px;height:38px}.cartoes .cartao strong{font-size:10px}}
+    @media(max-width:370px){.cartoes{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.cartao{min-height:78px;padding:4px 2px}.cartoes .simbolo{width:38px;height:38px}}
     .flutuante{display:grid;place-items:center;width:45px;height:45px;padding:0;border-radius:50%;border:2px solid #0001;box-shadow:0 3px 8px #182b4650}
     .flutuante svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
     #abrir{border-radius:50%;border-color:#0001;background:#b9245b;box-shadow:0 3px 8px #182b4650}
