@@ -939,7 +939,7 @@
           L.circle(centro,{radius:coords.accuracy,color:'#146bb3',weight:1,fillOpacity:.16,interactive:false}).addTo(minhaPosicao);
           L.circleMarker(centro,{radius:8,color:'#fff',weight:3,fillColor:'#146bb3',fillOpacity:1})
             .bindTooltip('Minha localização').addTo(minhaPosicao);
-          mapa.setView(centro,coords.accuracy <= 100 ? 18 : 16);
+          mapa.fitBounds(L.latLng(centro).toBounds(6000),{padding:[20,20],maxZoom:15});
           informarLocalizacao('Precisão estimada: ' + Math.ceil(coords.accuracy) + ' m');
           localizar.disabled = false;
         },
