@@ -120,6 +120,16 @@
     .especie{--tom:var(--verde);--luz:#21ad98}
     .banho{--tom:#126382;--luz:#36a4bb}
     .barracas{--tom:#68531b;--luz:#c09439}
+    .seguranca{--tom:#8f3631;--luz:#d56d58}
+    .estrutura{--tom:#345b82;--luz:#77a4cc}
+    .acesso{--tom:#306454;--luz:#61ab8e}
+    .ponto-interdicao{--tom:#931d34;--luz:#d66172}
+    .ponto-guarda{--tom:#944d14;--luz:#d79350}
+    .ficha-servicos .linha-ficha svg{padding:6px 18px;box-sizing:border-box}
+    .ficha-servicos .barraca-item svg{padding:5px 11px}
+    .ficha-servicos .lista-barracas{margin-top:12px}
+    .ficha-servicos .emergencia{border-color:#edc4ca;color:#821f36}
+    @media(min-width:371px) and (max-width:440px){.cartoes .cartao strong{overflow-wrap:anywhere;min-width:0}}
     .filtro-barracas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
     .filtro-barracas label{min-width:0;font-weight:700;color:var(--azul)}
     .filtro-barracas :is(input,select){display:block;width:100%;min-width:0;min-height:44px;margin-top:3px;border:1px solid var(--linha);border-radius:9px;background:white;color:var(--texto);font:inherit;padding:6px 9px}
@@ -166,6 +176,13 @@
     <symbol id="icone-especie" viewBox="0 0 24 24"><path fill="currentColor" d="M.8 8.4c2.4.3 3.8 1.5 5.2 3 1.3-.9 2.7-1.7 4.3-2.2A12 12 0 0 1 14.8 4l.5 4.5c3.5.2 6.4 1.6 8 3.9-1.8 1.7-4.5 2.6-7.8 2.7L12 19l-.3-4.2c-2.2-.2-4.1-.7-5.7-1.7C4.6 15 3.2 16.2 1 16.5l1.8-4.1z"/><circle cx="19.55" cy="11.65" r=".8" fill="#eaf4f8"/></symbol>
     <symbol id="icone-banho" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 13h13a3 3 0 0 0 .3-6 4 4 0 0 0-7.5-.1A3.1 3.1 0 0 0 4 13Z"/><path d="M2 18c2.5 0 2.7-1.4 5-1.4s2.7 1.4 5 1.4 2.7-1.4 5-1.4 2.5 1.4 5 1.4M2 22c2.5 0 2.7-1.4 5-1.4s2.7 1.4 5 1.4 2.7-1.4 5-1.4 2.5 1.4 5 1.4"/></g></symbol>
     <symbol id="icone-barracas" viewBox="0 0 24 24"><path fill="currentColor" d="M2 12a10 10 0 0 1 20 0h-3.2a2.2 2.2 0 0 0-4.4 0H10a2.2 2.2 0 0 0-4.4 0Z"/><path d="M12 12v8M7 21h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 9q1-4 4-6 3 2 4 6" fill="none" stroke="#fff" stroke-opacity=".65" stroke-linecap="round"/></symbol>
+    <symbol id="icone-seguranca" viewBox="0 0 24 24"><path fill="currentColor" d="M10.2 3a2 2 0 0 1 3.6 0L22 18a2 2 0 0 1-1.8 3H3.8A2 2 0 0 1 2 18Z"/><path stroke="#fff" stroke-width="2" stroke-linecap="round" d="M12 8v5m0 4h.01"/></symbol>
+    <symbol id="icone-interdicao" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="m6 6 12 12" stroke="currentColor" stroke-width="3"/></symbol>
+    <symbol id="icone-guarda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="5"/><path d="m6 6 3 3m6 6 3 3m0-12-3 3m-6 6-3 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icone-estrutura" viewBox="0 0 24 24"><path fill="currentColor" d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M10 21v-7h4v7M6 12h2m8 0h2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="icone-chuveiro" viewBox="0 0 24 24"><path d="M4 21V8a5 5 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path fill="currentColor" d="M10 10a4 4 0 0 1 8 0Z"/><path d="M11 13v1m3-1v2m3-2v1m-6 3v1m3 0v2m3-3v1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="icone-acesso" viewBox="0 0 24 24"><circle cx="11" cy="4" r="2.5" fill="currentColor"/><path d="m11 8 1 7h6l2 4h2M12 11h4M8 11a5 5 0 1 0 6 7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icone-rampa" viewBox="0 0 24 24"><path d="M3 19h18V8Z" fill="currentColor"/><path d="m5 12 9-5m-5 0 5-1-1 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="fig-barraca" viewBox="0 0 62 40"><path fill="#a9dbe4" d="M0 23q15-5 30 0t32 0v17H0Z"/><path fill="#f0d8a8" d="M0 33q13-6 30-2t32-1v10H0Z"/><path d="M31 19v15" stroke="#594d39" stroke-width="2"/><path fill="#16668d" d="M12 20a19 19 0 0 1 38 0Z"/><path fill="#fff7da" d="M23 20c1-10 6-17 8-18 3 2 7 9 8 18Z"/></symbol>
     <symbol id="fig-cardapio" viewBox="0 0 62 40"><rect x="17" y="5" width="28" height="30" rx="4" fill="#397da1"/><path d="M24 13h14m-14 6h14m-14 6h9" stroke="#f5fbff" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="fig-profundidade" viewBox="0 0 62 40"><path d="M0 10h62v30H0z" fill="#8ed6df"/><path d="M0 23h62v17H0z" fill="#569cbe"/><path d="M0 15h12l14 10 18 5 13 10H0z" fill="#d5b782"/><path d="M49 12v15m-3-12 3-3 3 3m-6 9 3 3 3-3" fill="none" stroke="#124c80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -221,6 +238,9 @@
           <button type="button" class="cartao" data-camada="especie" aria-label="Espécies de tubarão" aria-pressed="false"><span class="simbolo especie" aria-hidden="true"><svg><use href="#icone-especie"/></svg></span><strong>Espécies<br>de tubarão</strong></button>
           <button type="button" class="cartao" data-camada="banho" aria-label="Condições para banho" aria-pressed="false"><span class="simbolo banho" aria-hidden="true"><svg><use href="#icone-banho"/></svg></span><strong>Condições<br>para banho</strong></button>
           <button type="button" class="cartao" data-camada="barracas" aria-label="Barracas de praia" aria-pressed="false"><span class="simbolo barracas" aria-hidden="true"><svg><use href="#icone-barracas"/></svg></span><strong>Barracas<br>de praia</strong></button>
+          <button type="button" class="cartao" data-camada="seguranca" aria-label="Sinalização e guarda-vidas" aria-pressed="false"><span class="simbolo seguranca" aria-hidden="true"><svg><use href="#icone-seguranca"/></svg></span><strong>Sinalização<br>e guarda-vidas</strong></button>
+          <button type="button" class="cartao" data-camada="estrutura" aria-label="Estrutura da orla" aria-pressed="false"><span class="simbolo estrutura" aria-hidden="true"><svg><use href="#icone-estrutura"/></svg></span><strong>Estrutura<br>da orla</strong></button>
+          <button type="button" class="cartao" data-camada="acesso" aria-label="Acesso à praia" aria-pressed="false"><span class="simbolo acesso" aria-hidden="true"><svg><use href="#icone-acesso"/></svg></span><strong>Acesso<br>à praia</strong></button>
         </div>
         <div id="detalhes" hidden>
           <div id="opcoes-camadas">
@@ -257,7 +277,10 @@
       caso: {grupo:L.layerGroup(), rotulo:'Ver ficha de incidente', ficha:'caso'},
       especie: {grupo:L.layerGroup(), rotulo:'Conhecer o tubarão-tigre', ficha:'especie'},
       banho: {grupo:L.layerGroup(), rotulo:'Consultar condições para banho', ficha:'banho'},
-      barracas: {grupo:L.layerGroup(), rotulo:'Ver lista de barracas', ficha:'barracas'}
+      barracas: {grupo:L.layerGroup(), rotulo:'Ver lista de barracas', ficha:'barracas'},
+      seguranca: {grupo:L.layerGroup(), rotulo:'Ver sinalização e guarda-vidas', ficha:'seguranca'},
+      estrutura: {grupo:L.layerGroup(), rotulo:'Ver estrutura da orla', ficha:'estrutura'},
+      acesso: {grupo:L.layerGroup(), rotulo:'Ver acessos à praia', ficha:'acesso'}
     };
     const trechosBanho = {
       boa: {nome:'Boa Viagem', ponto:[-8.1177,-34.8893], estado:'atencao', titulo:'Atenção às condições', resumo:'Choveu recentemente. A água pode estar turva.', mare:'Enchendo', chuva:'Choveu recentemente', vento:'Leste, 18 km/h', agua:'Possível água turva', evidencia:'Estimativa baseada na chuva do cenário.'},
@@ -280,6 +303,59 @@
         <svg viewBox="0 0 62 40" aria-hidden="true"><use href="#fig-${icone}"/></svg>
         <div><strong>${titulo}</strong>${conteudo}</div>
       </div>`;
+    }
+    const anexoOrla = 'https://parcerias.recife.pe.gov.br/wp-content/uploads/2025/04/2025.04.15_PCR_SEPE_ORLA-PARQUE_Anexo-do-Contrato-II_Caracterizacao-da-Orla-Parque.pdf';
+    const fontesOrla = {
+      placas:['CEMIT · sinalização do Grande Recife','https://semas.pe.gov.br/cemit-substitui-placas-de-alerta-de-risco-de-incidentes-com-tubaroes-na-orla-do-grande-recife/'],
+      decreto:['Diário Oficial de Jaboatão · Decreto nº 79/2021',decretoPiedade],
+      postos:['Orla Parque · estudo de 2024, tabela 14','https://parcerias.recife.pe.gov.br/wp-content/uploads/2024/12/2024.12.20_PCR_SEPE_ORLA-PARQUE_Relatorio-de-Estudo-de-Demanda.pdf#page=57'],
+      referencias:['Prefeitura do Recife · coordenadas das referências','https://parcerias.recife.pe.gov.br/wp-content/uploads/2024/05/2024.05.03_SEPE_PCR_PLACAS-Anexo-do-CEC-I-Listagem-de-Pontos-de-Interesse.pdf#page=7'],
+      sanitarios:['Prefeitura do Recife · banheiros 18 e 20','https://www2.recife.pe.gov.br/noticias/15/04/2024/prefeitura-do-recife-entrega-requalificacao-do-primeiro-quiosque-de-brasilia'],
+      instalacoes:['Prefeitura do Recife · instalações dos banheiros','https://www2.recife.pe.gov.br/node/296733'],
+      chuveiros:['Orla Parque · pontos previstos',`${anexoOrla}#page=58`],
+      acessos:['Orla Parque · levantamento de acessos',`${anexoOrla}#page=13`],
+      empetur:['Empetur · Praia Sem Barreiras','https://www.empetur.pe.gov.br/programa-praia-sem-barreiras'],
+      obras:['Prefeitura do Recife · atualização sobre a obra','https://www2.recife.pe.gov.br/noticias/11/08/2026/obras-do-praia-sem-barreiras-avancam-e-ampliam-acesso-ao-lazer-na-orla-de-boa'],
+      setorBruno:['CPRH · referência da esquina da Rua Bruno Veloso','https://www2.cprh.pe.gov.br/wp-content/uploads/2021/01/INFORMATIVO-DA-BALNEABILIDADE-DAS-PRAIAS-DE-PERNAMBUCO-12-2017.pdf#page=1'],
+      setorQuiosque:['Emprel · coordenada da orla em frente ao nº 3650','https://www.emprel.gov.br/sites/default/files/parecer_tecnico_no_030-2021_-emprel.pdf#page=18']
+    };
+    const servicosOrla = {
+      seguranca:{titulo:'Sinalização e guarda-vidas',resumo:'Consulte avisos oficiais e referências de postos. Na praia, siga a sinalização e a orientação da equipe.',itens:[
+        {nome:'Interdição em Piedade',local:'Igrejinha de Piedade até o Hotel Barramares',simbolo:'interdicao',selo:'Trecho descrito em decreto',texto:'O Decreto nº 79/2021 determinou a interdição do banho de mar entre esses dois marcos. Os pinos mostram os limites descritos no decreto.',orientacao:'Respeite a sinalização no local.',fontes:['decreto'],pinos:[{ponto:[-8.17546,-34.91389],rotulo:'Limite da interdição · Igrejinha de Piedade'},{ponto:[-8.15585,-34.90775],rotulo:'Limite da interdição · Hotel Barramares'}]},
+        {nome:'Placas de alerta do CEMIT',local:'Da Praia do Farol, em Olinda, à Praia do Paiva',simbolo:'seguranca',selo:'Trecho de atenção',texto:'O CEMIT documenta placas numeradas ao longo desse trecho do Grande Recife. Consulte a orientação da placa instalada na praia.',fontes:['placas']},
+        {nome:'Guarda-vidas · Praça de Boa Viagem',local:'Boa Viagem, Recife',simbolo:'guarda',selo:'Posto 10 no estudo de 2024',texto:'O estudo municipal usa a Praça de Boa Viagem como referência para o posto. O pino indica a praça.',orientacao:'Equipe e horário podem variar. Em uma emergência, ligue 193.',fontes:['postos','referencias'],pinos:[{ponto:[-8.13216,-34.90014],rotulo:'Guarda-vidas · referência na Praça de Boa Viagem'}]},
+        {nome:'Outros postos documentados',local:'Brasília Teimosa, Pina e Boa Viagem',simbolo:'guarda',selo:'Referências do estudo de 2024',texto:'O estudo lista Buraco da Véia, Pina na altura da Av. Antônio de Góes e três referências de Boa Viagem: edifícios Acaiaca e Catamarã e Casa do Brigadeiro.',orientacao:'Equipe e horário podem variar. Em uma emergência, ligue 193.',fontes:['postos']}
+      ]},
+      estrutura:{titulo:'Estrutura da orla',resumo:'Encontre referências de banheiros e chuveiros no calçadão.',itens:[
+        {nome:'Banheiro público 18',local:'Em frente ao Parque Dona Lindu · Boa Viagem',simbolo:'estrutura',selo:'Entrega documentada',texto:'O município entregou esse banheiro na orla. O projeto informa cabine acessível e chuveiro externo. O pino marca o parque como referência.',orientacao:'Horário de funcionamento sem confirmação nesta prévia.',fontes:['sanitarios','instalacoes','referencias'],rota:'Banheiro público 18 orla Parque Dona Lindu, Recife',pinos:[{ponto:[-8.141,-34.90415],rotulo:'Banheiro 18 · referência no Parque Dona Lindu'}]},
+        {nome:'Banheiro público 20',local:'Na altura da Av. Boa Viagem, 700 · Recife',simbolo:'estrutura',selo:'Entrega documentada',texto:'A Prefeitura divulgou a entrega do banheiro nessa altura da avenida. O projeto informa cabine acessível e chuveiro externo.',orientacao:'Horário de funcionamento sem confirmação nesta prévia.',fontes:['sanitarios','instalacoes'],rota:'Avenida Boa Viagem 700, Recife, Pernambuco'},
+        {nome:'Chuveirões do Orla Parque',local:'Orla do Recife',simbolo:'chuveiro',selo:'Implantação prevista no anexo',texto:'O projeto lista pontos previstos de chuveirões ao longo da orla. A ficha abre o mapa do projeto para consulta.',fontes:['chuveiros']}
+      ]},
+      acesso:{titulo:'Acesso à praia',resumo:'Veja onde existe apoio para chegar à areia e ao banho assistido.',itens:[
+        {nome:'Praia Sem Barreiras',local:'Av. Boa Viagem na altura da Rua Bruno Veloso',simbolo:'acesso',selo:'Banho de mar assistido',texto:'A Empetur informa atendimento das 8h às 13h às sextas, sábados, domingos e feriados, na maré baixa. O pino indica o trecho da Rua Bruno Veloso.',orientacao:'O atendimento pode variar com as condições do mar. Consulte a página do programa antes de ir.',fontes:['empetur','obras','setorBruno','setorQuiosque'],rota:'Praia Sem Barreiras, Rua Bruno Veloso, Boa Viagem, Recife',pinos:[{ponto:[-8.121804,-34.895838],rotulo:'Praia Sem Barreiras · referência do trecho'}]},
+        {nome:'Rampas e travessias',local:'Calçadão de Boa Viagem e do Pina',simbolo:'rampa',selo:'Acessos descritos no Orla Parque',texto:'O anexo municipal descreve rampas, acessos livres, escadas e travessias entre a avenida e o calçadão. Na areia, a condição de cada acesso ainda precisa ser conferida.',fontes:['acessos']}
+      ]}
+    };
+    function mostrarServicos(id, indice){
+      const camada = servicosOrla[id];
+      const item = camada.itens[indice];
+      const emergencia = id === 'seguranca' ? '<a class="acao emergencia" href="tel:193">Emergência · 193</a>' : '';
+      if(!item){
+        return `<article class="ficha-visual ficha-servicos"><h2>${camada.titulo}</h2>
+          <p class="subtitulo-ficha">${camada.resumo}</p><div class="acoes-barraca">${emergencia}</div>
+          <div class="lista-barracas">${camada.itens.map((servico, n) => `<button type="button" class="linha-ficha barraca-item" data-servico="${n}">
+            <svg aria-hidden="true"><use href="#icone-${servico.simbolo}"/></svg><span><strong>${servico.nome}</strong><small>${servico.local}</small></span><span aria-hidden="true">›</span></button>`).join('')}</div></article>`;
+      }
+      return `<article class="ficha-visual ficha-servicos"><h2>${item.nome}</h2><p class="subtitulo-ficha">${item.local}</p>
+        <div class="linha-ficha"><svg aria-hidden="true"><use href="#icone-${item.simbolo}"/></svg>
+          <div><strong>${item.selo}</strong><p>${item.texto}</p></div></div>
+        ${item.orientacao ? `<p class="nota">${item.orientacao}</p>` : ''}
+        <div class="acoes-barraca">${item.pinos ? '<button type="button" class="acao" data-centro>Ver no mapa</button>' : ''}
+          ${item.rota ? `<a class="acao rota" href="${urlMaps(item.rota,true)}" target="_blank" rel="noopener">Como chegar</a>` : ''}${emergencia}</div>
+        <details class="fontes-ficha"><summary>Fontes</summary><ul>${item.fontes.map(chave => {
+          const [nome,url] = fontesOrla[chave];
+          return `<li><a href="${url}" target="_blank" rel="noopener">${nome}</a></li>`;
+        }).join('')}</ul></details></article>`;
     }
     const fontesBarracas = {
       recife:['Guia público de barracas do Recife','https://acharei.com.br/pe/recife/empresas/bares_e_restaurantes/barracas_de_praia'],
@@ -480,7 +556,7 @@
               linhaFicha('chuva','Chuva',`<p>${trecho.chuva}</p>`),
               linhaFicha('vento','Vento',`<p>${trecho.vento}</p>`)
             ].join('') : linhaFicha('mare','Tempo e mar','<p>Maré, chuva e vento aguardam dados deste trecho.</p>')}
-            ${linhaFicha('registro','Qualidade da água',`<p><a href="${fonteBalneabilidade}" target="_blank" rel="noopener">Ver boletim da CPRH</a></p><small>Água clara também pode estar imprópria.</small>`)}
+            ${linhaFicha('registro','Qualidade da água',`<p><a href="${fonteBalneabilidade}" target="_blank" rel="noopener">Ver pontos da CPRH</a></p><small>No boletim, confira o ponto de coleta e a data. Água clara também pode estar imprópria.</small>`)}
           </div>
           <div class="cam-banho">
             ${linhaFicha('camera','Câmera da orla',`
@@ -540,20 +616,42 @@
       el('cartoes').hidden = visivel;
       el('opcoes-camadas').hidden = visivel;
     }
-    function mostrarFicha(id){
+    function mostrarFicha(id, indice){
       mostrarPainel(true);
       expandir(true);
       fichaAtiva = id;
       const emBarraca = id === 'barracas' && barracaSelecionada !== null;
-      const conteudo = id === 'barracas' ? fichaBarracas() : fichas[id];
-      ficha.innerHTML = `<button type="button" class="acao">${emBarraca ? 'Voltar às barracas' : 'Voltar às camadas'}</button>${conteudo}`;
-      ficha.querySelector('button').onclick = emBarraca ? () => abrirBarracas() : fecharFicha;
+      const emServico = Boolean(servicosOrla[id]);
+      const detalheServico = emServico && indice !== undefined;
+      const conteudo = emServico ? mostrarServicos(id, indice) : id === 'barracas' ? fichaBarracas() : fichas[id];
+      const rotuloVoltar = detalheServico ? 'Voltar aos pontos' : emBarraca ? 'Voltar às barracas' : 'Voltar às camadas';
+      ficha.innerHTML = `<button type="button" class="acao">${rotuloVoltar}</button>${conteudo}`;
+      ficha.querySelector('button').onclick = detalheServico ? () => mostrarFicha(id) : emBarraca ? () => abrirBarracas() : fecharFicha;
       if(id === 'banho') montarCondicoes();
       if(id === 'barracas' && !emBarraca) montarListaBarracas();
       if(id === 'mar' || id === 'sondagem') el('batimetria-ficha').onclick = abrirBatimetria;
+      if(emServico) ativarFichaServicos(id, indice);
       alternarFicha(true);
       conteudoGaveta.scrollTop = 0;
       ficha.focus({preventScroll:true});
+    }
+    function ativarFichaServicos(id, indice){
+      const lista = ficha.querySelector('.lista-barracas');
+      if(lista){
+        lista.onclick = evento => {
+          const botao = evento.target.closest('[data-servico]');
+          if(botao) mostrarFicha(id, Number(botao.dataset.servico));
+        };
+      }
+      const centro = ficha.querySelector('[data-centro]');
+      if(centro){
+        centro.onclick = () => {
+          const pontos = servicosOrla[id].itens[indice].pinos.map(pino => pino.ponto);
+          mostrarPainel(false);
+          if(pontos.length === 1) mapa.setView(pontos[0],17);
+          else mapa.fitBounds(pontos,{paddingTopLeft:[45,100],paddingBottomRight:[60,75],maxZoom:16});
+        };
+      }
     }
     function abrirBarracas(area = areaBarracas, limparBusca = false){
       areaBarracas = area;
@@ -631,8 +729,8 @@
       const camada = fichaAtiva === 'sondagem' ? 'mar' : fichaAtiva;
       painel.querySelector(`[data-camada="${camada}"]`)?.focus({preventScroll:true});
     }
-    function adicionarMarcador(coordenadas, tipo, titulo, abrir = () => mostrarFicha(camadas[tipo].ficha)){
-      const icone = L.divIcon({className:'', html:`<span aria-hidden="true" class="ponto ${tipo}"><svg><use href="#icone-${tipo}"/></svg></span>`, iconSize:[44,44], iconAnchor:[22,22]});
+    function adicionarMarcador(coordenadas, tipo, titulo, abrir = () => mostrarFicha(camadas[tipo].ficha), simbolo = tipo){
+      const icone = L.divIcon({className:'', html:`<span aria-hidden="true" class="ponto ${tipo} ponto-${simbolo}"><svg><use href="#icone-${simbolo}"/></svg></span>`, iconSize:[44,44], iconAnchor:[22,22]});
       const marcador = L.marker(coordenadas, {icon:icone, title:titulo}).addTo(camadas[tipo].grupo);
       marcador.on('add', () => marcador.getElement().setAttribute('aria-label', titulo));
       marcador.bindTooltip(titulo).on('click', abrir);
@@ -648,6 +746,13 @@
     for(const [id, area] of Object.entries(areasBarracas)){
       if(!area.ponto) continue;
       adicionarMarcador(area.ponto, 'barracas', `Barracas · lista de ${area.nome}`, () => abrirBarracas(id,true));
+    }
+    for(const [id, camada] of Object.entries(servicosOrla)){
+      camada.itens.forEach((item, indice) => {
+        for(const {ponto,rotulo} of item.pinos || []){
+          adicionarMarcador(ponto,id,rotulo,() => mostrarFicha(id,indice),item.simbolo);
+        }
+      });
     }
 
     const mar = camadas.mar.grupo;
@@ -680,6 +785,7 @@
         if(camada === 'mar') atalhoBatimetria.hidden = !ligada;
         if(ligada){
           grupo.addTo(mapa);
+          if(servicosOrla[camada]) expandir(true);
         } else {
           grupo.remove();
           if(fichaAtiva === camada || (camada === 'mar' && fichaAtiva === 'sondagem')) fecharFicha();
@@ -811,9 +917,13 @@
       );
     };
     enquadrar();
-    if(new URLSearchParams(location.search).get('camada') === 'barracas'){
+    const camadaInicial = new URLSearchParams(location.search).get('camada');
+    if(camadaInicial === 'barracas'){
       painel.querySelector('[data-camada="barracas"]').click();
       abrirBarracas('',true);
+    } else if(Object.hasOwn(servicosOrla,camadaInicial)){
+      painel.querySelector(`[data-camada="${camadaInicial}"]`).click();
+      mostrarFicha(camadaInicial);
     }
   </script>
 </body>
