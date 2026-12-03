@@ -22,6 +22,7 @@
     #mapa{flex:1;min-width:0;min-height:235px;background:#d3e8ed;z-index:0}
     .painel{position:absolute;inset:auto 0 0;z-index:2;width:min(100%,640px);max-height:min(55%,300px);margin-inline:auto;overflow:auto;overscroll-behavior:contain;background:white;border:1px solid var(--linha);border-radius:24px 24px 0 0;padding:0 18px 16px;box-shadow:0 -5px 22px #18344730;animation:subir .3s ease-out;transition:max-height .25s ease}
     .painel.expandido{max-height:76%}
+    .cabecalho-gaveta{position:sticky;top:0;z-index:1;background:white}
     @keyframes subir{from{transform:translateY(100%)}}
     .alca{display:grid;place-content:center;justify-items:center;gap:6px;width:100%;height:44px;padding:0;border:0;background:white;touch-action:none;color:var(--azul);font-size:12px;font-weight:700}
     .alca::before{content:"";width:40px;height:5px;border-radius:6px;background:#9db5c3}
@@ -42,8 +43,9 @@
     .chave{display:none}
     .acao{display:block;background:white;border:1px solid var(--linha);border-radius:10px;color:var(--azul);padding:8px 12px;min-height:44px;font-weight:700}
     .atalhos{display:grid;gap:6px;margin-top:12px}
+    #atalho-batimetria{width:100%;margin-top:6px}
     .nota{font-size:14px;color:#425e70;margin-top:14px}
-    .ficha{border-top:1px solid var(--linha);margin-top:18px;padding-top:16px}
+    .ficha{border-top:1px solid var(--linha);margin-top:18px;padding-top:16px;scroll-margin-top:96px}
     .ficha img{display:block;width:100%;max-height:194px;object-fit:contain;background:#0b3b55;border-radius:11px;margin-top:12px}
     .ficha ul,.ficha ol{padding-inline-start:20px}
     .ficha li{margin-bottom:5px}
@@ -81,11 +83,13 @@
     #abrir{border-radius:50%;border-color:#0001;background:#b9245b;box-shadow:0 3px 8px #182b4650}
     #geoprocessar{color:var(--azul);background:white}
     #geoprocessar[aria-expanded=true]{color:white;background:var(--azul)}
-    .geo{position:absolute;z-index:1;top:170px;right:15px;display:grid;justify-items:center;gap:7px;padding:10px;background:white;border-radius:16px;box-shadow:0 4px 18px #18344744;color:var(--azul);font-size:13px;text-align:center}
+    .geo{position:absolute;z-index:1;top:170px;right:15px;max-height:calc(100% - 180px);overflow:auto;display:grid;justify-items:center;gap:7px;padding:10px;background:white;border-radius:16px;box-shadow:0 4px 18px #18344744;color:var(--azul);font-size:13px;text-align:center}
     .geo output{font-weight:700}
-    .trilho-geo{display:grid;place-items:center;width:50px;height:130px;touch-action:none}
+    .trilho-geo{display:grid;place-items:center;width:64px;height:130px;touch-action:none}
     .geo input{writing-mode:vertical-lr;direction:rtl;width:38px;height:112px;margin:0;accent-color:var(--azul);pointer-events:none}
     .geo button{font-size:12px;padding:6px 8px;border:1px solid var(--linha);border-radius:7px;background:var(--fundo);color:var(--azul)}
+    .passos-geo{display:flex;gap:4px}
+    .passos-geo button{min-width:44px;min-height:44px;font-size:20px;line-height:1}
     .geo p{max-width:144px;margin:0;color:var(--texto)}
     #localizar{position:absolute;z-index:1;right:15px;bottom:38px;background:white;color:var(--azul)}
     #localizar:disabled svg{animation:girar 1s linear infinite}
@@ -128,13 +132,19 @@
       <label for="intensidade">Batimetria</label>
       <output id="percentual" for="intensidade">50%</output>
       <div id="trilho-geo" class="trilho-geo"><input id="intensidade" type="range" min="0" max="100" value="50" aria-orientation="vertical"></div>
+      <div class="passos-geo">
+        <button type="button" id="reduzir-geo" aria-label="Diminuir intensidade">−</button>
+        <button type="button" id="aumentar-geo" aria-label="Aumentar intensidade">+</button>
+      </div>
       <button type="button" id="original">Original</button>
       <button type="button" id="ajuda-geo" aria-expanded="false" aria-controls="dica-geo">Ajuda</button>
       <p id="dica-geo" hidden>Arraste para ajustar a intensidade da sobreposição ilustrativa. Original mostra o mapa-base.</p>
     </aside>
     <aside class="painel" id="painel" aria-labelledby="titulo-painel" hidden>
-      <button type="button" class="alca" id="alca" aria-label="Expandir gaveta de camadas" aria-expanded="false" aria-controls="detalhes">Puxe para cima para ver informações</button>
-      <div class="cabeca"><h1 id="titulo-painel" tabindex="-1">Camadas do mapa</h1><button type="button" class="fechar" id="fechar" aria-label="Fechar camadas">×</button></div>
+      <div class="cabecalho-gaveta">
+        <button type="button" class="alca" id="alca" aria-label="Expandir gaveta de camadas" aria-expanded="false" aria-controls="detalhes">Puxe para cima para ver informações</button>
+        <div class="cabeca"><h1 id="titulo-painel" tabindex="-1">Camadas do mapa</h1><button type="button" class="fechar" id="fechar" aria-label="Fechar camadas">×</button></div>
+      </div>
       <div class="cartoes" id="cartoes">
         <button type="button" class="cartao" data-camada="mar" aria-label="Leitura do mar" aria-pressed="false"><span class="simbolo mar" aria-hidden="true"><svg><use href="#icone-mar"/></svg></span><strong>Leitura<br>do mar</strong></button>
         <button type="button" class="cartao" data-camada="caso" aria-label="Incidente de tubarão" aria-pressed="false"><span class="simbolo caso" aria-hidden="true"><svg><use href="#icone-caso"/></svg></span><strong>Incidente<br>de tubarão</strong></button>
@@ -143,6 +153,7 @@
       <div id="detalhes" hidden>
         <p class="nota" id="orientacao" role="status">Ative uma camada e toque no mapa ou abra uma ficha abaixo.</p>
         <div class="atalhos" id="atalhos" aria-label="Fichas disponíveis"></div>
+        <button type="button" class="acao" id="atalho-batimetria" hidden>Ajustar batimetria</button>
         <section id="ficha" class="ficha" tabindex="-1" hidden></section>
       </div>
     </aside>
@@ -163,6 +174,7 @@
     base.addTo(mapa);
     mapa.attributionControl.setPrefix(false);
     const painel = el('painel');
+    const atalhoBatimetria = el('atalho-batimetria');
     const ficha = el('ficha');
     const camadas = {
       mar: {grupo:L.layerGroup(), rotulo:'Ver leitura do mar', ficha:'mar'},
@@ -272,6 +284,7 @@
         const ligada = botao.getAttribute('aria-pressed') === 'false';
         botao.setAttribute('aria-pressed', String(ligada));
         atalho.hidden = !ligada;
+        if(camada === 'mar') atalhoBatimetria.hidden = !ligada;
         if(ligada){
           grupo.addTo(mapa);
         } else {
@@ -320,15 +333,14 @@
       el('percentual').value = nivel + '%';
       mar.eachLayer(forma => forma.setStyle({opacity:nivel / 100,fillOpacity:nivel / (forma === batimetria ? 156 : 100)}));
     }
-    botaoGeo.onclick = () => {
-      const abrir = geo.hidden;
-      if(abrir){
-        mostrarPainel(false);
-        if(!mapa.hasLayer(mar)) painel.querySelector('[data-camada=mar]').click();
-        enquadrar();
-      }
-      mostrarGeo(abrir);
-    };
+    function abrirBatimetria(){
+      mostrarPainel(false);
+      if(!mapa.hasLayer(mar)) painel.querySelector('[data-camada=mar]').click();
+      enquadrar();
+      mostrarGeo(true);
+    }
+    botaoGeo.onclick = () => {if(geo.hidden) abrirBatimetria();else mostrarGeo(false);};
+    atalhoBatimetria.onclick = abrirBatimetria;
     el('abrir').addEventListener('click', () => mostrarGeo(false));
     el('fechar-geo').onclick = () => {mostrarGeo(false); botaoGeo.focus();};
     intensidade.oninput = () => {
@@ -351,6 +363,12 @@
     trilho.onpointermove = evento => {
       if(trilho.hasPointerCapture(evento.pointerId)) intensidadeNoToque(evento);
     };
+    function passoIntensidade(passo){
+      intensidade.value = Number(intensidade.value) + passo;
+      intensidade.oninput();
+    }
+    el('reduzir-geo').onclick = () => passoIntensidade(-25);
+    el('aumentar-geo').onclick = () => passoIntensidade(25);
     el('original').onclick = () => {
       if(mapa.hasLayer(mar)) painel.querySelector('[data-camada=mar]').click();
       ajustarIntensidade(50);
