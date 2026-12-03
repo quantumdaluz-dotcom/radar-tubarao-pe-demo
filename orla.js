@@ -549,22 +549,7 @@ el('busca').addEventListener('submit',e=>{
   if(!p)return;
   e.preventDefault();e.stopImmediatePropagation();campoBusca.setCustomValidity('');mapa.setView(p.slice(1,3),15);guardarConsulta(p[0]);
 },true);
-for(const botao of el('menu-orla').children)botao.onclick=()=>{
-  const aba=botao.dataset.aba;
-  document.querySelector('main').hidden=aba!=='mapa';
-  el('perfil-orla').hidden=aba!=='perfil';el('historico-orla').hidden=aba!=='historico';
-  for(const item of el('menu-orla').children){if(item===botao)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current')}
-  if(aba==='mapa')mapa.invalidateSize();
-  if(aba==='historico'){
-    const lista=el('lista-consultas');lista.replaceChildren();let nomes=[];
-    try{nomes=JSON.parse(localStorage.getItem('rtpe-consultas-orla')||'[]')}catch{}
-    for(const nome of nomes.length?nomes:['Nenhuma consulta neste dispositivo.']){const li=document.createElement('li');li.textContent=nome;lista.append(li)}
-  }
-};
-try{el('nome-perfil').value=localStorage.getItem('rtpe-nome-orla')||''}catch{}
-el('preferencias').onsubmit=e=>{e.preventDefault();try{localStorage.setItem('rtpe-nome-orla',el('nome-perfil').value.trim());el('perfil-status').textContent='Nome salvo neste dispositivo.'}catch{el('perfil-status').textContent='Armazenamento indisponível.'}};
 if(camadaInicial==='caso'){
   document.querySelector('[data-camada="caso"]').click();
   mapa.fitBounds(referenciasComRegistro.filter(([nome])=>nome!=='Fernando de Noronha').map(p=>p.slice(1,3)),{padding:[35,35]});
 }
-if((!camadaInicial||camadaInicial==='caso') && navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')localizar.click()}).catch(()=>{});

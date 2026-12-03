@@ -165,6 +165,7 @@
     .ponto svg{width:23px;height:23px}
     @media(prefers-reduced-motion:reduce){.painel,#abrir[aria-expanded=false],#localizar:disabled svg{animation:none;transition:none}}
   </style>
+  <link rel="stylesheet" href="visitas.css">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -221,6 +222,7 @@
     </div>
     <p id="base-status" role="status" hidden>Mapa-base temporariamente indisponível.</p>
     <button type="button" class="flutuante" id="localizar" title="Minha localização" aria-label="Minha localização"><svg aria-hidden="true"><use href="#icone-localizar"/></svg></button>
+    <button type="button" class="registrar-mapa" id="registrar-visita"><svg aria-hidden="true"><use href="#vis-camera"/></svg><span>Registrar visita</span></button>
     <output id="status-localizacao" aria-live="polite" hidden></output>
     <aside id="controle-geo" class="geo" aria-label="Geoprocessamento" hidden>
       <button type="button" id="fechar-geo" aria-label="Fechar geoprocessamento">×</button>
@@ -262,12 +264,49 @@
       </div>
     </aside>
   </main>
-  <section class="pagina-orla" id="historico-orla" hidden><h1>Histórico</h1><p>Consultas neste dispositivo</p><ul id="lista-consultas"></ul></section>
-  <section class="pagina-orla" id="perfil-orla" hidden><h1>Perfil</h1><form id="preferencias"><label>Como quer ser chamado? <input id="nome-perfil" maxlength="60"></label><button class="acao">Salvar nome</button><output id="perfil-status"></output></form><details><summary>Sobre o Radar</summary><p>Consulte registros históricos, informações sobre o mar e serviços da orla de Pernambuco.</p></details></section>
-  <nav id="menu-orla" aria-label="Menu principal"><button data-aba="mapa" aria-current="page">Mapa</button><button data-aba="historico">Histórico</button><button data-aba="perfil">Perfil</button></nav>
+  <main id="tela-visitas" class="tela-visitas" hidden><div class="pagina-visitas" id="pagina-visitas" tabindex="-1"></div></main>
+  <nav class="menu-radar" aria-label="Menu principal">
+    <button type="button" data-radar-tela="mapa" aria-current="page"><svg aria-hidden="true"><use href="#vis-mapa"/></svg>Mapa</button>
+    <button type="button" data-radar-tela="historico"><svg aria-hidden="true"><use href="#vis-tempo"/></svg>Histórico</button>
+    <button type="button" data-radar-tela="perfil"><svg aria-hidden="true"><use href="#vis-pessoa"/></svg>Perfil</button>
+  </nav>
+  <dialog class="janela-visita" id="dialogo-visita" aria-labelledby="titulo-visita">
+    <form id="form-visita" class="form-visita">
+      <div class="topo-visita"><h2 id="titulo-visita">Registrar visita</h2><button type="button" class="fechar" data-fechar-visita aria-label="Fechar registro">×</button></div>
+      <div class="quadro-foto" id="quadro-foto" hidden><img id="foto-visita" alt="Prévia da foto da visita"></div>
+      <div class="opcoes-foto">
+        <label class="acao entrada-foto" for="tirar-foto"><svg aria-hidden="true"><use href="#vis-camera"/></svg>Tirar foto</label><input type="file" id="tirar-foto" accept="image/*" capture="environment">
+        <label class="acao entrada-foto" for="escolher-foto">Escolher foto</label><input type="file" id="escolher-foto" accept="image/*">
+        <button type="button" class="acao" id="foto-exemplo">Usar foto de exemplo</button>
+      </div>
+      <label class="rotulo-visita" for="praia-visita">Onde foi a visita?</label>
+      <select id="praia-visita" required></select>
+      <button type="button" class="texto-visita" id="gps-visita"><svg aria-hidden="true"><use href="#vis-pin"/></svg>Usar minha localização</button>
+      <p class="nota-visita" id="status-gps-visita" role="status" hidden></p>
+      <p class="nota-visita" id="status-foto" role="status" hidden></p>
+      <button type="submit" class="primario-visita" id="salvar-visita" disabled>Salvar no Histórico</button>
+      <p class="nota-visita">A foto fica guardada neste aparelho.</p>
+    </form>
+  </dialog>
+  <dialog class="janela-visita" id="dialogo-conta" aria-labelledby="titulo-conta">
+    <div class="form-visita conta-radar">
+      <img class="logo-conta" src="logo-radar-tubarao-pe-proposta-02.png" alt="Radar Tubarão PE">
+      <h2 id="titulo-conta">Bem-vindo ao Radar</h2>
+      <p>Faça login para continuar explorando a orla e guardar suas visitas.</p>
+      <button type="button" class="acao google-radar" data-conta="google">Continuar com Google</button>
+      <span class="separador-conta" aria-hidden="true">ou</span>
+      <button type="button" class="primario-visita" id="conta-email">Continuar com e-mail</button>
+      <button type="button" class="acao" id="criar-conta">Criar conta</button>
+      <form id="form-conta-email" hidden>
+        <label class="rotulo-visita" for="exemplo-email">E-mail de teste</label>
+        <input type="email" id="exemplo-email" value="visitante@example.com" required>
+        <button type="submit" class="acao" id="confirmar-conta-demo">Simular entrada com e-mail</button>
+      </form>
+      <p class="nota-visita">Demonstração de login com dados de teste.</p>
+    </div>
+  </dialog>
   <style>
-    body{height:100dvh;display:flex;flex-direction:column}header,#menu-orla{flex:none}main,.pagina-orla{min-height:0;flex:1;height:auto}.pagina-orla{padding:24px;overflow:auto}.pagina-orla form,.pagina-orla details{margin-top:20px}.pagina-orla input{font:inherit;padding:8px;width:min(100%,24em)}
-    #menu-orla{display:flex;justify-content:center;gap:4px;background:white;border-top:1px solid var(--linha);padding-bottom:env(safe-area-inset-bottom)}#menu-orla button{border:0;background:transparent;color:#536577;min-height:54px;width:min(33%,160px);font-weight:700}#menu-orla [aria-current]{color:var(--azul);box-shadow:inset 0 3px var(--azul)}.ref-orla{background:#fff;border:2px solid #245675;color:#174664;border-radius:22px;text-align:center;font:bold 15px/26px system-ui;box-shadow:0 2px 5px #0004}
+    .ref-orla{background:#fff;border:2px solid #245675;color:#174664;border-radius:22px;text-align:center;font:bold 15px/26px system-ui;box-shadow:0 2px 5px #0004}
   </style>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="leitura-estadual.js"></script>
@@ -970,6 +1009,7 @@
     }
   </script>
   <script src="orla.js"></script>
+  <script src="visitas.js"></script>
 </body>
 </html>
 
