@@ -254,6 +254,7 @@
     </aside>
   </main>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="leitura-estadual.js"></script>
   <script>
     const el = id => document.getElementById(id);
     const cemit = 'https://semas.pe.gov.br/cemit/';
@@ -436,12 +437,13 @@
     const fichas = {
       mar: `<article class="ficha-visual">
         <h2>Leitura do mar</h2>
-        <p class="subtitulo-ficha">Entenda o que há sob a água.</p>
+        <label for="setor-mar">Registros por trecho de Pernambuco</label>
+        <select id="setor-mar" style="width:100%;padding:.65rem;font:inherit">${setoresMar.map(([nome],i)=>`<option value="${i}">${nome}</option>`).join('')}</select>
+        <section id="registro-mar" aria-live="polite"></section>
         ${linhaFicha('profundidade','Profundidade','<p>Os números indicam a profundidade em metros. As linhas unem pontos de mesma profundidade.</p>')}
         ${linhaFicha('relevo','Fundo do mar','<p>Reconheça arrecifes, canais e bancos de areia quando estiverem mapeados.</p>')}
         ${linhaFicha('corrente','Corrente de retorno','<p>É uma corrente que leva água da praia em direção ao mar aberto. O local pode mudar.</p>')}
-        <button type="button" class="acao" id="batimetria-ficha">Ajustar batimetria</button>
-        <p class="nota">As formas e medidas desta simulação são exemplos.</p>
+        <button type="button" class="acao" id="batimetria-ficha">Testar batimetria ilustrativa</button>
         <details class="fontes-ficha"><summary>Fontes</summary><a href="${fonteMare}" target="_blank" rel="noopener">Centro de Hidrografia da Marinha</a></details>
       </article>`,
       caso: `<article class="ficha-visual">
@@ -628,6 +630,16 @@
       ficha.innerHTML = `<button type="button" class="acao">${rotuloVoltar}</button>${conteudo}`;
       ficha.querySelector('button').onclick = detalheServico ? () => mostrarFicha(id) : emBarraca ? () => abrirBarracas() : fecharFicha;
       if(id === 'banho') montarCondicoes();
+      if(id === 'mar'){
+        const seletor = el('setor-mar');
+        seletor.value = String(indice ?? (mapa.getBounds().contains(pontoHoliday) ? 0 : setoresMar.length - 1));
+        const atualizar = () => {
+          const [nome,descricao,url] = setoresMar[Number(seletor.value)];
+          el('registro-mar').innerHTML = `<h3>${nome}</h3><p>${descricao}</p><p>Consulte a sinalização na praia e o guarda-vidas.</p>${url ? `<details><summary>Fonte do registro</summary><a href="${url}" target="_blank" rel="noopener">Consultar documento</a></details>` : ''}`;
+        };
+        seletor.onchange = atualizar;
+        atualizar();
+      }
       if(id === 'barracas' && !emBarraca) montarListaBarracas();
       if(id === 'mar' || id === 'sondagem') el('batimetria-ficha').onclick = abrirBatimetria;
       if(emServico) ativarFichaServicos(id, indice);
@@ -756,18 +768,28 @@
     }
 
     const mar = camadas.mar.grupo;
+    const pontoHoliday = [-8.1237379,-34.8948273];
+    const abrirHoliday = () => mostrarFicha('mar',0);
+    L.geoJSON(areaHistoricaHoliday,{style:{color:'#885408',weight:1,dashArray:'4 4',fillColor:'#ffc34d',fillOpacity:.18}})
+      .on('click',abrirHoliday).addTo(mar);
+    const tituloHoliday = 'Histórico de corrente neste trecho';
+    L.marker(pontoHoliday,{title:tituloHoliday,alt:tituloHoliday,icon:L.divIcon({
+      className:'',iconSize:[34,34],iconAnchor:[17,17],
+      html:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 31 29H1Z" fill="#ffc34d" stroke="#553608" stroke-width="2" stroke-linejoin="round"/><path d="M16 11v8m0 3v2" stroke="#312408" stroke-width="3" stroke-linecap="round"/></svg>'
+    })}).bindTooltip('Histórico de corrente<br>neste trecho',{permanent:true,direction:'right',offset:[14,0]}).on('click',abrirHoliday).addTo(mar);
+    const exemplosBatimetria = L.layerGroup();
     const contorno = [[-8.116,-34.883],[-8.120,-34.882],[-8.125,-34.883],[-8.130,-34.886],[-8.128,-34.889],[-8.122,-34.887]];
     const batimetria = L.polygon(contorno, {color:'#0d699a',weight:2,dashArray:'5 5',fillColor:'#2facc7',opacity:.5,fillOpacity:.32})
-      .bindTooltip('Área ilustrativa').on('click',()=>mostrarFicha('mar')).addTo(mar);
+      .bindTooltip('Área ilustrativa').on('click',()=>mostrarFicha('mar')).addTo(exemplosBatimetria);
     L.polyline([[-8.117,-34.884],[-8.121,-34.884],[-8.125,-34.885],[-8.129,-34.887]], {color:'#124c80',weight:4,opacity:.5})
-      .bindTooltip('Curva ilustrativa de 5 m').on('click',()=>mostrarFicha('mar')).addTo(mar);
+      .bindTooltip('Curva ilustrativa de 5 m').on('click',()=>mostrarFicha('mar')).addTo(exemplosBatimetria);
     fichas.sondagem = `<article class="ficha-visual">
       <h2>Sondagem de exemplo</h2>
       ${linhaFicha('profundidade','Profundidade de 2,7 m','<p>Este valor serve para testar a ficha do mapa.</p>')}
       <button type="button" class="acao" id="batimetria-ficha">Ajustar batimetria</button>
     </article>`;
     L.circleMarker([-8.1235,-34.884], {radius:8,color:'#fff',weight:2,fillColor:'#124c80',opacity:.5,fillOpacity:.5})
-      .bindTooltip('2,7 m · exemplo').on('click',()=>mostrarFicha('sondagem')).addTo(mar);
+      .bindTooltip('2,7 m · exemplo').on('click',()=>mostrarFicha('sondagem')).addTo(exemplosBatimetria);
     for(const botao of document.querySelectorAll('[data-camada]')){
       const {camada} = botao.dataset;
       const {grupo, rotulo} = camadas[camada];
@@ -823,6 +845,8 @@
     const intensidade = el('intensidade');
     const botaoGeo = el('geoprocessar');
     function mostrarGeo(aberto){
+      if(aberto) mar.addLayer(exemplosBatimetria);
+      else mar.removeLayer(exemplosBatimetria);
       geo.hidden = !aberto;
       botaoGeo.setAttribute('aria-expanded', String(aberto));
     }
@@ -830,7 +854,7 @@
       intensidade.value = valor;
       const nivel = Number(intensidade.value);
       el('percentual').value = nivel + '%';
-      mar.eachLayer(forma => forma.setStyle({opacity:nivel / 100,fillOpacity:nivel / (forma === batimetria ? 156 : 100)}));
+      exemplosBatimetria.eachLayer(forma => forma.setStyle({opacity:nivel / 100,fillOpacity:nivel / (forma === batimetria ? 156 : 100)}));
     }
     function abrirBatimetria(){
       mostrarPainel(false);
@@ -918,7 +942,11 @@
     };
     enquadrar();
     const camadaInicial = new URLSearchParams(location.search).get('camada');
-    if(camadaInicial === 'barracas'){
+    if(camadaInicial === 'mar'){
+      painel.querySelector('[data-camada="mar"]').click();
+      mapa.setView(pontoHoliday,16);
+      mostrarPainel(false);
+    } else if(camadaInicial === 'barracas'){
       painel.querySelector('[data-camada="barracas"]').click();
       abrirBarracas('',true);
     } else if(Object.hasOwn(servicosOrla,camadaInicial)){
