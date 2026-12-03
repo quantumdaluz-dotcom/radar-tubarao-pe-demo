@@ -32,7 +32,7 @@
     p{margin:8px 0 0}
     .cabeca{display:flex;justify-content:space-between;align-items:center;gap:10px}
     .fechar{border:1px solid var(--linha);background:var(--fundo);border-radius:12px;width:44px;height:44px;color:var(--azul);font-size:24px;line-height:1;flex:none}
-    .cartoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}
+    .cartoes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 0}
     .cartao{width:100%;display:grid;justify-items:center;align-content:start;gap:7px;min-height:110px;padding:8px 4px;border:1px solid transparent;border-radius:14px;background:white;color:var(--texto);text-align:center}
     .cartao[aria-pressed=true]{background:#edf6fd;border-color:#8ab1d2}
     .cartao[aria-pressed=false] .simbolo{background:#edf1f4;color:var(--azul)}
@@ -67,6 +67,30 @@
     .aviso-especie strong{color:#613a20}
     .fontes-especie{margin-top:10px;font-size:14px}
     .fontes-especie summary{width:fit-content;min-height:38px;display:list-item;padding:8px 0;color:var(--azul);font-weight:700;cursor:pointer}
+    .ficha-condicoes{max-width:520px;margin-inline:auto}
+    .ficha-condicoes label{display:block;margin-top:12px;color:var(--azul);font-weight:700}
+    .ficha-condicoes select{width:100%;min-height:44px;margin-top:4px;padding:6px 10px;border:1px solid var(--linha);border-radius:9px;background:#fff;color:var(--texto);font:inherit}
+    .ficha-condicoes>.nota{margin-top:4px}
+    .estado-banho{margin-top:12px;padding:10px 12px;border-left:4px solid #a96525;border-radius:0 9px 9px 0;background:#fcf4e8}
+    .estado-banho strong{color:#764a1d}
+    .estado-banho[data-estado=interdicao]{border-color:#ab3945;background:#fbeff0}
+    .estado-banho[data-estado=interdicao] strong{color:#872535}
+    .estado-banho[data-estado=incompleto]{border-color:#678699;background:var(--fundo)}
+    .estado-banho[data-estado=incompleto] strong{color:var(--azul)}
+    .estado-banho p{margin-top:3px}
+    .leituras-banho{margin:12px 0}
+    .leituras-banho>div{display:grid;grid-template-columns:minmax(85px,1fr) 2fr;gap:6px;padding:8px 0;border-bottom:1px solid var(--linha)}
+    .leituras-banho dt{font-weight:700;color:var(--azul)}
+    .leituras-banho dd{margin:0}
+    .leituras-banho small{display:block;color:#496476}
+    .relato-banho{margin:13px 0 0;padding:0;border:0;min-width:0}
+    .relato-banho legend{padding:0;font-weight:700;color:var(--azul)}
+    .botoes-relato{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+    .botoes-relato button{padding:6px 8px;font-size:14px}
+    .botoes-relato button[aria-pressed=true]{background:#eaf3fa;border-color:#6594b9}
+    .cam-banho{margin-top:12px;padding:10px;border:1px solid var(--linha);border-radius:10px;background:var(--fundo)}
+    .cam-banho .acao{margin-top:7px;min-height:40px;font-size:14px}
+    .cam-banho p{margin:2px 0 6px}
     .mapa-acoes{position:absolute;z-index:1;top:13px;inset-inline:15px;display:grid;gap:9px;justify-items:end;pointer-events:none}
     .mapa-acoes>*{pointer-events:auto}
     .busca{display:flex;width:100%;min-height:44px;background:white;box-shadow:0 2px 10px #18344735;border-radius:24px;overflow:hidden}
@@ -95,6 +119,8 @@
     .mar{--tom:var(--azul);--luz:#398bd4}
     .caso{--tom:var(--terra);--luz:#bf8953}
     .especie{--tom:var(--verde);--luz:#21ad98}
+    .banho{--tom:#126382;--luz:#36a4bb}
+    @media(max-width:370px){.cartoes{gap:4px}.cartao{padding-inline:2px}.simbolo{width:48px;height:48px}.cartao strong{font-size:12px}}
     .flutuante{display:grid;place-items:center;width:45px;height:45px;padding:0;border-radius:50%;border:2px solid #0001;box-shadow:0 3px 8px #182b4650}
     .flutuante svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
     #abrir{border-radius:50%;border-color:#0001;background:#b9245b;box-shadow:0 3px 8px #182b4650}
@@ -126,13 +152,14 @@
     <symbol id="icone-mar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.8c2.4 0 2.6-1.8 5-1.8s2.6 1.8 5 1.8S14.6 5 17 5s2.6 1.8 5 1.8"/><path d="M2 12c5.2 0 5.4 4 10 4s4.8-4 10-4M2 17.5c5.2 0 5.4 4 10 4s4.8-4 10-4"/></g></symbol>
     <symbol id="icone-caso" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.85 3.1a1.3 1.3 0 0 1 2.3 0l7.1 12.4a1.3 1.3 0 0 1-1.1 2H4.85a1.3 1.3 0 0 1-1.1-2zM12 7.6v4.1M2 21c2.4 0 2.6-1 5-1s2.6 1 5 1 2.6-1 5-1 2.6 1 5 1"/></g><circle cx="12" cy="14.55" r="1" fill="currentColor"/></symbol>
     <symbol id="icone-especie" viewBox="0 0 24 24"><path fill="currentColor" d="M.8 8.4c2.4.3 3.8 1.5 5.2 3 1.3-.9 2.7-1.7 4.3-2.2A12 12 0 0 1 14.8 4l.5 4.5c3.5.2 6.4 1.6 8 3.9-1.8 1.7-4.5 2.6-7.8 2.7L12 19l-.3-4.2c-2.2-.2-4.1-.7-5.7-1.7C4.6 15 3.2 16.2 1 16.5l1.8-4.1z"/><circle cx="19.55" cy="11.65" r=".8" fill="#eaf4f8"/></symbol>
+    <symbol id="icone-banho" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 13h13a3 3 0 0 0 .3-6 4 4 0 0 0-7.5-.1A3.1 3.1 0 0 0 4 13Z"/><path d="M2 18c2.5 0 2.7-1.4 5-1.4s2.7 1.4 5 1.4 2.7-1.4 5-1.4 2.5 1.4 5 1.4M2 22c2.5 0 2.7-1.4 5-1.4s2.7 1.4 5 1.4 2.7-1.4 5-1.4 2.5 1.4 5 1.4"/></g></symbol>
   </defs></svg>
   <header>
     <img src="logo-radar-tubarao-pe-proposta-02.png" alt="Radar Tubarão PE">
-    <span>Demonstração · Boa Viagem</span>
+    <span>Demonstração · Orla de PE</span>
   </header>
   <main>
-    <div id="mapa" aria-label="Mapa da orla de Boa Viagem"></div><span class="aviso-demo">Dados ilustrativos</span>
+    <div id="mapa" aria-label="Mapa da orla metropolitana"></div><span class="aviso-demo">Dados ilustrativos</span>
     <div class="mapa-acoes">
       <form class="busca" id="busca">
         <input id="praia" aria-label="Buscar praia ou coordenadas" placeholder="Buscar praia ou coordenadas…" autocomplete="off" required>
@@ -167,6 +194,7 @@
           <button type="button" class="cartao" data-camada="mar" aria-label="Leitura do mar" aria-pressed="false"><span class="simbolo mar" aria-hidden="true"><svg><use href="#icone-mar"/></svg></span><strong>Leitura<br>do mar</strong></button>
           <button type="button" class="cartao" data-camada="caso" aria-label="Incidente de tubarão" aria-pressed="false"><span class="simbolo caso" aria-hidden="true"><svg><use href="#icone-caso"/></svg></span><strong>Incidente<br>de tubarão</strong></button>
           <button type="button" class="cartao" data-camada="especie" aria-label="Espécies de tubarão" aria-pressed="false"><span class="simbolo especie" aria-hidden="true"><svg><use href="#icone-especie"/></svg></span><strong>Espécies<br>de tubarão</strong></button>
+          <button type="button" class="cartao" data-camada="banho" aria-label="Condições para banho" aria-pressed="false"><span class="simbolo banho" aria-hidden="true"><svg><use href="#icone-banho"/></svg></span><strong>Condições<br>para banho</strong></button>
         </div>
         <div id="detalhes" hidden>
           <div id="opcoes-camadas">
@@ -201,8 +229,23 @@
     const camadas = {
       mar: {grupo:L.layerGroup(), rotulo:'Ver leitura do mar', ficha:'mar'},
       caso: {grupo:L.layerGroup(), rotulo:'Ver ficha de incidente', ficha:'caso'},
-      especie: {grupo:L.layerGroup(), rotulo:'Conhecer o tubarão-tigre', ficha:'especie'}
+      especie: {grupo:L.layerGroup(), rotulo:'Conhecer o tubarão-tigre', ficha:'especie'},
+      banho: {grupo:L.layerGroup(), rotulo:'Consultar condições para banho', ficha:'banho'}
     };
+    const trechosBanho = {
+      boa: {nome:'Boa Viagem', ponto:[-8.1177,-34.8893], estado:'atencao', titulo:'Atenção às condições', resumo:'Chuva recente no cenário. A água pode estar turva neste trecho.', mare:'Enchendo · exemplo', chuva:'Chuva recente · exemplo', vento:'Leste, 18 km/h · exemplo', agua:'Possível água turva', evidencia:'Estimativa do cenário, sem observação recente.'},
+      candeias: {nome:'Candeias', ponto:[-8.197,-34.921], estado:'incompleto', titulo:'Condições locais incompletas', resumo:'A ficha combina os relatos com a câmera quando há imagem útil.', mare:'Baixando · exemplo', chuva:'Sem chuva recente · exemplo', vento:'Leste, 12 km/h · exemplo', agua:'Água turva relatada', evidencia:'2 relatos ilustrativos, há 20 min.'},
+      piedade: {nome:'Piedade · trecho interditado', ponto:[-8.1657,-34.9108], estado:'interdicao', titulo:'Banho interditado no trecho', resumo:'Entre a Igrejinha de Piedade e o Hotel Barramares. O estado do tempo e os relatos de água clara não mudam a restrição.', mare:'Maré baixa · exemplo', chuva:'Sem chuva recente · exemplo', vento:'Leste, 9 km/h · exemplo', agua:'Água clara relatada', evidencia:'Relato ilustrativo.'}
+    };
+    const fonteChuva = 'https://geoportal.apac.pe.gov.br/server/rest/services/met_monitoramento_chuvas_pe/MapServer';
+    const fonteMare = 'https://www.marinha.mil.br/chm/tabuas-de-mare-6?page=0';
+    const fonteVento = 'https://open-meteo.com/en/docs';
+    const fonteBalneabilidade = 'https://www2.cprh.pe.gov.br/monitoramento-ambiental/balneabilidade/';
+    const decretoPiedade = 'https://diariooficial.jaboatao.pe.gov.br/2021/07/27/27-de-julho-de-2021-xxxi-no-139-jaboatao-dos-guararapes';
+    const cameraCandeias = 'https://www.youtube.com/watch?v=W_MfFb3qKN4';
+    const relatosBanho = new Map();
+    let trechoBanho = 'boa';
+    let imagemCandeias = true;
     const fichas = {
       mar: `<h2>Leitura do mar</h2>
         <p>Leitura do mar explica o relevo do fundo: profundidades, arrecifes, canais e bancos de areia. As correntes de retorno dependem de observações do local e do momento.</p>
@@ -213,6 +256,13 @@
         <p><b>Localização</b> · Posição ilustrativa</p>
         <p>Exemplo de como a ficha pode apresentar o local documentado, a data e a fonte de um incidente histórico.</p>
         <p><a href="${cemit}" target="_blank" rel="noopener">Consultar portal oficial do CEMIT</a></p>`,
+      banho: `<article class="ficha-condicoes">
+        <h2>Condições para banho</h2>
+        <p class="nota">Simulação · condições e relatos de exemplo, sem atualização em tempo real.</p>
+        <label for="trecho-banho">Trecho da orla</label>
+        <select id="trecho-banho">${Object.entries(trechosBanho).map(([id, trecho])=>`<option value="${id}">${trecho.nome}</option>`).join('')}</select>
+        <div id="dados-banho"></div>
+      </article>`,
       especie: `<article class="perfil-especie">
         <h2>Tubarão-tigre</h2><p class="nome-cientifico"><i>Galeocerdo cuvier</i></p>
         <figure class="foto-especie">
@@ -281,6 +331,76 @@
       arrastou = false;
     };
     let fichaAtiva;
+    function montarCondicoes(){
+      const seletor = el('trecho-banho');
+      const dados = el('dados-banho');
+      seletor.value = trechoBanho;
+      seletor.onchange = () => {
+        trechoBanho = seletor.value;
+        mapa.setView(trechosBanho[trechoBanho].ponto, 15);
+        renderizar();
+      };
+      function renderizar(){
+        const trecho = trechosBanho[trechoBanho];
+        dados.innerHTML = `
+          <div class="estado-banho" data-estado="${trecho.estado}">
+            <strong>${trecho.titulo}</strong>
+            <p>${trecho.resumo}</p>
+            ${trecho.estado === 'interdicao' ? `<a href="${decretoPiedade}" target="_blank" rel="noopener">Decreto municipal nº 79/2021</a>` : ''}
+          </div>
+          <dl class="leituras-banho">
+            <div><dt>Visibilidade</dt><dd><strong>${trecho.agua}</strong><small>${trecho.evidencia}</small></dd></div>
+            <div><dt>Maré</dt><dd>${trecho.mare}<small><a href="${fonteMare}" target="_blank" rel="noopener">Fonte prevista · Marinha</a></small></dd></div>
+            <div><dt>Chuva</dt><dd>${trecho.chuva}<small><a href="${fonteChuva}" target="_blank" rel="noopener">Fonte prevista · APAC</a></small></dd></div>
+            <div><dt>Vento</dt><dd>${trecho.vento}<small><a href="${fonteVento}" target="_blank" rel="noopener">Fonte prevista · Open-Meteo</a></small></dd></div>
+            <div><dt>Qualidade da água</dt><dd><a href="${fonteBalneabilidade}" target="_blank" rel="noopener">Consultar boletim oficial da CPRH</a><small>A aparência da água e o resultado sanitário são informações diferentes.</small></dd></div>
+          </dl>
+          <div class="cam-banho">
+            <strong>Câmera da orla</strong>
+            <p id="estado-camera" aria-live="polite">Sem imagem útil no momento</p>
+            ${trechoBanho === 'candeias' ? `
+              <a id="abrir-camera" href="${cameraCandeias}" target="_blank" rel="noopener">Abrir transmissão externa</a>
+              <button class="acao" type="button" id="simular-camera">Simular perda de imagem</button>` : ''}
+          </div>
+          <fieldset class="relato-banho">
+            <legend>Como está a água vista da areia?</legend>
+            <div class="botoes-relato">
+              <button class="acao" type="button" data-relato="clara" aria-pressed="false">Clara</button>
+              <button class="acao" type="button" data-relato="turva" aria-pressed="false">Turva</button>
+              <button class="acao" type="button" data-relato="indefinida" aria-pressed="false">Não deu para avaliar</button>
+            </div>
+            <output id="retorno-relato" role="status">Registre uma observação de teste.</output>
+          </fieldset>
+          <p class="nota">Respeite as placas e as orientações dos guarda-vidas.</p>`;
+        function atualizarRelato(){
+          const valor = relatosBanho.get(trechoBanho);
+          for(const botao of dados.querySelectorAll('[data-relato]')) botao.setAttribute('aria-pressed', String(botao.dataset.relato === valor));
+          if(valor){
+            const texto = {clara:'água clara', turva:'água turva', indefinida:'não deu para avaliar'};
+            el('retorno-relato').value = `Seu relato de teste aqui: ${texto[valor]}.`;
+          }
+        }
+        for(const botao of dados.querySelectorAll('[data-relato]')) botao.onclick = () => {
+          relatosBanho.set(trechoBanho, botao.dataset.relato);
+          atualizarRelato();
+        };
+        atualizarRelato();
+        if(trechoBanho === 'candeias'){
+          const controle = el('simular-camera');
+          function mostrarCamera(){
+            el('estado-camera').textContent = imagemCandeias ? 'Cenário com imagem útil · confirme no player externo.' : 'Sem imagem útil no momento';
+            el('abrir-camera').hidden = !imagemCandeias;
+            controle.textContent = imagemCandeias ? 'Simular perda de imagem' : 'Simular retorno da imagem';
+          }
+          controle.onclick = () => {
+            imagemCandeias = !imagemCandeias;
+            mostrarCamera();
+          };
+          mostrarCamera();
+        }
+      }
+      renderizar();
+    }
     function alternarFicha(visivel){
       ficha.hidden = !visivel;
       el('cartoes').hidden = visivel;
@@ -292,6 +412,7 @@
       fichaAtiva = id;
       ficha.innerHTML = `<button type="button" class="acao">Voltar às camadas</button>${fichas[id]}`;
       ficha.querySelector('button').onclick = fecharFicha;
+      if(id === 'banho') montarCondicoes();
       alternarFicha(true);
       conteudoGaveta.scrollTop = 0;
       ficha.focus({preventScroll:true});
@@ -302,14 +423,20 @@
       const camada = fichaAtiva === 'sondagem' ? 'mar' : fichaAtiva;
       painel.querySelector(`[data-camada="${camada}"]`)?.focus({preventScroll:true});
     }
-    function adicionarMarcador(coordenadas, tipo, titulo){
+    function adicionarMarcador(coordenadas, tipo, titulo, abrir = () => mostrarFicha(camadas[tipo].ficha)){
       const icone = L.divIcon({className:'', html:`<span aria-hidden="true" class="ponto ${tipo}"><svg><use href="#icone-${tipo}"/></svg></span>`, iconSize:[44,44], iconAnchor:[22,22]});
       const marcador = L.marker(coordenadas, {icon:icone, title:titulo}).addTo(camadas[tipo].grupo);
       marcador.on('add', () => marcador.getElement().setAttribute('aria-label', titulo));
-      marcador.bindTooltip(titulo).on('click', () => mostrarFicha(camadas[tipo].ficha));
+      marcador.bindTooltip(titulo).on('click', abrir);
     }
     adicionarMarcador([-8.1249,-34.8950], 'caso', 'Incidente · posição ilustrativa');
     adicionarMarcador([-8.1202,-34.8868], 'especie', 'Espécie regional · posição ilustrativa');
+    for(const [id, trecho] of Object.entries(trechosBanho)){
+      adicionarMarcador(trecho.ponto, 'banho', 'Condições para banho · ' + trecho.nome, () => {
+        trechoBanho = id;
+        mostrarFicha('banho');
+      });
+    }
 
     const mar = camadas.mar.grupo;
     const contorno = [[-8.116,-34.883],[-8.120,-34.882],[-8.125,-34.883],[-8.130,-34.886],[-8.128,-34.889],[-8.122,-34.887]];
