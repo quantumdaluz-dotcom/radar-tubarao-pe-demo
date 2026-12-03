@@ -20,11 +20,11 @@
     header span{color:var(--azul);font-weight:700;text-align:right;font-size:.9rem}
     main{height:calc(100dvh - 74px);min-height:360px;position:relative;display:flex}
     #mapa{flex:1;min-width:0;min-height:235px;background:#d3e8ed;z-index:0}
-    .painel{position:absolute;inset:auto 0 0;z-index:2;width:min(100%,640px);max-height: min(41%, 270px);margin-inline:auto;overflow:auto;overscroll-behavior:contain;background:white;border:1px solid var(--linha);border-radius:24px 24px 0 0;padding:0 18px 16px;box-shadow:0 -5px 22px #18344730;animation:subir .3s ease-out;transition:max-height .25s ease}
+    .painel{position:absolute;inset:auto 0 0;z-index:2;width:min(100%,640px);max-height:min(55%,300px);margin-inline:auto;overflow:auto;overscroll-behavior:contain;background:white;border:1px solid var(--linha);border-radius:24px 24px 0 0;padding:0 18px 16px;box-shadow:0 -5px 22px #18344730;animation:subir .3s ease-out;transition:max-height .25s ease}
     .painel.expandido{max-height:76%}
     @keyframes subir{from{transform:translateY(100%)}}
-    .alca{display:grid;place-items:center;width:100%;height:30px;padding:0;border:0;background:white;touch-action:none}
-    .alca::after{content:"";width:40px;height:5px;border-radius:6px;background:#9db5c3}
+    .alca{display:grid;place-content:center;justify-items:center;gap:6px;width:100%;height:44px;padding:0;border:0;background:white;touch-action:none;color:var(--azul);font-size:12px;font-weight:700}
+    .alca::before{content:"";width:40px;height:5px;border-radius:6px;background:#9db5c3}
     h1,h2,h3{color:var(--azul);font-family:"DM Sans",system-ui,sans-serif;line-height:1.12;margin:0}
     h1{font-size:27px} h2{font-size:24px} h3{font-size:17px}
     p{margin:8px 0 0}
@@ -69,7 +69,7 @@
       .cabeca h1{font-size:22px}
       .cartao strong{font-size:13px}
     }
-    .cartao strong{font-size:12px}
+    .cartao strong{font-size:13px}
     .simbolo{width:58px;height:58px;border-radius:16px;background:linear-gradient(145deg,var(--luz),var(--tom));box-shadow:inset 0 1px 1px #fff9,inset 0 -3px 5px #18344735,0 3px 6px #18344724}
     .simbolo svg{width:31px;height:31px;filter:drop-shadow(0 1px 0 #fff8) drop-shadow(0 2px 2px #18344750)}
     .cartao[aria-pressed=false] .simbolo{color:var(--tom);background:linear-gradient(150deg,#f8fbfd,#e3ebf1)}
@@ -81,21 +81,27 @@
     #abrir{border-radius:50%;border-color:#0001;background:#b9245b;box-shadow:0 3px 8px #182b4650}
     #geoprocessar{color:var(--azul);background:white}
     #geoprocessar[aria-expanded=true]{color:white;background:var(--azul)}
-    .geo{position:absolute;z-index:1;top:170px;right:15px;display:grid;justify-items:center;gap:7px;padding:8px;background:white;border-radius:16px;box-shadow:0 4px 18px #18344744;color:var(--azul);font-size:13px;text-align:center}
+    .geo{position:absolute;z-index:1;top:170px;right:15px;display:grid;justify-items:center;gap:7px;padding:10px;background:white;border-radius:16px;box-shadow:0 4px 18px #18344744;color:var(--azul);font-size:13px;text-align:center}
     .geo output{font-weight:700}
-    .geo input{writing-mode:vertical-lr;direction:rtl;width:32px;height:114px;accent-color:var(--azul)}
+    .trilho-geo{display:grid;place-items:center;width:50px;height:130px;touch-action:none}
+    .geo input{writing-mode:vertical-lr;direction:rtl;width:38px;height:112px;margin:0;accent-color:var(--azul);pointer-events:none}
     .geo button{font-size:12px;padding:6px 8px;border:1px solid var(--linha);border-radius:7px;background:var(--fundo);color:var(--azul)}
     .geo p{max-width:144px;margin:0;color:var(--texto)}
+    #localizar{position:absolute;z-index:1;right:15px;bottom:38px;background:white;color:var(--azul)}
+    #localizar:disabled svg{animation:girar 1s linear infinite}
+    @keyframes girar{to{transform:rotate(360deg)}}
+    #status-localizacao{position:absolute;z-index:1;left:12px;bottom:58px;max-width:calc(100% - 86px);border-radius:8px;background:white;padding:6px 10px;font-size:13px}
     #base-status{left:15px;right:auto;max-width:calc(100% - 86px)} .aviso-demo{position:absolute;bottom:24px;left:12px;border-radius:8px;background:white;padding:4px 8px;font-size:13px;font-weight:700;z-index:1}
     .ponto{background:linear-gradient(145deg,var(--luz),var(--tom))}
     .ponto svg{width:23px;height:23px}
-    @media(prefers-reduced-motion:reduce){.painel,#abrir[aria-expanded=false]{animation:none;transition:none}}
+    @media(prefers-reduced-motion:reduce){.painel,#abrir[aria-expanded=false],#localizar:disabled svg{animation:none;transition:none}}
   </style>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
     <symbol id="icone-camadas" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
     <symbol id="icone-geo" viewBox="0 0 24 24"><path d="M2.5 18.5 9 6l5.5 9 2.5-4 4.5 7.5zM7 10l2 1.5 2-1.5"/></symbol>
+    <symbol id="icone-localizar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></symbol>
     <symbol id="icone-mar" viewBox="0 0 24 24"><path fill="currentColor" d="M2 6c2 0 2.5-2 5-2s3 2 5 2 2.5-2 5-2 3 2 5 2v2.5c-2.5 0-3-2-5-2s-2.5 2-5 2-3-2-5-2-2.5 2-5 2zm0 5.5c2 0 2.5-2 5-2s3 2 5 2 2.5-2 5-2 3 2 5 2V14c-2.5 0-3-2-5-2s-2.5 2-5 2-3-2-5-2-2.5 2-5 2zm0 5.5c2 0 2.5-2 5-2s3 2 5 2 2.5-2 5-2 3 2 5 2v2.5c-2.5 0-3-2-5-2s-2.5 2-5 2-3-2-5-2-2.5 2-5 2z"/></symbol>
     <symbol id="icone-caso" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2a8.5 8.5 0 0 0-8.5 8.5c0 5 8.5 11.5 8.5 11.5s8.5-6.5 8.5-11.5A8.5 8.5 0 0 0 12 2zm0 4a2.2 2.2 0 1 0 0 4.4A2.2 2.2 0 0 0 12 6zm0 5.5c-2.4 0-4.2 1.6-4.2 3.5h8.4c0-1.9-1.8-3.5-4.2-3.5z"/></symbol>
     <symbol id="icone-especie" viewBox="0 0 24 24"><path fill="currentColor" d="M2 6c1.7 0 3.8 1 5.2 2.6a14 14 0 0 1 4.2-1.1c.7-1.6 2-3.6 3.4-4.5l1 4.6c3 .5 5.3 1.9 7.2 4.2-2 .9-4.2 1.4-6.4 1.6l-3 3.5-.1-3.6c-2.4-.2-4.5-.8-6.3-1.8C5.8 13.2 3.7 14 2 14c.5-2.1 1.5-3.3 2.4-4C3.4 9.3 2.5 8 2 6z"/></symbol>
@@ -115,22 +121,24 @@
       <button type="button" class="flutuante" id="geoprocessar" aria-label="Geoprocessamento" title="Geoprocessamento" aria-controls="controle-geo" aria-expanded="false"><svg aria-hidden="true"><use href="#icone-geo"/></svg></button>
     </div>
     <p id="base-status" role="status" hidden>Mapa-base temporariamente indisponível.</p>
+    <button type="button" class="flutuante" id="localizar" title="Minha localização" aria-label="Minha localização"><svg aria-hidden="true"><use href="#icone-localizar"/></svg></button>
+    <output id="status-localizacao" aria-live="polite" hidden></output>
     <aside id="controle-geo" class="geo" aria-label="Geoprocessamento" hidden>
       <button type="button" id="fechar-geo" aria-label="Fechar geoprocessamento">×</button>
       <label for="intensidade">Batimetria</label>
       <output id="percentual" for="intensidade">50%</output>
-      <input id="intensidade" type="range" min="0" max="100" value="50">
+      <div id="trilho-geo" class="trilho-geo"><input id="intensidade" type="range" min="0" max="100" value="50" aria-orientation="vertical"></div>
       <button type="button" id="original">Original</button>
       <button type="button" id="ajuda-geo" aria-expanded="false" aria-controls="dica-geo">Ajuda</button>
       <p id="dica-geo" hidden>Arraste para ajustar a intensidade da sobreposição ilustrativa. Original mostra o mapa-base.</p>
     </aside>
     <aside class="painel" id="painel" aria-labelledby="titulo-painel" hidden>
-      <button type="button" class="alca" id="alca" aria-label="Expandir gaveta de camadas" aria-expanded="false" aria-controls="detalhes"></button>
+      <button type="button" class="alca" id="alca" aria-label="Expandir gaveta de camadas" aria-expanded="false" aria-controls="detalhes">Puxe para cima para ver informações</button>
       <div class="cabeca"><h1 id="titulo-painel" tabindex="-1">Camadas do mapa</h1><button type="button" class="fechar" id="fechar" aria-label="Fechar camadas">×</button></div>
       <div class="cartoes" id="cartoes">
-        <button type="button" class="cartao" data-camada="mar" aria-pressed="false"><span class="simbolo mar" aria-hidden="true"><svg><use href="#icone-mar"/></svg></span><strong>Leitura do mar</strong></button>
-        <button type="button" class="cartao" data-camada="caso" aria-label="Incidentes com tubarões" aria-pressed="false"><span class="simbolo caso" aria-hidden="true"><svg><use href="#icone-caso"/></svg></span><strong>Incidentes</strong></button>
-        <button type="button" class="cartao" data-camada="especie" aria-label="Espécies registradas" aria-pressed="false"><span class="simbolo especie" aria-hidden="true"><svg><use href="#icone-especie"/></svg></span><strong>Espécies</strong></button>
+        <button type="button" class="cartao" data-camada="mar" aria-label="Leitura do mar" aria-pressed="false"><span class="simbolo mar" aria-hidden="true"><svg><use href="#icone-mar"/></svg></span><strong>Leitura<br>do mar</strong></button>
+        <button type="button" class="cartao" data-camada="caso" aria-label="Incidente de tubarão" aria-pressed="false"><span class="simbolo caso" aria-hidden="true"><svg><use href="#icone-caso"/></svg></span><strong>Incidente<br>de tubarão</strong></button>
+        <button type="button" class="cartao" data-camada="especie" aria-label="Espécies de tubarão" aria-pressed="false"><span class="simbolo especie" aria-hidden="true"><svg><use href="#icone-especie"/></svg></span><strong>Espécies<br>de tubarão</strong></button>
       </div>
       <div id="detalhes" hidden>
         <p class="nota" id="orientacao" role="status">Ative uma camada e toque no mapa ou abra uma ficha abaixo.</p>
@@ -163,6 +171,7 @@
     };
     const fichas = {
       mar: `<h2>Leitura do mar</h2>
+        <p>Leitura do mar explica o relevo do fundo: profundidades, arrecifes, canais e bancos de areia. As correntes de retorno dependem de observações do local e do momento.</p>
         <p>O desenho é um exemplo de batimetria. A forma, a profundidade e a posição são ilustrativas.</p>
         <p>Toque na linha ou na sondagem para abrir uma ficha. Use Geoprocessamento para ajustar a intensidade da sobreposição.</p>`,
       caso: `<h2>Incidente · ficha de demonstração</h2>
@@ -196,6 +205,7 @@
       el('detalhes').hidden = !aberto;
       alca.setAttribute('aria-expanded', String(aberto));
       alca.setAttribute('aria-label', aberto ? 'Recolher gaveta de camadas' : 'Expandir gaveta de camadas');
+      alca.textContent = aberto ? 'Puxe para baixo para recolher' : 'Puxe para cima para ver informações';
       if(!aberto) painel.scrollTop = 0;
     }
     let inicioArraste;
@@ -241,12 +251,12 @@
 
     const mar = camadas.mar.grupo;
     const contorno = [[-8.116,-34.883],[-8.120,-34.882],[-8.125,-34.883],[-8.130,-34.886],[-8.128,-34.889],[-8.122,-34.887]];
-    const batimetria = L.polygon(contorno, {color:'#0d699a',weight:2,dashArray:'5 5',fillColor:'#2facc7',fillOpacity:.25})
+    const batimetria = L.polygon(contorno, {color:'#0d699a',weight:2,dashArray:'5 5',fillColor:'#2facc7',opacity:.5,fillOpacity:.32})
       .bindTooltip('Área ilustrativa').on('click',()=>mostrarFicha('mar')).addTo(mar);
-    L.polyline([[-8.117,-34.884],[-8.121,-34.884],[-8.125,-34.885],[-8.129,-34.887]], {color:'#124c80',weight:4})
+    L.polyline([[-8.117,-34.884],[-8.121,-34.884],[-8.125,-34.885],[-8.129,-34.887]], {color:'#124c80',weight:4,opacity:.5})
       .bindTooltip('Curva ilustrativa de 5 m').on('click',()=>mostrarFicha('mar')).addTo(mar);
     fichas.sondagem = '<h2>Sondagem de exemplo</h2><p>2,7 m é um valor ilustrativo para testar a ficha do mapa.</p>';
-    L.circleMarker([-8.1235,-34.884], {radius:8,color:'#fff',weight:2,fillColor:'#124c80',fillOpacity:1})
+    L.circleMarker([-8.1235,-34.884], {radius:8,color:'#fff',weight:2,fillColor:'#124c80',opacity:.5,fillOpacity:.5})
       .bindTooltip('2,7 m · exemplo').on('click',()=>mostrarFicha('sondagem')).addTo(mar);
     for(const botao of document.querySelectorAll('[data-camada]')){
       const {camada} = botao.dataset;
@@ -306,14 +316,16 @@
     }
     function ajustarIntensidade(valor){
       intensidade.value = valor;
-      el('percentual').value = valor + '%';
-      batimetria.setStyle({fillOpacity:valor / 200});
+      const nivel = Number(intensidade.value);
+      el('percentual').value = nivel + '%';
+      mar.eachLayer(forma => forma.setStyle({opacity:nivel / 100,fillOpacity:nivel / (forma === batimetria ? 156 : 100)}));
     }
     botaoGeo.onclick = () => {
       const abrir = geo.hidden;
       if(abrir){
         mostrarPainel(false);
         if(!mapa.hasLayer(mar)) painel.querySelector('[data-camada=mar]').click();
+        enquadrar();
       }
       mostrarGeo(abrir);
     };
@@ -323,6 +335,22 @@
       if(!mapa.hasLayer(mar)) painel.querySelector('[data-camada=mar]').click();
       ajustarIntensidade(intensidade.value);
     };
+    const trilho = el('trilho-geo');
+    function intensidadeNoToque(evento){
+      const faixa = intensidade.getBoundingClientRect();
+      const valor = Math.max(0, Math.min(100, Math.round(100 * (faixa.bottom - evento.clientY) / faixa.height)));
+      intensidade.value = valor;
+      intensidade.oninput();
+    }
+    trilho.onpointerdown = evento => {
+      if(evento.button !== 0) return;
+      trilho.setPointerCapture(evento.pointerId);
+      intensidade.focus({preventScroll:true});
+      intensidadeNoToque(evento);
+    };
+    trilho.onpointermove = evento => {
+      if(trilho.hasPointerCapture(evento.pointerId)) intensidadeNoToque(evento);
+    };
     el('original').onclick = () => {
       if(mapa.hasLayer(mar)) painel.querySelector('[data-camada=mar]').click();
       ajustarIntensidade(50);
@@ -330,6 +358,45 @@
     el('ajuda-geo').onclick = () => {
       el('dica-geo').hidden = !el('dica-geo').hidden;
       el('ajuda-geo').setAttribute('aria-expanded', String(!el('dica-geo').hidden));
+    };
+    const localizar = el('localizar');
+    const statusLocalizacao = el('status-localizacao');
+    const minhaPosicao = L.layerGroup().addTo(mapa);
+    function informarLocalizacao(mensagem){
+      statusLocalizacao.value = mensagem;
+      statusLocalizacao.hidden = false;
+    }
+    localizar.onclick = () => {
+      if(!navigator.geolocation){
+        informarLocalizacao('Este navegador não oferece localização.');
+        return;
+      }
+      localizar.disabled = true;
+      informarLocalizacao('Buscando sua localização…');
+      navigator.geolocation.getCurrentPosition(
+        ({coords}) => {
+          const centro = [coords.latitude,coords.longitude];
+          mostrarPainel(false);
+          mostrarGeo(false);
+          minhaPosicao.clearLayers();
+          L.circle(centro,{radius:coords.accuracy,color:'#146bb3',weight:1,fillOpacity:.16,interactive:false}).addTo(minhaPosicao);
+          L.circleMarker(centro,{radius:8,color:'#fff',weight:3,fillColor:'#146bb3',fillOpacity:1})
+            .bindTooltip('Minha localização').addTo(minhaPosicao);
+          mapa.setView(centro,coords.accuracy <= 100 ? 18 : 16);
+          informarLocalizacao('Precisão estimada: ' + Math.ceil(coords.accuracy) + ' m');
+          localizar.disabled = false;
+        },
+        erro => {
+          const mensagens = {
+            1:'Autorize a localização deste site nas configurações do navegador.',
+            2:'O dispositivo não conseguiu determinar a localização.',
+            3:'A localização demorou. Toque no botão para tentar de novo.'
+          };
+          informarLocalizacao(mensagens[erro.code] || 'Localização indisponível.');
+          localizar.disabled = false;
+        },
+        {enableHighAccuracy:true,maximumAge:0,timeout:20000}
+      );
     };
     enquadrar();
   </script>
