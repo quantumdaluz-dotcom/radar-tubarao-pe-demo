@@ -165,7 +165,6 @@
     .ponto svg{width:23px;height:23px}
     @media(prefers-reduced-motion:reduce){.painel,#abrir[aria-expanded=false],#localizar:disabled svg{animation:none;transition:none}}
   </style>
-  <link rel="stylesheet" href="visitas.css">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -222,7 +221,6 @@
     </div>
     <p id="base-status" role="status" hidden>Mapa-base temporariamente indisponível.</p>
     <button type="button" class="flutuante" id="localizar" title="Minha localização" aria-label="Minha localização"><svg aria-hidden="true"><use href="#icone-localizar"/></svg></button>
-    <button type="button" class="registrar-mapa" id="registrar-visita"><svg aria-hidden="true"><use href="#vis-camera"/></svg><span>Registrar visita</span></button>
     <output id="status-localizacao" aria-live="polite" hidden></output>
     <aside id="controle-geo" class="geo" aria-label="Geoprocessamento" hidden>
       <button type="button" id="fechar-geo" aria-label="Fechar geoprocessamento">×</button>
@@ -264,45 +262,6 @@
       </div>
     </aside>
   </main>
-  <main id="tela-visitas" class="tela-visitas" hidden><div class="pagina-visitas" id="pagina-visitas" tabindex="-1"></div></main>
-  <nav class="menu-radar" aria-label="Menu principal">
-    <button type="button" data-radar-tela="mapa" aria-current="page"><svg aria-hidden="true"><use href="#vis-mapa"/></svg>Mapa</button>
-    <button type="button" data-radar-tela="historico"><svg aria-hidden="true"><use href="#vis-tempo"/></svg>Histórico</button>
-    <button type="button" data-radar-tela="perfil"><svg aria-hidden="true"><use href="#vis-pessoa"/></svg>Perfil</button>
-  </nav>
-  <dialog class="janela-visita" id="dialogo-visita" aria-labelledby="titulo-visita">
-    <form id="form-visita" class="form-visita">
-      <div class="topo-visita"><h2 id="titulo-visita">Registrar visita</h2><button type="button" class="fechar" data-fechar-visita aria-label="Fechar registro">×</button></div>
-      <div class="quadro-foto" id="quadro-foto" hidden><img id="foto-visita" alt="Prévia da foto da visita"></div>
-      <div class="opcoes-foto">
-        <label class="acao entrada-foto" for="tirar-foto"><svg aria-hidden="true"><use href="#vis-camera"/></svg>Tirar foto</label><input type="file" id="tirar-foto" accept="image/*" capture="environment">
-        <label class="acao entrada-foto" for="escolher-foto">Escolher foto</label><input type="file" id="escolher-foto" accept="image/*">
-        <button type="button" class="acao" id="foto-exemplo">Usar foto de exemplo</button>
-      </div>
-      <label class="rotulo-visita" for="praia-visita">Onde foi a visita?</label>
-      <select id="praia-visita" required></select>
-      <button type="button" class="texto-visita" id="gps-visita"><svg aria-hidden="true"><use href="#vis-pin"/></svg>Usar minha localização</button>
-      <p class="nota-visita" id="status-gps-visita" role="status" hidden></p>
-      <p class="nota-visita" id="status-foto" role="status" hidden></p>
-      <button type="submit" class="primario-visita" id="salvar-visita" disabled>Salvar no Histórico</button>
-      <p class="nota-visita">A foto fica guardada neste aparelho.</p>
-    </form>
-  </dialog>
-  <dialog class="janela-visita" id="dialogo-conta" aria-labelledby="titulo-conta">
-    <div class="form-visita">
-      <div class="topo-visita"><h2 id="titulo-conta">Entre no Radar</h2><button type="button" class="fechar" data-fechar-conta aria-label="Fechar convite">×</button></div>
-      <p>Uma conta pode guardar suas visitas para quando você trocar de celular.</p>
-      <p class="nota-visita">Demonstração de login. Nenhum acesso a uma conta real é solicitado.</p>
-      <button type="button" class="primario-visita" data-conta="google">Continuar com Google</button>
-      <button type="button" class="acao" id="conta-email">Continuar com e-mail</button>
-      <form id="form-conta-email" hidden>
-        <label class="rotulo-visita" for="exemplo-email">E-mail de teste</label>
-        <input type="email" id="exemplo-email" value="visitante@example.com" required>
-        <button type="submit" class="acao">Simular entrada com e-mail</button>
-      </form>
-      <button type="button" class="texto-visita" data-fechar-conta>Agora não</button>
-    </div>
-  </dialog>
   <section class="pagina-orla" id="historico-orla" hidden><h1>Histórico</h1><p>Consultas neste dispositivo</p><ul id="lista-consultas"></ul></section>
   <section class="pagina-orla" id="perfil-orla" hidden><h1>Perfil</h1><form id="preferencias"><label>Como quer ser chamado? <input id="nome-perfil" maxlength="60"></label><button class="acao">Salvar nome</button><output id="perfil-status"></output></form><details><summary>Sobre o Radar</summary><p>Consulte registros históricos, informações sobre o mar e serviços da orla de Pernambuco.</p></details></section>
   <nav id="menu-orla" aria-label="Menu principal"><button data-aba="mapa" aria-current="page">Mapa</button><button data-aba="historico">Histórico</button><button data-aba="perfil">Perfil</button></nav>
@@ -1010,7 +969,6 @@
       mostrarFicha(camadaInicial);
     }
   </script>
-  <script src="visitas.js"></script>
   <script src="orla.js"></script>
 </body>
 </html>
