@@ -516,7 +516,7 @@ function guardarConsulta(nome){
 function exibirIncidentes(nome){
   const ilha=nome==='Fernando de Noronha';
   const entradas=incidentesCemit.filter(r=>r.praia===nome).reverse();
-  fichas.caso=`<article class="ficha-visual"><h2>Incidentes de tubarão</h2><label>Consultar praia ou região <select id="praia-incidente">${referenciasComRegistro.map(([n])=>`<option${n===nome?' selected':''}>${n}</option>`).join('')}</select></label><p>${ilha?'O boletim estadual citado contabilizou 14 registros no arquipélago.':'Registros históricos agrupados por praia.'} A marca indica a região de consulta.</p><ul>${entradas.map(r=>`<li>${r.data.split('-').reverse().join('/')} · ${r.referencia}</li>`).join('')}</ul><a target="_blank" rel="noopener" href="${ilha?fonteNoronha:cemit}">Consultar CEMIT</a></article>`;
+  fichas.caso=`<article class="ficha-visual"><h2>Incidentes de tubarão</h2><label>Consultar praia ou região <select id="praia-incidente">${referenciasComRegistro.map(([n])=>`<option${n===nome?' selected':''}>${n}</option>`).join('')}</select></label><p>${ilha?'O boletim estadual citado contabilizou 14 registros no arquipélago.':'Registros históricos agrupados por praia.'} A localização exata na água ainda não foi confirmada para estes registros.</p><ul>${entradas.map(r=>`<li>${r.data.split('-').reverse().join('/')} · ${r.referencia}</li>`).join('')}</ul><a target="_blank" rel="noopener" href="${ilha?fonteNoronha:cemit}">Consultar CEMIT</a></article>`;
   mostrarFicha('caso');
   guardarConsulta(nome);
   el('praia-incidente').onchange=e=>{const nome=e.target.value;const p=referenciasOrla.find(r=>r[0]===nome);mapa.setView(p.slice(1,3),14);exibirIncidentes(nome)};
@@ -524,25 +524,86 @@ function exibirIncidentes(nome){
 const fichasDePraia=L.layerGroup().addTo(mar);
 function atualizarReferencias(){
   const limites=mapa.getBounds().pad(.12);
-  for(const [grupo,referencias,incidente] of [[camadas.caso.grupo,referenciasComRegistro,true],[fichasDePraia,referenciasOrla,false]]){
-    grupo.clearLayers();
-    if(!mapa.hasLayer(incidente?grupo:mar))continue;
-    for(const [nome,lat,lon,setor] of referencias){
-      if(!limites.contains([lat,lon])||(!incidente&&(nome==='Holiday'||nome==='Boa Viagem')))continue;
-      const qtd=incidentesCemit.filter(r=>r.praia===nome).length;
-      const titulo=incidente?`Incidentes históricos · ${nome}`:`Informações do trecho · ${nome}`;
-      const icone=L.divIcon({className:'ref-orla',html:incidente?(qtd||'14'):'i',iconSize:[30,30],iconAnchor:incidente?[0,30]:[30,0]});
-      L.marker([lat,lon],{icon:icone,title:titulo,alt:titulo}).bindTooltip(titulo).on('click',()=>{
-        if(incidente)exibirIncidentes(nome);
-        else {mostrarFicha('mar',setor);guardarConsulta(nome)}
-      }).addTo(grupo);
+  fichasDePraia.clearLayers();
+  if(mapa.hasLayer(mar)){
+    for(const [nome,lat,lon,setor] of referenciasOrla){
+      if(!limites.contains([lat,lon])||nome==='Holiday'||nome==='Boa Viagem')continue;
+      const titulo='Informações do trecho · '+nome;
+      const icon=L.divIcon({className:'ref-orla',html:'i',iconSize:[30,30],iconAnchor:[30,0]});
+      L.marker([lat,lon],{icon,title:titulo,alt:titulo}).bindTooltip(titulo)
+        .on('click',()=>{mostrarFicha('mar',setor);guardarConsulta(nome)}).addTo(fichasDePraia);
     }
+  }
+  const grupo=camadas.caso.grupo;
+  grupo.clearLayers();
+  if(!mapa.hasLayer(grupo))return;
+  for(const registro of incidentesCemit){
+    // A posição e sua fonte devem identificar este incidente individual na água.
+    const local=registro.posicaoIncidente;
+    if(!local || local.validada!==true || !local.fonte || !Number.isFinite(local.latitude) || !Number.isFinite(local.longitude))continue;
+    const ponto=[local.latitude,local.longitude];
+    if(!limites.contains(ponto))continue;
+    const titulo='Incidente histórico · '+registro.data.split('-').reverse().join('/');
+    const icon=L.divIcon({className:'',html:'<span class="ponto caso"><svg aria-hidden="true"><use href="#icone-especie"/></svg></span>',iconSize:[44,44],iconAnchor:[22,22]});
+    const detalhe=document.createElement('div');
+    const rotulo=document.createElement('strong');
+    rotulo.textContent=titulo;
+    const trecho=document.createElement('p');
+    trecho.textContent=registro.praia+' · '+registro.referencia;
+    const fonte=document.createElement('a');
+    fonte.textContent='Fonte do registro'; fonte.href=local.fonte; fonte.target='_blank'; fonte.rel='noopener';
+    detalhe.append(rotulo,trecho,fonte);
+    L.marker(ponto,{icon,title:titulo,alt:titulo}).bindTooltip(titulo).bindPopup(detalhe).addTo(grupo);
   }
 }
 mapa.on('moveend',atualizarReferencias);
 mapa.on('layeradd',e=>{if(e.layer===mar||e.layer===camadas.caso.grupo)atualizarReferencias()});
 atualizarReferencias();
 const atalhoCaso=Array.from(el('atalhos').children).find(e=>e.textContent===camadas.caso.rotulo);
+atalhoCaso.textContent='Consultar histórico por praia';
+const situacaoPontos=document.createElement('p');
+situacaoPontos.className='nota';
+situacaoPontos.textContent='Os registros disponíveis têm referência de praia. Ainda não há posição na água confirmada neste recorte.';
+atalhoCaso.before(situacaoPontos);
+function atualizarAvisoPontos(){
+  situacaoPontos.hidden=!mapa.hasLayer(camadas.caso.grupo)||camadas.caso.grupo.getLayers().length>0;
+}
+mapa.on('layeradd layerremove',e=>{if(e.layer===camadas.caso.grupo)atualizarAvisoPontos()});
+mapa.on('moveend',atualizarAvisoPontos);
+atualizarAvisoPontos();
+let acompanhamento=null;
+let seguirPosicao=true;
+function pararAcompanhamento(){
+  if(acompanhamento!==null)navigator.geolocation.clearWatch(acompanhamento);
+  acompanhamento=null;
+}
+function iniciarAcompanhamento(){
+  if(acompanhamento!==null||document.hidden||!mapa.hasLayer(camadas.caso.grupo)||!navigator.geolocation)return;
+  let primeira=true;
+  acompanhamento=navigator.geolocation.watchPosition(({coords})=>{
+    if(!mapa.hasLayer(camadas.caso.grupo)||document.hidden)return;
+    const ponto=[coords.latitude,coords.longitude];
+    posicaoUsuario=ponto;
+    minhaPosicao.clearLayers();
+    L.circle(ponto,{radius:coords.accuracy,color:'#146bb3',weight:1,fillOpacity:.16,interactive:false}).addTo(minhaPosicao);
+    L.circleMarker(ponto,{radius:8,color:'#fff',fillColor:'#146bb3',fillOpacity:1}).bindTooltip('Minha localização').addTo(minhaPosicao);
+    if(seguirPosicao){
+      if(primeira)mapa.fitBounds(L.latLng(ponto).toBounds(6000),{padding:[20,20],maxZoom:15});
+      else if(!mapa.getBounds().pad(-.25).contains(ponto))mapa.panTo(ponto);
+    }
+    primeira=false;
+  },erro=>{if(erro.code===1)pararAcompanhamento()},{enableHighAccuracy:true,maximumAge:10000,timeout:25000});
+}
+async function retomarSeAutorizado(){
+  if(!navigator.permissions)return;
+  try{if((await navigator.permissions.query({name:'geolocation'})).state==='granted')iniciarAcompanhamento()}catch{}
+}
+mapa.on('dragstart',()=>{seguirPosicao=false});
+mapa.on('layeradd',e=>{if(e.layer===camadas.caso.grupo){seguirPosicao=true;retomarSeAutorizado()}});
+mapa.on('layerremove',e=>{if(e.layer===camadas.caso.grupo)pararAcompanhamento()});
+document.addEventListener('visibilitychange',()=>document.hidden?pararAcompanhamento():retomarSeAutorizado());
+window.addEventListener('pagehide',pararAcompanhamento);
+localizar.addEventListener('click',()=>{seguirPosicao=true;iniciarAcompanhamento()});
 atalhoCaso.onclick=()=>{const c=mapa.getCenter();const ordenadas=[...referenciasComRegistro].sort((a,b)=>c.distanceTo(a.slice(1,3))-c.distanceTo(b.slice(1,3)));exibirIncidentes(ordenadas[0][0])};
 el('busca').addEventListener('submit',e=>{
   const p=referenciasOrla.find(r=>normalizarBusca(r[0])===normalizarBusca(campoBusca.value.trim()));
