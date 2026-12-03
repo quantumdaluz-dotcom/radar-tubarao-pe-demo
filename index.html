@@ -20,9 +20,10 @@
     header span{color:var(--azul);font-weight:700;text-align:right;font-size:.9rem}
     main{height:calc(100dvh - 74px);min-height:360px;position:relative;display:flex}
     #mapa{flex:1;min-width:0;min-height:235px;background:#d3e8ed;z-index:0}
-    .painel{position:absolute;inset:auto 0 0;z-index:2;width:min(100%,640px);max-height:min(55%,300px);margin-inline:auto;overflow:auto;overscroll-behavior:contain;background:white;border:1px solid var(--linha);border-radius:24px 24px 0 0;padding:0 18px 16px;box-shadow:0 -5px 22px #18344730;animation:subir .3s ease-out;transition:max-height .25s ease}
+    .painel{position:absolute;inset:auto 0 0;z-index:2;width:min(100%,640px);max-height:min(55%,300px);margin-inline:auto;display:flex;flex-direction:column;overflow:hidden;background:white;border:1px solid var(--linha);border-radius:24px 24px 0 0;padding:0 18px;box-shadow:0 -5px 22px #18344730;animation:subir .3s ease-out;transition:max-height .25s ease}
     .painel.expandido{max-height:76%}
-    .cabecalho-gaveta{position:sticky;top:0;z-index:1;background:white}
+    .cabecalho-gaveta{flex:none;background:white}
+    .conteudo-gaveta{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 3px 16px;scrollbar-width:thin}
     @keyframes subir{from{transform:translateY(100%)}}
     .alca{display:grid;place-content:center;justify-items:center;gap:6px;width:100%;height:44px;padding:0;border:0;background:white;touch-action:none;color:var(--azul);font-size:12px;font-weight:700}
     .alca::before{content:"";width:40px;height:5px;border-radius:6px;background:#9db5c3}
@@ -45,7 +46,8 @@
     .atalhos{display:grid;gap:6px;margin-top:12px}
     #atalho-batimetria{width:100%;margin-top:6px}
     .nota{font-size:14px;color:#425e70;margin-top:14px}
-    .ficha{border-top:1px solid var(--linha);margin-top:18px;padding-top:16px;scroll-margin-top:96px}
+    .ficha{border-top:1px solid var(--linha);margin-top:7px;padding-top:12px}
+    .ficha>.acao{margin-bottom:12px}
     .ficha img{display:block;width:100%;max-height:194px;object-fit:contain;background:#0b3b55;border-radius:11px;margin-top:12px}
     .ficha ul,.ficha ol{padding-inline-start:20px}
     .ficha li{margin-bottom:5px}
@@ -145,16 +147,20 @@
         <button type="button" class="alca" id="alca" aria-label="Expandir gaveta de camadas" aria-expanded="false" aria-controls="detalhes">Puxe para cima para ver informações</button>
         <div class="cabeca"><h1 id="titulo-painel" tabindex="-1">Camadas do mapa</h1><button type="button" class="fechar" id="fechar" aria-label="Fechar camadas">×</button></div>
       </div>
-      <div class="cartoes" id="cartoes">
-        <button type="button" class="cartao" data-camada="mar" aria-label="Leitura do mar" aria-pressed="false"><span class="simbolo mar" aria-hidden="true"><svg><use href="#icone-mar"/></svg></span><strong>Leitura<br>do mar</strong></button>
-        <button type="button" class="cartao" data-camada="caso" aria-label="Incidente de tubarão" aria-pressed="false"><span class="simbolo caso" aria-hidden="true"><svg><use href="#icone-caso"/></svg></span><strong>Incidente<br>de tubarão</strong></button>
-        <button type="button" class="cartao" data-camada="especie" aria-label="Espécies de tubarão" aria-pressed="false"><span class="simbolo especie" aria-hidden="true"><svg><use href="#icone-especie"/></svg></span><strong>Espécies<br>de tubarão</strong></button>
-      </div>
-      <div id="detalhes" hidden>
-        <p class="nota" id="orientacao" role="status">Ative uma camada e toque no mapa ou abra uma ficha abaixo.</p>
-        <div class="atalhos" id="atalhos" aria-label="Fichas disponíveis"></div>
-        <button type="button" class="acao" id="atalho-batimetria" hidden>Ajustar batimetria</button>
-        <section id="ficha" class="ficha" tabindex="-1" hidden></section>
+      <div class="conteudo-gaveta" id="conteudo-gaveta">
+        <div class="cartoes" id="cartoes">
+          <button type="button" class="cartao" data-camada="mar" aria-label="Leitura do mar" aria-pressed="false"><span class="simbolo mar" aria-hidden="true"><svg><use href="#icone-mar"/></svg></span><strong>Leitura<br>do mar</strong></button>
+          <button type="button" class="cartao" data-camada="caso" aria-label="Incidente de tubarão" aria-pressed="false"><span class="simbolo caso" aria-hidden="true"><svg><use href="#icone-caso"/></svg></span><strong>Incidente<br>de tubarão</strong></button>
+          <button type="button" class="cartao" data-camada="especie" aria-label="Espécies de tubarão" aria-pressed="false"><span class="simbolo especie" aria-hidden="true"><svg><use href="#icone-especie"/></svg></span><strong>Espécies<br>de tubarão</strong></button>
+        </div>
+        <div id="detalhes" hidden>
+          <div id="opcoes-camadas">
+            <p class="nota" id="orientacao" role="status">Ative uma camada e toque no mapa ou abra uma ficha abaixo.</p>
+            <div class="atalhos" id="atalhos" aria-label="Fichas disponíveis"></div>
+            <button type="button" class="acao" id="atalho-batimetria" hidden>Ajustar batimetria</button>
+          </div>
+          <section id="ficha" class="ficha" tabindex="-1" hidden></section>
+        </div>
       </div>
     </aside>
   </main>
@@ -174,6 +180,7 @@
     base.addTo(mapa);
     mapa.attributionControl.setPrefix(false);
     const painel = el('painel');
+    const conteudoGaveta = el('conteudo-gaveta');
     const atalhoBatimetria = el('atalho-batimetria');
     const ficha = el('ficha');
     const camadas = {
@@ -218,7 +225,10 @@
       alca.setAttribute('aria-expanded', String(aberto));
       alca.setAttribute('aria-label', aberto ? 'Recolher gaveta de camadas' : 'Expandir gaveta de camadas');
       alca.textContent = aberto ? 'Puxe para baixo para recolher' : 'Puxe para cima para ver informações';
-      if(!aberto) painel.scrollTop = 0;
+      if(!aberto){
+        alternarFicha(false);
+        conteudoGaveta.scrollTop = 0;
+      }
     }
     let inicioArraste;
     let arrastou = false;
@@ -237,20 +247,26 @@
       arrastou = false;
     };
     let fichaAtiva;
+    function alternarFicha(visivel){
+      ficha.hidden = !visivel;
+      el('cartoes').hidden = visivel;
+      el('opcoes-camadas').hidden = visivel;
+    }
     function mostrarFicha(id){
       mostrarPainel(true);
       expandir(true);
       fichaAtiva = id;
-      ficha.innerHTML = `<div class="cabeca"><span class="nota">Ficha do mapa</span><button type="button" class="fechar" aria-label="Fechar ficha">×</button></div>${fichas[id]}`;
+      ficha.innerHTML = `<button type="button" class="acao">Voltar às camadas</button>${fichas[id]}`;
       ficha.querySelector('button').onclick = fecharFicha;
-      ficha.hidden = false;
+      alternarFicha(true);
+      conteudoGaveta.scrollTop = 0;
       ficha.focus({preventScroll:true});
-      ficha.scrollIntoView({block:'nearest'});
     }
     function fecharFicha(){
-      ficha.hidden = true;
+      alternarFicha(false);
+      conteudoGaveta.scrollTop = 0;
       const camada = fichaAtiva === 'sondagem' ? 'mar' : fichaAtiva;
-      painel.querySelector(`[data-camada="${camada}"]`)?.focus();
+      painel.querySelector(`[data-camada="${camada}"]`)?.focus({preventScroll:true});
     }
     function adicionarMarcador(coordenadas, tipo, titulo){
       const icone = L.divIcon({className:'', html:`<span aria-hidden="true" class="ponto ${tipo}"><svg><use href="#icone-${tipo}"/></svg></span>`, iconSize:[44,44], iconAnchor:[22,22]});
