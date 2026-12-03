@@ -32,7 +32,7 @@
     p{margin:8px 0 0}
     .cabeca{display:flex;justify-content:space-between;align-items:center;gap:10px}
     .fechar{border:1px solid var(--linha);background:var(--fundo);border-radius:12px;width:44px;height:44px;color:var(--azul);font-size:24px;line-height:1;flex:none}
-    .cartoes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 0}
+    .cartoes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 0}
     .cartao{width:100%;display:grid;justify-items:center;align-content:start;gap:7px;min-height:110px;padding:8px 4px;border:1px solid transparent;border-radius:14px;background:white;color:var(--texto);text-align:center}
     .cartao[aria-pressed=true]{background:#edf6fd;border-color:#8ab1d2}
     .cartao[aria-pressed=false] .simbolo{background:#edf1f4;color:var(--azul)}
@@ -119,7 +119,20 @@
     .caso{--tom:var(--terra);--luz:#bf8953}
     .especie{--tom:var(--verde);--luz:#21ad98}
     .banho{--tom:#126382;--luz:#36a4bb}
-    @media(max-width:370px){.cartoes{gap:4px}.cartao{padding-inline:2px}.simbolo{width:48px;height:48px}.cartao strong{font-size:12px}}
+    .barracas{--tom:#68531b;--luz:#c09439}
+    .filtro-barracas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+    .filtro-barracas label{min-width:0;font-weight:700;color:var(--azul)}
+    .filtro-barracas :is(input,select){display:block;width:100%;min-width:0;min-height:44px;margin-top:3px;border:1px solid var(--linha);border-radius:9px;background:white;color:var(--texto);font:inherit;padding:6px 9px}
+    .lista-barracas{display:grid;margin-top:4px}
+    .barraca-item{width:100%;border:0;background:white;text-align:left;color:var(--texto);cursor:pointer;grid-template-columns:49px minmax(0,1fr) 14px;padding:9px 2px}
+    .barraca-item svg{width:45px;height:34px}
+    .barraca-item:hover,.barraca-item:focus-visible{background:#edf5f9}
+    .barraca-item small{line-height:1.2}
+    .acoes-barraca{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+    .acoes-barraca a{display:inline-flex;align-items:center;text-decoration:none}
+    .acoes-barraca .rota{color:white;background:var(--azul)}
+    @media(max-width:500px){.cartoes .simbolo{width:42px;height:42px;border-radius:12px}.cartoes .simbolo svg{width:26px;height:26px}.cartoes .cartao strong{font-size:11px}}
+    @media(max-width:370px){.cartoes{gap:4px}.cartao{padding-inline:2px}.cartoes .simbolo{width:38px;height:38px}.cartoes .cartao strong{font-size:10px}}
     .flutuante{display:grid;place-items:center;width:45px;height:45px;padding:0;border-radius:50%;border:2px solid #0001;box-shadow:0 3px 8px #182b4650}
     .flutuante svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
     #abrir{border-radius:50%;border-color:#0001;background:#b9245b;box-shadow:0 3px 8px #182b4650}
@@ -152,6 +165,9 @@
     <symbol id="icone-caso" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.85 3.1a1.3 1.3 0 0 1 2.3 0l7.1 12.4a1.3 1.3 0 0 1-1.1 2H4.85a1.3 1.3 0 0 1-1.1-2zM12 7.6v4.1M2 21c2.4 0 2.6-1 5-1s2.6 1 5 1 2.6-1 5-1 2.6 1 5 1"/></g><circle cx="12" cy="14.55" r="1" fill="currentColor"/></symbol>
     <symbol id="icone-especie" viewBox="0 0 24 24"><path fill="currentColor" d="M.8 8.4c2.4.3 3.8 1.5 5.2 3 1.3-.9 2.7-1.7 4.3-2.2A12 12 0 0 1 14.8 4l.5 4.5c3.5.2 6.4 1.6 8 3.9-1.8 1.7-4.5 2.6-7.8 2.7L12 19l-.3-4.2c-2.2-.2-4.1-.7-5.7-1.7C4.6 15 3.2 16.2 1 16.5l1.8-4.1z"/><circle cx="19.55" cy="11.65" r=".8" fill="#eaf4f8"/></symbol>
     <symbol id="icone-banho" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 13h13a3 3 0 0 0 .3-6 4 4 0 0 0-7.5-.1A3.1 3.1 0 0 0 4 13Z"/><path d="M2 18c2.5 0 2.7-1.4 5-1.4s2.7 1.4 5 1.4 2.7-1.4 5-1.4 2.5 1.4 5 1.4M2 22c2.5 0 2.7-1.4 5-1.4s2.7 1.4 5 1.4 2.7-1.4 5-1.4 2.5 1.4 5 1.4"/></g></symbol>
+    <symbol id="icone-barracas" viewBox="0 0 24 24"><path fill="currentColor" d="M2 12a10 10 0 0 1 20 0h-3.2a2.2 2.2 0 0 0-4.4 0H10a2.2 2.2 0 0 0-4.4 0Z"/><path d="M12 12v8M7 21h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 9q1-4 4-6 3 2 4 6" fill="none" stroke="#fff" stroke-opacity=".65" stroke-linecap="round"/></symbol>
+    <symbol id="fig-barraca" viewBox="0 0 62 40"><path fill="#a9dbe4" d="M0 23q15-5 30 0t32 0v17H0Z"/><path fill="#f0d8a8" d="M0 33q13-6 30-2t32-1v10H0Z"/><path d="M31 19v15" stroke="#594d39" stroke-width="2"/><path fill="#16668d" d="M12 20a19 19 0 0 1 38 0Z"/><path fill="#fff7da" d="M23 20c1-10 6-17 8-18 3 2 7 9 8 18Z"/></symbol>
+    <symbol id="fig-cardapio" viewBox="0 0 62 40"><rect x="17" y="5" width="28" height="30" rx="4" fill="#397da1"/><path d="M24 13h14m-14 6h14m-14 6h9" stroke="#f5fbff" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="fig-profundidade" viewBox="0 0 62 40"><path d="M0 10h62v30H0z" fill="#8ed6df"/><path d="M0 23h62v17H0z" fill="#569cbe"/><path d="M0 15h12l14 10 18 5 13 10H0z" fill="#d5b782"/><path d="M49 12v15m-3-12 3-3 3 3m-6 9 3 3 3-3" fill="none" stroke="#124c80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="fig-relevo" viewBox="0 0 62 40"><path d="M0 13h62v27H0z" fill="#a9dce5"/><path d="M0 33c9 0 11-13 20-12 5 0 9 7 14 7 5 0 9-3 17-1l11 4v9H0z" fill="#d5b782"/><path d="m10 31 3-8 6-4 7 7-2 6m16 0 5-6 6 1 7 5" fill="#637c84" stroke="#637c84" stroke-linejoin="round"/></symbol>
     <symbol id="fig-corrente" viewBox="0 0 62 40"><path d="M0 12h62v28H0z" fill="#8ed6df"/><path d="M0 10h62v4H0z" fill="#d5b782"/><path d="M12 19c7 0 13 3 19 8m19-8c-7 0-13 3-19 8m0-1v9m-4-4 4 4 4-4" fill="none" stroke="#124c80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -204,6 +220,7 @@
           <button type="button" class="cartao" data-camada="caso" aria-label="Incidente de tubarão" aria-pressed="false"><span class="simbolo caso" aria-hidden="true"><svg><use href="#icone-caso"/></svg></span><strong>Incidente<br>de tubarão</strong></button>
           <button type="button" class="cartao" data-camada="especie" aria-label="Espécies de tubarão" aria-pressed="false"><span class="simbolo especie" aria-hidden="true"><svg><use href="#icone-especie"/></svg></span><strong>Espécies<br>de tubarão</strong></button>
           <button type="button" class="cartao" data-camada="banho" aria-label="Condições para banho" aria-pressed="false"><span class="simbolo banho" aria-hidden="true"><svg><use href="#icone-banho"/></svg></span><strong>Condições<br>para banho</strong></button>
+          <button type="button" class="cartao" data-camada="barracas" aria-label="Barracas de praia" aria-pressed="false"><span class="simbolo barracas" aria-hidden="true"><svg><use href="#icone-barracas"/></svg></span><strong>Barracas<br>de praia</strong></button>
         </div>
         <div id="detalhes" hidden>
           <div id="opcoes-camadas">
@@ -239,7 +256,8 @@
       mar: {grupo:L.layerGroup(), rotulo:'Ver leitura do mar', ficha:'mar'},
       caso: {grupo:L.layerGroup(), rotulo:'Ver ficha de incidente', ficha:'caso'},
       especie: {grupo:L.layerGroup(), rotulo:'Conhecer o tubarão-tigre', ficha:'especie'},
-      banho: {grupo:L.layerGroup(), rotulo:'Consultar condições para banho', ficha:'banho'}
+      banho: {grupo:L.layerGroup(), rotulo:'Consultar condições para banho', ficha:'banho'},
+      barracas: {grupo:L.layerGroup(), rotulo:'Ver lista de barracas', ficha:'barracas'}
     };
     const trechosBanho = {
       boa: {nome:'Boa Viagem', ponto:[-8.1177,-34.8893], estado:'atencao', titulo:'Atenção às condições', resumo:'Choveu recentemente. A água pode estar turva.', mare:'Enchendo', chuva:'Choveu recentemente', vento:'Leste, 18 km/h', agua:'Possível água turva', evidencia:'Estimativa baseada na chuva do cenário.'},
@@ -262,6 +280,81 @@
         <svg viewBox="0 0 62 40" aria-hidden="true"><use href="#fig-${icone}"/></svg>
         <div><strong>${titulo}</strong>${conteudo}</div>
       </div>`;
+    }
+    const fontesBarracas = {
+      recife:['Guia público de barracas do Recife','https://acharei.com.br/pe/recife/empresas/bares_e_restaurantes/barracas_de_praia'],
+      boa:['Guia público de barracas de Boa Viagem','https://acharei.com.br/pe/recife/boa_viagem/empresas/bares_e_restaurantes/barracas_de_praia'],
+      jaboatao:['Guia de turismo de Jaboatão','https://viver.jaboatao.pe.gov.br/turismo/onde-ir/pontos-turisticos/praias'],
+      sonhador:['Guia de Porto de Galinhas','https://www.goany.com.br/porto-de-galinhas/lugares/barraca-do-sonhador'],
+      carneiros:['Guia da Praia dos Carneiros','https://www.melhoresdestinos.com.br/praia-dos-carneiros.html'],
+      galega:['Referência pública no Pina','https://www.youtube.com/watch?v=m58qFR6knxE'],
+      calhetas:['Guia comercial de Calhetas','https://www.apontador.com.br/local/pe/cabo_de_santo_agostinho/frutos_do_mar/1068374R/bar_do_artur.html'],
+      maria:['Guia de Maria Farinha','https://www.litoralguia.com.br/o-que-fazer/pernambuco/maria-farinha/'],
+      luiz:['Ficha pública do Bar do Luiz','https://restaurantguru.com.br/Bar-Do-Luiz-Maria-Farinha-AquitemPE-Paulista'],
+      catamaran:['Site do Catamaran Praia','https://www.catamarantours.com.br/'],
+      chiquinha:['Ficha pública do Bar da Chiquinha','https://www.tripadvisor.com.br/Restaurant_Review-g793395-d15066984-Reviews-Bar_da_Chiquinha-Ilha_de_Itamaraca_State_of_Pernambuco.html'],
+      barriga:['Ficha pública de O Barriga','https://www.tripadvisor.com.br/Restaurant_Review-g793395-d21337668-Reviews-Bar_E_Restaurante_O_Barriga-Ilha_de_Itamaraca_State_of_Pernambuco.html'],
+      barao:['Ficha pública do Barão da Ilha','https://www.tripadvisor.com.br/Restaurant_Review-g793395-d8199117-Reviews-Barao_Da_Ilha-Ilha_de_Itamaraca_State_of_Pernambuco.html']
+    };
+    const areasBarracas = {
+      boa:{nome:'Boa Viagem',local:'Recife',ponto:[-8.1148,-34.8919]},
+      pina:{nome:'Pina',local:'Recife',ponto:[-8.1005,-34.884]},
+      piedade:{nome:'Piedade',local:'Jaboatão dos Guararapes'},
+      candeias:{nome:'Candeias',local:'Jaboatão dos Guararapes',ponto:trechosBanho.candeias.ponto},
+      olinda:{nome:'Orla de Olinda',local:'Olinda'},
+      paiva:{nome:'Praia do Paiva',local:'Cabo de Santo Agostinho'},
+      porto:{nome:'Porto de Galinhas',local:'Ipojuca'},
+      carneiros:{nome:'Praia dos Carneiros',local:'Tamandaré'},
+      calhetas:{nome:'Calhetas',local:'Cabo de Santo Agostinho'},
+      maria:{nome:'Maria Farinha',local:'Paulista'},
+      mangue:{nome:'Mangue Seco',local:'Igarassu'},
+      forte:{nome:'Praia do Forte Orange',local:'Ilha de Itamaracá'}
+    };
+    const cadastroBarracas = [
+      ['Barraca do Pezão – Quiosque 17','boa','Av. Boa Viagem, 2712','boa','mapa','Barraca do Pezão Quiosque 17'],
+      ['Barraca do Pingo','pina','Av. Boa Viagem, 940','boa','mapa'],
+      ['Barraca Califa Beach','pina','Av. Boa Viagem, 1020 · Primeiro Jardim','boa'],
+      ['Barraca do Davi','pina','Av. Boa Viagem, 940','boa'],
+      ['Paradiso Boa Viagem','pina','Av. Boa Viagem, 998','boa'],
+      ['Barraca do Lunga','pina','Faixa de areia em frente ao Entre Amigos Praia','recife'],
+      ['Bar da Galega','pina','Em frente à Av. Boa Viagem, 87','galega'],
+      ['Barraca do Chico','boa','Av. Boa Viagem, 2272','boa'],
+      ['Caldinho Quente','boa','Av. Boa Viagem, 2348','boa'],
+      ['Barraca Dubai Beach','boa','Av. Boa Viagem, 2764','boa'],
+      ['Beach Club Boa Viagem','boa','Av. Boa Viagem, 2978','boa','https://beachclubboaviagem.com.br/'],
+      ['Escritório Beach BV','boa','Av. Boa Viagem, 3020','boa'],
+      ['Barraca do Dionísio – Quiosque 21','boa','Av. Boa Viagem, 3136','boa'],
+      ['Barraca de Praia do Maurício','boa','Av. Boa Viagem, 3232 · referência no calçadão','boa'],
+      ['Barraca dos Corais','boa','Av. Boa Viagem, 3650','boa'],
+      ['Barraca do Palmeiras','boa','Av. Boa Viagem · número indisponível','boa'],
+      ['Barraca Biu do Gelo','boa','Av. Boa Viagem, 4200','boa'],
+      ['Ponto do Caldinho','candeias','Calçadão de Candeias','jaboatao'],
+      ['Du Maranhão','candeias','Calçadão de Candeias','jaboatao'],
+      ['Barraca do Sonhador','porto','Rua Mário Melo · trecho da Vila em direção a Maracaípe','sonhador'],
+      ['Bora Bora Carneiros','carneiros','Sítio do Rosário · Praia dos Carneiros','carneiros','https://www.bbcarneiros.com.br/#cardapio'],
+      ['Beijupirá Carneiros','carneiros','Praia dos Carneiros · ao lado do Bora Bora','carneiros'],
+      ['Mustako','carneiros','Praia dos Carneiros','carneiros'],
+      ['Arikindá','carneiros','Praia dos Carneiros','carneiros'],
+      ['Bar do Artur','calhetas','Praia de Calhetas','calhetas'],
+      ['Pé na Areia Beach Club','maria','Orla de Maria Farinha','maria'],
+      ['Bar do Luiz','maria','Praia de Maria Farinha','luiz'],
+      ['Catamaran Praia Beach Club','mangue','Praia de Mangue Seco','catamaran'],
+      ['Bar da Chiquinha','forte','Acesso à Praia do Forte Orange · Bar 26','chiquinha'],
+      ['Bar e Restaurante O Barriga','forte','Assunção, 30 · Forte Orange','barriga'],
+      ['Barão da Ilha','forte','Beira Mar, 4 · Forte Orange','barao']
+    ];
+    let areaBarracas = '';
+    let consultaBarracas = '';
+    let barracaSelecionada = null;
+    let posicaoUsuario;
+    const compararNomes = new Intl.Collator('pt-BR', {sensitivity:'base'}).compare;
+    function normalizarBusca(texto){
+      return texto.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
+    }
+    function urlMaps(consulta, rota = false){
+      const parametro = rota ? 'destination' : 'query';
+      const acao = rota ? 'dir' : 'search';
+      return `https://www.google.com/maps/${acao}/?api=1&amp;${parametro}=${encodeURIComponent(consulta)}${rota ? '&amp;travelmode=walking' : ''}`;
     }
     const fichas = {
       mar: `<article class="ficha-visual">
@@ -450,13 +543,86 @@
       mostrarPainel(true);
       expandir(true);
       fichaAtiva = id;
-      ficha.innerHTML = `<button type="button" class="acao">Voltar às camadas</button>${fichas[id]}`;
-      ficha.querySelector('button').onclick = fecharFicha;
+      const emBarraca = id === 'barracas' && barracaSelecionada !== null;
+      const conteudo = id === 'barracas' ? fichaBarracas() : fichas[id];
+      ficha.innerHTML = `<button type="button" class="acao">${emBarraca ? 'Voltar às barracas' : 'Voltar às camadas'}</button>${conteudo}`;
+      ficha.querySelector('button').onclick = emBarraca ? () => abrirBarracas() : fecharFicha;
       if(id === 'banho') montarCondicoes();
+      if(id === 'barracas' && !emBarraca) montarListaBarracas();
       if(id === 'mar' || id === 'sondagem') el('batimetria-ficha').onclick = abrirBatimetria;
       alternarFicha(true);
       conteudoGaveta.scrollTop = 0;
       ficha.focus({preventScroll:true});
+    }
+    function abrirBarracas(area = areaBarracas, limparBusca = false){
+      areaBarracas = area;
+      if(limparBusca) consultaBarracas = '';
+      barracaSelecionada = null;
+      mostrarFicha('barracas');
+    }
+    function fichaBarracas(){
+      if(barracaSelecionada === null){
+        return `<article class="ficha-visual">
+          <h2>Barracas de praia</h2>
+          <p class="subtitulo-ficha">Encontre pelo nome ou escolha um trecho. Os guarda-sóis no mapa abrem as listas por área.</p>
+          <div class="filtro-barracas">
+            <label for="area-barracas">Trecho<select id="area-barracas"><option value="">Toda a lista</option>${Object.entries(areasBarracas).map(([id, area]) => `<option value="${id}">${area.nome}</option>`).join('')}</select></label>
+            <label for="busca-barracas">Nome<input id="busca-barracas" type="search" placeholder="Buscar barraca" autocomplete="off"></label>
+          </div>
+          <p id="total-barracas" class="nota" role="status"></p>
+          <div id="lista-barracas" class="lista-barracas"></div>
+          <p class="nota">Levantamento de fontes públicas. A cobertura varia por trecho.</p>
+          <div class="acoes-barraca"><a class="acao" id="mais-barracas" target="_blank" rel="noopener">Buscar mais no Google Maps</a></div>
+        </article>`;
+      }
+      const [nome, id, ponto, fonte, cardapio, buscaAlternativa] = cadastroBarracas[barracaSelecionada];
+      const {nome:praia, local} = areasBarracas[id];
+      const consulta = `${buscaAlternativa || nome}, ${ponto}, ${local}, PE`;
+      const perfil = urlMaps(consulta);
+      const infoCardapio = cardapio === 'mapa' ? 'Há fotos de cardápio na ficha do Maps. Confira os preços com a barraca.' :
+        cardapio ? 'Consulte o site do estabelecimento.' : 'Cardápio público ainda sem link verificado.';
+      const [nomeFonte, linkFonte] = fontesBarracas[fonte];
+      return `<article class="ficha-visual">
+        <h2>${nome}</h2><p class="subtitulo-ficha">${praia} · ${local}</p>
+        ${linhaFicha('barraca','Onde fica',`<p>${ponto}</p>`)}
+        ${linhaFicha('cardapio','Cardápio',`<p>${infoCardapio}</p>`)}
+        <div class="acoes-barraca">
+          <a class="acao rota" href="${urlMaps(consulta,true)}" target="_blank" rel="noopener">Como chegar</a>
+          <a class="acao" href="${cardapio && cardapio !== 'mapa' ? cardapio : perfil}" target="_blank" rel="noopener">${cardapio === 'mapa' ? 'Ver cardápio no Maps' : cardapio ? 'Abrir site' : 'Abrir ficha no Maps'}</a>
+        </div>
+        <details class="fontes-ficha"><summary>Fontes</summary><a href="${linkFonte}" target="_blank" rel="noopener">${nomeFonte}</a></details>
+      </article>`;
+    }
+    function montarListaBarracas(){
+      const seletor = el('area-barracas');
+      const campo = el('busca-barracas');
+      const lista = el('lista-barracas');
+      seletor.value = areaBarracas;
+      campo.value = consultaBarracas;
+      function atualizar(){
+        areaBarracas = seletor.value;
+        consultaBarracas = campo.value;
+        const busca = normalizarBusca(consultaBarracas.trim());
+        const entradas = cadastroBarracas.map(([nome, id, ponto], indice) => ({nome,id,ponto,indice}))
+          .filter(({nome,id,ponto}) => (!areaBarracas || id === areaBarracas) && normalizarBusca(`${nome} ${ponto}`).includes(busca));
+        const distancia = id => posicaoUsuario && areasBarracas[id].ponto ? mapa.distance(posicaoUsuario,areasBarracas[id].ponto) : Infinity;
+        entradas.sort((a,b) => (distancia(a.id) - distancia(b.id)) || compararNomes(a.nome,b.nome));
+        el('total-barracas').textContent = entradas.length ? `${entradas.length} ${entradas.length === 1 ? 'local' : 'locais'}${posicaoUsuario && !areaBarracas ? ' · trechos próximos primeiro, quando disponíveis' : ''}` : 'Nenhum local na lista para essa busca.';
+        lista.innerHTML = entradas.map(({nome,id,indice}) => `<button type="button" class="linha-ficha barraca-item" data-barraca="${indice}">
+          <svg viewBox="0 0 62 40" aria-hidden="true"><use href="#fig-barraca"/></svg><span><strong>${nome}</strong><small>${areasBarracas[id].nome} · ${areasBarracas[id].local}</small></span><span aria-hidden="true">›</span>
+        </button>`).join('');
+        const area = areasBarracas[areaBarracas];
+        el('mais-barracas').setAttribute('href', urlMaps(`barracas de praia ${area ? `${area.nome}, ${area.local}, PE` : 'Pernambuco'}`).replace('&amp;','&'));
+      }
+      campo.oninput = atualizar;
+      seletor.onchange = atualizar;
+      lista.onclick = evento => {
+        const botao = evento.target.closest('[data-barraca]');
+        if(!botao) return;
+        barracaSelecionada = Number(botao.dataset.barraca);
+        mostrarFicha('barracas');
+      };
+      atualizar();
     }
     function fecharFicha(){
       alternarFicha(false);
@@ -477,6 +643,10 @@
         trechoBanho = id;
         mostrarFicha('banho');
       });
+    }
+    for(const [id, area] of Object.entries(areasBarracas)){
+      if(!area.ponto) continue;
+      adicionarMarcador(area.ponto, 'barracas', `Barracas · lista de ${area.nome}`, () => abrirBarracas(id,true));
     }
 
     const mar = camadas.mar.grupo;
@@ -500,7 +670,7 @@
       atalho.className = 'acao';
       atalho.textContent = rotulo;
       atalho.hidden = true;
-      atalho.onclick = () => mostrarFicha(camada);
+      atalho.onclick = () => camada === 'barracas' ? abrirBarracas('',true) : mostrarFicha(camada);
       el('atalhos').append(atalho);
       botao.onclick = () => {
         const ligada = botao.getAttribute('aria-pressed') === 'false';
@@ -616,6 +786,7 @@
       navigator.geolocation.getCurrentPosition(
         ({coords}) => {
           const centro = [coords.latitude,coords.longitude];
+          posicaoUsuario = centro;
           mostrarPainel(false);
           mostrarGeo(false);
           minhaPosicao.clearLayers();
@@ -639,8 +810,11 @@
       );
     };
     enquadrar();
+    if(new URLSearchParams(location.search).get('camada') === 'barracas'){
+      painel.querySelector('[data-camada="barracas"]').click();
+      abrirBarracas('',true);
+    }
   </script>
 </body>
 </html>
-
 
