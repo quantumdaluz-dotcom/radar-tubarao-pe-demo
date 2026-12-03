@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#124c80">
-  <title>Radar Tubarão PE | Simulação de camadas</title>
+  <title>Radar Tubarão PE | Demonstração do aplicativo</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
   <style>
@@ -165,6 +165,7 @@
     .ponto svg{width:23px;height:23px}
     @media(prefers-reduced-motion:reduce){.painel,#abrir[aria-expanded=false],#localizar:disabled svg{animation:none;transition:none}}
   </style>
+  <link rel="stylesheet" href="visitas.css">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -195,13 +196,22 @@
     <symbol id="fig-chuva" viewBox="0 0 62 40"><path d="M18 21h27a6 6 0 0 0-1-12 8 8 0 0 0-15-1 7 7 0 0 0-10 2 6 6 0 0 0-1 11z" fill="#a2c7d9"/><path d="m23 25-3 7m13-7-3 7m13-7-3 7" stroke="#1b79a4" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="fig-vento" viewBox="0 0 62 40"><path d="M10 14h30a4 4 0 1 0-4-4m-26 10h40a4 4 0 1 1-4 4m-36 2h22a4 4 0 1 1-4 4" fill="none" stroke="#2885a9" stroke-width="2.5" stroke-linecap="round"/></symbol>
     <symbol id="fig-camera" viewBox="0 0 62 40"><rect x="15" y="10" width="32" height="21" rx="4" fill="#8abbd1"/><path d="M24 10l2-4h10l2 4" fill="none" stroke="#124c80" stroke-width="2"/><circle cx="31" cy="20.5" r="6" fill="#124c80"/><circle cx="31" cy="20.5" r="2.5" fill="#b4e7ec"/></symbol>
+    <symbol id="vis-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.3"/></symbol>
+    <symbol id="vis-mapa" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></symbol>
+    <symbol id="vis-tempo" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2"/></symbol>
+    <symbol id="vis-pessoa" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol>
+    <symbol id="vis-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+    <symbol id="vis-book" viewBox="0 0 24 24"><path d="M5 4h14v16H7a2 2 0 0 1 0-4h12M5 4v14m4-9h6m-6 3h5"/></symbol>
+    <symbol id="vis-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/></symbol>
+    <symbol id="vis-compartilhar" viewBox="0 0 24 24"><path d="M4 19c0-6 3-10 10-10V5l6 6-6 6v-4c-4 0-7 2-10 6z"/></symbol>
+    <symbol id="vis-enviar" viewBox="0 0 24 24"><path d="m3 4 18 8-18 8 4-8zM7 12h14"/></symbol>
   </defs></svg>
   <header>
     <img src="logo-radar-tubarao-pe-proposta-02.png" alt="Radar Tubarão PE">
     <span>Demonstração · Orla de PE</span>
   </header>
-  <main>
-    <div id="mapa" aria-label="Mapa da orla metropolitana"></div><span class="aviso-demo">Dados ilustrativos</span>
+  <main id="tela-mapa">
+    <div id="mapa" aria-label="Mapa da orla de Pernambuco"></div><span class="aviso-demo">Prévia de teste</span>
     <div class="mapa-acoes">
       <form class="busca" id="busca">
         <input id="praia" aria-label="Buscar praia ou coordenadas" placeholder="Buscar praia ou coordenadas…" autocomplete="off" required>
@@ -212,6 +222,7 @@
     </div>
     <p id="base-status" role="status" hidden>Mapa-base temporariamente indisponível.</p>
     <button type="button" class="flutuante" id="localizar" title="Minha localização" aria-label="Minha localização"><svg aria-hidden="true"><use href="#icone-localizar"/></svg></button>
+    <button type="button" class="registrar-mapa" id="registrar-visita"><svg aria-hidden="true"><use href="#vis-camera"/></svg><span>Registrar visita</span></button>
     <output id="status-localizacao" aria-live="polite" hidden></output>
     <aside id="controle-geo" class="geo" aria-label="Geoprocessamento" hidden>
       <button type="button" id="fechar-geo" aria-label="Fechar geoprocessamento">×</button>
@@ -253,15 +264,61 @@
       </div>
     </aside>
   </main>
+  <main id="tela-visitas" class="tela-visitas" hidden><div class="pagina-visitas" id="pagina-visitas" tabindex="-1"></div></main>
+  <nav class="menu-radar" aria-label="Menu principal">
+    <button type="button" data-radar-tela="mapa" aria-current="page"><svg aria-hidden="true"><use href="#vis-mapa"/></svg>Mapa</button>
+    <button type="button" data-radar-tela="historico"><svg aria-hidden="true"><use href="#vis-tempo"/></svg>Histórico</button>
+    <button type="button" data-radar-tela="perfil"><svg aria-hidden="true"><use href="#vis-pessoa"/></svg>Perfil</button>
+  </nav>
+  <dialog class="janela-visita" id="dialogo-visita" aria-labelledby="titulo-visita">
+    <form id="form-visita" class="form-visita">
+      <div class="topo-visita"><h2 id="titulo-visita">Registrar visita</h2><button type="button" class="fechar" data-fechar-visita aria-label="Fechar registro">×</button></div>
+      <div class="quadro-foto" id="quadro-foto" hidden><img id="foto-visita" alt="Prévia da foto da visita"></div>
+      <div class="opcoes-foto">
+        <label class="acao entrada-foto" for="tirar-foto"><svg aria-hidden="true"><use href="#vis-camera"/></svg>Tirar foto</label><input type="file" id="tirar-foto" accept="image/*" capture="environment">
+        <label class="acao entrada-foto" for="escolher-foto">Escolher foto</label><input type="file" id="escolher-foto" accept="image/*">
+        <button type="button" class="acao" id="foto-exemplo">Usar foto de exemplo</button>
+      </div>
+      <label class="rotulo-visita" for="praia-visita">Onde foi a visita?</label>
+      <select id="praia-visita" required></select>
+      <button type="button" class="texto-visita" id="gps-visita"><svg aria-hidden="true"><use href="#vis-pin"/></svg>Usar minha localização</button>
+      <p class="nota-visita" id="status-gps-visita" role="status" hidden></p>
+      <p class="nota-visita" id="status-foto" role="status" hidden></p>
+      <button type="submit" class="primario-visita" id="salvar-visita" disabled>Salvar no Histórico</button>
+      <p class="nota-visita">A foto fica guardada neste aparelho.</p>
+    </form>
+  </dialog>
+  <dialog class="janela-visita" id="dialogo-conta" aria-labelledby="titulo-conta">
+    <div class="form-visita">
+      <div class="topo-visita"><h2 id="titulo-conta">Entre no Radar</h2><button type="button" class="fechar" data-fechar-conta aria-label="Fechar convite">×</button></div>
+      <p>Uma conta pode guardar suas visitas para quando você trocar de celular.</p>
+      <p class="nota-visita">Demonstração de login. Nenhum acesso a uma conta real é solicitado.</p>
+      <button type="button" class="primario-visita" data-conta="google">Continuar com Google</button>
+      <button type="button" class="acao" id="conta-email">Continuar com e-mail</button>
+      <form id="form-conta-email" hidden>
+        <label class="rotulo-visita" for="exemplo-email">E-mail de teste</label>
+        <input type="email" id="exemplo-email" value="visitante@example.com" required>
+        <button type="submit" class="acao">Simular entrada com e-mail</button>
+      </form>
+      <button type="button" class="texto-visita" data-fechar-conta>Agora não</button>
+    </div>
+  </dialog>
+  <section class="pagina-orla" id="historico-orla" hidden><h1>Histórico</h1><p>Consultas neste dispositivo</p><ul id="lista-consultas"></ul></section>
+  <section class="pagina-orla" id="perfil-orla" hidden><h1>Perfil</h1><form id="preferencias"><label>Como quer ser chamado? <input id="nome-perfil" maxlength="60"></label><button class="acao">Salvar nome</button><output id="perfil-status"></output></form><details><summary>Sobre o Radar</summary><p>Consulte registros históricos, informações sobre o mar e serviços da orla de Pernambuco.</p></details></section>
+  <nav id="menu-orla" aria-label="Menu principal"><button data-aba="mapa" aria-current="page">Mapa</button><button data-aba="historico">Histórico</button><button data-aba="perfil">Perfil</button></nav>
+  <style>
+    body{height:100dvh;display:flex;flex-direction:column}header,#menu-orla{flex:none}main,.pagina-orla{min-height:0;flex:1;height:auto}.pagina-orla{padding:24px;overflow:auto}.pagina-orla form,.pagina-orla details{margin-top:20px}.pagina-orla input{font:inherit;padding:8px;width:min(100%,24em)}
+    #menu-orla{display:flex;justify-content:center;gap:4px;background:white;border-top:1px solid var(--linha);padding-bottom:env(safe-area-inset-bottom)}#menu-orla button{border:0;background:transparent;color:#536577;min-height:54px;width:min(33%,160px);font-weight:700}#menu-orla [aria-current]{color:var(--azul);box-shadow:inset 0 3px var(--azul)}.ref-orla{background:#fff;border:2px solid #245675;color:#174664;border-radius:22px;text-align:center;font:bold 15px/26px system-ui;box-shadow:0 2px 5px #0004}
+  </style>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="leitura-estadual.js"></script>
   <script>
     const el = id => document.getElementById(id);
     const cemit = 'https://semas.pe.gov.br/cemit/';
-    const mapa = L.map('mapa', {minZoom:8, maxZoom:18, zoomControl:false});
+    const mapa = L.map('mapa', {minZoom:6, maxZoom:18, zoomControl:false});
     L.control.zoom({zoomInTitle:'Aproximar', zoomOutTitle:'Afastar'}).addTo(mapa);
-    const base = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxNativeZoom:18, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    const base = L.tileLayer('https://wmts.terrascope.be/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=esa-worldcover-s2rgbnir-10m-2021-v2_tcc&STYLE=default&FORMAT=image/png&TILEMATRIXSET=EPSG:3857&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}&TIME=2021-01-01', {
+      minNativeZoom:8,maxNativeZoom:14,maxZoom:18, attribution:'© <a href="https://esa-worldcover.org/en/data-access">ESA WorldCover project 2021</a> / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium'
     });
     base.on('tileload', () => {el('base-status').hidden = true;});
     base.on('tileerror', () => {
@@ -747,7 +804,6 @@
       marcador.on('add', () => marcador.getElement().setAttribute('aria-label', titulo));
       marcador.bindTooltip(titulo).on('click', abrir);
     }
-    adicionarMarcador([-8.1249,-34.8950], 'caso', 'Incidente · posição ilustrativa');
     adicionarMarcador([-8.1202,-34.8868], 'especie', 'Espécie regional · posição ilustrativa');
     for(const [id, trecho] of Object.entries(trechosBanho)){
       adicionarMarcador(trecho.ponto, 'banho', 'Condições para banho · ' + trecho.nome, () => {
@@ -954,6 +1010,8 @@
       mostrarFicha(camadaInicial);
     }
   </script>
+  <script src="visitas.js"></script>
+  <script src="orla.js"></script>
 </body>
 </html>
 
