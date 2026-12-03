@@ -284,6 +284,7 @@
     const fontesBarracas = {
       recife:['Guia público de barracas do Recife','https://acharei.com.br/pe/recife/empresas/bares_e_restaurantes/barracas_de_praia'],
       boa:['Guia público de barracas de Boa Viagem','https://acharei.com.br/pe/recife/boa_viagem/empresas/bares_e_restaurantes/barracas_de_praia'],
+      beachclub:['Site do Beach Club Boa Viagem','https://beachclubboaviagem.com.br/'],
       jaboatao:['Guia de turismo de Jaboatão','https://viver.jaboatao.pe.gov.br/turismo/onde-ir/pontos-turisticos/praias'],
       sonhador:['Guia de Porto de Galinhas','https://www.goany.com.br/porto-de-galinhas/lugares/barraca-do-sonhador'],
       carneiros:['Guia da Praia dos Carneiros','https://www.melhoresdestinos.com.br/praia-dos-carneiros.html'],
@@ -321,7 +322,7 @@
       ['Barraca do Chico','boa','Av. Boa Viagem, 2272','boa'],
       ['Caldinho Quente','boa','Av. Boa Viagem, 2348','boa'],
       ['Barraca Dubai Beach','boa','Av. Boa Viagem, 2764','boa'],
-      ['Beach Club Boa Viagem','boa','Av. Boa Viagem, 2978','boa','https://beachclubboaviagem.com.br/'],
+      ['Beach Club Boa Viagem','boa','Av. Boa Viagem, 2978','beachclub'],
       ['Escritório Beach BV','boa','Av. Boa Viagem, 3020','boa'],
       ['Barraca do Dionísio – Quiosque 21','boa','Av. Boa Viagem, 3136','boa'],
       ['Barraca de Praia do Maurício','boa','Av. Boa Viagem, 3232 · referência no calçadão','boa'],
@@ -331,7 +332,7 @@
       ['Ponto do Caldinho','candeias','Calçadão de Candeias','jaboatao'],
       ['Du Maranhão','candeias','Calçadão de Candeias','jaboatao'],
       ['Barraca do Sonhador','porto','Rua Mário Melo · trecho da Vila em direção a Maracaípe','sonhador'],
-      ['Bora Bora Carneiros','carneiros','Sítio do Rosário · Praia dos Carneiros','carneiros','https://www.bbcarneiros.com.br/#cardapio'],
+      ['Bora Bora Carneiros','carneiros','Sítio do Rosário · Praia dos Carneiros','carneiros','https://www.bbcarneiros.com.br/cardapio/cardapio-pt.pdf'],
       ['Beijupirá Carneiros','carneiros','Praia dos Carneiros · ao lado do Bora Bora','carneiros'],
       ['Mustako','carneiros','Praia dos Carneiros','carneiros'],
       ['Arikindá','carneiros','Praia dos Carneiros','carneiros'],
@@ -580,7 +581,7 @@
       const consulta = `${buscaAlternativa || nome}, ${ponto}, ${local}, PE`;
       const perfil = urlMaps(consulta);
       const infoCardapio = cardapio === 'mapa' ? 'Há fotos de cardápio na ficha do Maps. Confira os preços com a barraca.' :
-        cardapio ? 'Consulte o site do estabelecimento.' : 'Cardápio público ainda sem link verificado.';
+        cardapio ? 'Cardápio em PDF publicado pelo estabelecimento.' : 'Cardápio público ainda sem link verificado.';
       const [nomeFonte, linkFonte] = fontesBarracas[fonte];
       return `<article class="ficha-visual">
         <h2>${nome}</h2><p class="subtitulo-ficha">${praia} · ${local}</p>
@@ -588,7 +589,7 @@
         ${linhaFicha('cardapio','Cardápio',`<p>${infoCardapio}</p>`)}
         <div class="acoes-barraca">
           <a class="acao rota" href="${urlMaps(consulta,true)}" target="_blank" rel="noopener">Como chegar</a>
-          <a class="acao" href="${cardapio && cardapio !== 'mapa' ? cardapio : perfil}" target="_blank" rel="noopener">${cardapio === 'mapa' ? 'Ver cardápio no Maps' : cardapio ? 'Abrir site' : 'Abrir ficha no Maps'}</a>
+          <a class="acao" href="${cardapio && cardapio !== 'mapa' ? cardapio : perfil}" target="_blank" rel="noopener">${cardapio === 'mapa' ? 'Ver cardápio no Maps' : cardapio ? 'Ver cardápio em PDF' : 'Abrir ficha no Maps'}</a>
         </div>
         <details class="fontes-ficha"><summary>Fontes</summary><a href="${linkFonte}" target="_blank" rel="noopener">${nomeFonte}</a></details>
       </article>`;
