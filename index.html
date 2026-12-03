@@ -157,14 +157,8 @@
     const painel = el('painel');
     const ficha = el('ficha');
     const camadas = {
-      mar: `<h2>Leitura do mar</h2>
-        <p>O desenho é um exemplo de batimetria. A forma, a profundidade e a posição são ilustrativas.</p>
-        <p>Toque na linha ou na sondagem para abrir uma ficha. Use Geoprocessamento para ajustar a intensidade da sobreposição.</p>`,
-      caso: `<h2>Incidente · ficha de demonstração</h2>
-        <p><b>Praia</b> · Boa Viagem, Recife</p>
-        <p><b>Localização</b> · Posição ilustrativa</p>
-        <p>Exemplo de como a ficha pode apresentar o local documentado, a data e a fonte de um incidente histórico.</p>
-        <p><a href="${cemit}" target="_blank" rel="noopener">Consultar portal oficial do CEMIT</a></p>`,
+      mar: {grupo:L.layerGroup(), rotulo:'Ver leitura do mar', ficha:'mar'},
+      caso: {grupo:L.layerGroup(), rotulo:'Ver ficha de incidente', ficha:'caso'},
       especie: {grupo:L.layerGroup(), rotulo:'Conhecer o tubarão-tigre', ficha:'especie'}
     };
     const fichas = {
@@ -341,4 +335,5 @@
   </script>
 </body>
 </html>
+
 
