@@ -323,6 +323,31 @@
       if(!document.querySelector('.leaflet-tile-loaded')) el('base-status').hidden = false;
     });
     base.addTo(mapa);
+    // A ortofoto municipal fornece detalhe real quando termina a resolução do Sentinel.
+    const ortofotoURL = 'https://esigportal2.recife.pe.gov.br/image/rest/services/Planejamento/MDORTOFOTO2015_PE3D/ImageServer';
+    const OrtofotoRecife = L.TileLayer.extend({
+      getTileUrl(coords) {
+        const canto = L.point(coords.x, coords.y).scaleBy(this.getTileSize());
+        const projetar = p => L.CRS.EPSG3857.project(mapa.unproject(p, coords.z));
+        const nw = projetar(canto);
+        const se = projetar(canto.add(this.getTileSize()));
+        const params = new URLSearchParams({
+          bbox:[nw.x,se.y,se.x,nw.y].join(','), bboxSR:'3857', imageSR:'3857',
+          size:'256,256', format:'png32', noData:'0', noDataInterpretation:'esriNoDataMatchAll', f:'image'
+        });
+        return ortofotoURL + '/exportImage?' + params;
+      }
+    });
+    const faixaRecife = L.latLngBounds([-8.157,-34.93],[-8.039,-34.857]);
+    const ortofoto = new OrtofotoRecife('', {minZoom:15,maxZoom:18,bounds:faixaRecife,
+      zIndex:2, attribution:'<a href="' + ortofotoURL + '">Ortofoto PE3D · 2015 · 0,5 m</a>'});
+    function atualizarOrtofoto() {
+      const mostrar = mapa.getZoom() >= 15 && faixaRecife.intersects(mapa.getBounds());
+      if (mostrar && !mapa.hasLayer(ortofoto)) ortofoto.addTo(mapa);
+      if (!mostrar && mapa.hasLayer(ortofoto)) mapa.removeLayer(ortofoto);
+    }
+    mapa.whenReady(atualizarOrtofoto);
+    mapa.on('moveend', atualizarOrtofoto);
     mapa.attributionControl.setPrefix(false);
     const painel = el('painel');
     const conteudoGaveta = el('conteudo-gaveta');
@@ -1012,4 +1037,3 @@
   <script src="visitas.js"></script>
 </body>
 </html>
-
