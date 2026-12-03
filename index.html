@@ -71,6 +71,7 @@
     .ficha-condicoes label{display:block;margin-top:12px;color:var(--azul);font-weight:700}
     .ficha-condicoes select{width:100%;min-height:44px;margin-top:4px;padding:6px 10px;border:1px solid var(--linha);border-radius:9px;background:#fff;color:var(--texto);font:inherit}
     .ficha-condicoes>.nota{margin-top:4px}
+    .ficha-condicoes>button{margin-top:6px;padding-inline:0;border:0;text-decoration:underline;text-underline-offset:3px}
     .estado-banho{margin-top:12px;padding:10px 12px;border-left:4px solid #a96525;border-radius:0 9px 9px 0;background:#fcf4e8}
     .estado-banho strong{color:#764a1d}
     .estado-banho[data-estado=interdicao]{border-color:#ab3945;background:#fbeff0}
@@ -211,7 +212,7 @@
   <script>
     const el = id => document.getElementById(id);
     const cemit = 'https://semas.pe.gov.br/cemit/';
-    const mapa = L.map('mapa', {minZoom:12, maxZoom:18, zoomControl:false});
+    const mapa = L.map('mapa', {minZoom:8, maxZoom:18, zoomControl:false});
     L.control.zoom({zoomInTitle:'Aproximar', zoomOutTitle:'Afastar'}).addTo(mapa);
     const base = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxNativeZoom:18, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -235,7 +236,9 @@
     const trechosBanho = {
       boa: {nome:'Boa Viagem', ponto:[-8.1177,-34.8893], estado:'atencao', titulo:'Atenção às condições', resumo:'Chuva recente no cenário. A água pode estar turva neste trecho.', mare:'Enchendo · exemplo', chuva:'Chuva recente · exemplo', vento:'Leste, 18 km/h · exemplo', agua:'Possível água turva', evidencia:'Estimativa do cenário, sem observação recente.'},
       candeias: {nome:'Candeias', ponto:[-8.197,-34.921], estado:'incompleto', titulo:'Condições locais incompletas', resumo:'A ficha combina os relatos com a câmera quando há imagem útil.', mare:'Baixando · exemplo', chuva:'Sem chuva recente · exemplo', vento:'Leste, 12 km/h · exemplo', agua:'Água turva relatada', evidencia:'2 relatos ilustrativos, há 20 min.'},
-      piedade: {nome:'Piedade · trecho interditado', ponto:[-8.1657,-34.9108], estado:'interdicao', titulo:'Banho interditado no trecho', resumo:'Entre a Igrejinha de Piedade e o Hotel Barramares. O estado do tempo e os relatos de água clara não mudam a restrição.', mare:'Maré baixa · exemplo', chuva:'Sem chuva recente · exemplo', vento:'Leste, 9 km/h · exemplo', agua:'Água clara relatada', evidencia:'Relato ilustrativo.'}
+      piedade: {nome:'Piedade · trecho interditado', ponto:[-8.1657,-34.9108], estado:'interdicao', titulo:'Banho interditado no trecho', resumo:'Entre a Igrejinha de Piedade e o Hotel Barramares. O estado do tempo e os relatos de água clara não mudam a restrição.', mare:'Maré baixa · exemplo', chuva:'Sem chuva recente · exemplo', vento:'Leste, 9 km/h · exemplo', agua:'Água clara relatada', evidencia:'Relato ilustrativo.'},
+      olinda: {nome:'Del Chifre · Olinda', ponto:[-8.02556,-34.85722], estado:'incompleto', titulo:'Condições locais incompletas', resumo:'Trecho incluído na demonstração para testar a consulta enquanto os dados locais são integrados.'},
+      paiva: {nome:'Praia do Paiva · Cabo de Santo Agostinho', ponto:[-8.263,-34.945], estado:'incompleto', titulo:'Condições locais incompletas', resumo:'Trecho incluído na demonstração para testar a consulta enquanto os dados locais são integrados.'}
     };
     const fonteChuva = 'https://geoportal.apac.pe.gov.br/server/rest/services/met_monitoramento_chuvas_pe/MapServer';
     const fonteMare = 'https://www.marinha.mil.br/chm/tabuas-de-mare-6?page=0';
@@ -261,6 +264,7 @@
         <p class="nota">Simulação · condições e relatos de exemplo, sem atualização em tempo real.</p>
         <label for="trecho-banho">Trecho da orla</label>
         <select id="trecho-banho">${Object.entries(trechosBanho).map(([id, trecho])=>`<option value="${id}">${trecho.nome}</option>`).join('')}</select>
+        <button id="enquadrar-trechos" class="acao" type="button">Ver trechos no mapa</button>
         <div id="dados-banho"></div>
       </article>`,
       especie: `<article class="perfil-especie">
@@ -340,6 +344,10 @@
         mapa.setView(trechosBanho[trechoBanho].ponto, 15);
         renderizar();
       };
+      el('enquadrar-trechos').onclick = () => {
+        mostrarPainel(false);
+        mapa.fitBounds(Object.values(trechosBanho).map(trecho=>trecho.ponto), {padding:[20,45],maxZoom:13,animate:false});
+      };
       function renderizar(){
         const trecho = trechosBanho[trechoBanho];
         dados.innerHTML = `
@@ -349,10 +357,10 @@
             ${trecho.estado === 'interdicao' ? `<a href="${decretoPiedade}" target="_blank" rel="noopener">Decreto municipal nº 79/2021</a>` : ''}
           </div>
           <dl class="leituras-banho">
-            <div><dt>Visibilidade</dt><dd><strong>${trecho.agua}</strong><small>${trecho.evidencia}</small></dd></div>
-            <div><dt>Maré</dt><dd>${trecho.mare}<small><a href="${fonteMare}" target="_blank" rel="noopener">Fonte prevista · Marinha</a></small></dd></div>
-            <div><dt>Chuva</dt><dd>${trecho.chuva}<small><a href="${fonteChuva}" target="_blank" rel="noopener">Fonte prevista · APAC</a></small></dd></div>
-            <div><dt>Vento</dt><dd>${trecho.vento}<small><a href="${fonteVento}" target="_blank" rel="noopener">Fonte prevista · Open-Meteo</a></small></dd></div>
+            <div><dt>Visibilidade</dt><dd><strong>${trecho.agua || 'Sem informação local'}</strong><small>${trecho.evidencia || 'Aguardando observação do trecho.'}</small></dd></div>
+            <div><dt>Maré</dt><dd>${trecho.mare || 'Sem dados neste trecho'}<small><a href="${fonteMare}" target="_blank" rel="noopener">Fonte prevista · Marinha</a></small></dd></div>
+            <div><dt>Chuva</dt><dd>${trecho.chuva || 'Sem dados neste trecho'}<small><a href="${fonteChuva}" target="_blank" rel="noopener">Fonte prevista · APAC</a></small></dd></div>
+            <div><dt>Vento</dt><dd>${trecho.vento || 'Sem dados neste trecho'}<small><a href="${fonteVento}" target="_blank" rel="noopener">Fonte prevista · Open-Meteo</a></small></dd></div>
             <div><dt>Qualidade da água</dt><dd><a href="${fonteBalneabilidade}" target="_blank" rel="noopener">Consultar boletim oficial da CPRH</a><small>A aparência da água e o resultado sanitário são informações diferentes.</small></dd></div>
           </dl>
           <div class="cam-banho">
