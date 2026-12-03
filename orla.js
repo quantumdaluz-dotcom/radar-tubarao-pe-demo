@@ -563,4 +563,8 @@ for(const botao of el('menu-orla').children)botao.onclick=()=>{
 };
 try{el('nome-perfil').value=localStorage.getItem('rtpe-nome-orla')||''}catch{}
 el('preferencias').onsubmit=e=>{e.preventDefault();try{localStorage.setItem('rtpe-nome-orla',el('nome-perfil').value.trim());el('perfil-status').textContent='Nome salvo neste dispositivo.'}catch{el('perfil-status').textContent='Armazenamento indisponível.'}};
-if(!camadaInicial && navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')localizar.click()}).catch(()=>{});
+if(camadaInicial==='caso'){
+  document.querySelector('[data-camada="caso"]').click();
+  mapa.fitBounds(referenciasComRegistro.filter(([nome])=>nome!=='Fernando de Noronha').map(p=>p.slice(1,3)),{padding:[35,35]});
+}
+if((!camadaInicial||camadaInicial==='caso') && navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')localizar.click()}).catch(()=>{});
