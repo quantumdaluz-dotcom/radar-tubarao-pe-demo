@@ -1,0 +1,2116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Prévia Vida Marinha</title>
+<meta name="description" content="Protótipo isolado da atividade educativa Vida Marinha para o Radar Tubarão PE. Dados de teste, sem GPS real.">
+<style>
+/* ---- src/demo/demo.css ---- */
+/* Prévia · cenário, controles de mapa ao estilo do Radar e painel de demonstração. */
+:root {
+  --bg: #eef2f4;
+  --surface: #ffffff;
+  --ink: #12222c;
+  --muted: #4a5c66;
+  --line: #d6e0e5;
+  --accent: #0a5d69;
+  --accent-ink: #ffffff;
+  --focus: #1f6feb;
+  --danger: #b3261e;
+  --warn-bg: #fff4d6;
+  --chip: #e6eef1;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d151a; --surface: #16222a; --ink: #e7eef2; --muted: #a6b6bf; --line: #2b3a44;
+    --accent: #5fc4cf; --accent-ink: #062027; --focus: #7ab4ff; --chip: #22323c; --warn-bg: #3a2f12;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d151a; --surface: #16222a; --ink: #e7eef2; --muted: #a6b6bf; --line: #2b3a44;
+  --accent: #5fc4cf; --accent-ink: #062027; --focus: #7ab4ff; --chip: #22323c; --warn-bg: #3a2f12;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+a { color: var(--accent); }
+button { font: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.skip { position: absolute; left: 8px; top: -60px; z-index: 100; padding: 10px 14px; background: var(--surface); color: var(--ink); border-radius: 8px; }
+.skip:focus { top: 8px; }
+
+/* ---------- layout ---------- */
+.page-head { display: none; }
+.stage { display: block; }
+.device { position: relative; height: calc(100dvh - 60px); min-height: 460px; }
+.docs { padding: 20px 16px 120px; max-width: 760px; margin: 0 auto; }
+.docs h2 { font-size: 18px; margin: 8px 0; }
+.docs h3 { font-size: 15px; margin: 16px 0 4px; }
+.docs p, .docs li { color: var(--muted); }
+.docs strong { color: var(--ink); }
+
+@media (min-width: 880px) {
+  .page-head { display: block; max-width: 1120px; margin: 0 auto; padding: 24px 24px 8px; }
+  .page-head h1 { margin: 0; font-size: 22px; }
+  .page-head p { margin: 4px 0 0; color: var(--muted); }
+  .stage { display: grid; grid-template-columns: 400px minmax(320px, 400px); gap: 28px; justify-content: center; align-items: start; padding: 12px 24px; }
+  .device { height: 780px; border-radius: 34px; padding: 10px; background: #0b1216; box-shadow: 0 20px 50px rgba(0,0,0,.28); }
+  .device .map { border-radius: 26px; }
+  .docs { padding-bottom: 40px; }
+}
+
+/* ---------- mapa ---------- */
+.map {
+  position: relative; width: 100%; height: 100%; overflow: hidden; isolation: isolate;
+  background: #0d3b4c; color: #10202b; outline: none;
+  --water-deep: #0b3343; --water-mid: #134c5e; --water-shallow: #2a6f78; --surf: rgba(255,255,255,.75);
+  --sand: #d9c7a0; --land: #8d8f86; --block: #a7a89f; --road: #e9e4d6; --reef: rgba(40, 32, 20, .55);
+  font-size: 14px;
+}
+.map[data-water="clara"] {
+  --water-deep: #2a8fa0; --water-mid: #47aeb7; --water-shallow: #7fd0cc; --surf: rgba(255,255,255,.9);
+  --reef: rgba(60, 50, 30, .45);
+}
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+.scene .lbl { font: 600 11px system-ui, sans-serif; fill: rgba(255,255,255,.92); paint-order: stroke; stroke: rgba(0,0,0,.45); stroke-width: 3px; }
+.scene .lbl-dark { fill: #1d2a30; stroke: rgba(255,255,255,.7); }
+.map[data-labels="off"] .scene .lbl { display: none; }
+.map[data-reef="off"] .scene .reef { display: none; }
+.scene .route { display: none; }
+.map[data-route="car"] .scene .route { display: inline; }
+.scene .me-acc { transition: r .4s; }
+
+.appbar {
+  position: absolute; z-index: 10; left: 0; right: 0; top: 0; height: 52px;
+  display: flex; align-items: center; gap: 10px; padding: 0 8px 0 12px;
+  background: rgba(255,255,255,.96); box-shadow: 0 1px 6px rgba(0,0,0,.18);
+}
+.appbar .logo { width: 28px; height: 28px; flex: 0 0 auto; }
+.appbar .name { font-weight: 750; font-size: 16px; letter-spacing: .01em; }
+.appbar .chip { margin-left: auto; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #fff1c9; color: #5c3d00; }
+
+.alerts { position: absolute; z-index: 11; left: 8px; right: 8px; top: 58px; display: grid; gap: 6px; }
+.alert { padding: 9px 12px; border-radius: 12px; font-size: 13px; line-height: 1.35; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+.alert strong { display: block; font-size: 13.5px; }
+.alert-priority { background: #b3261e; color: #fff; }
+.alert-closure { background: #ffdf7a; color: #3d2a00; }
+.alert-route { background: #ffffff; color: #12222c; }
+
+.map-ctl { position: absolute; z-index: 9; display: grid; gap: 8px; }
+.map-ctl.left { left: 10px; bottom: 96px; }
+.map-ctl.right { right: 10px; bottom: 96px; }
+.ctl-group { display: grid; background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.28); overflow: hidden; }
+.ctl-btn {
+  display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0;
+  background: #fff; color: #1d2b33; cursor: pointer; font-size: 22px; line-height: 1;
+}
+.ctl-group .ctl-btn + .ctl-btn { border-top: 1px solid #dbe3e7; }
+.ctl-btn svg { width: 22px; height: 22px; }
+.ctl-btn:hover { background: #f1f5f7; }
+.ctl-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.layers-pop {
+  position: absolute; right: 52px; bottom: 0; width: 210px; padding: 8px 10px; border-radius: 12px;
+  background: #fff; color: #12222c; box-shadow: 0 6px 20px rgba(0,0,0,.3); font-size: 13.5px;
+}
+.layers-pop[hidden] { display: none; }
+.layers-pop label { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.layers-pop input { width: 20px; height: 20px; accent-color: #0a5d69; }
+.layers-pop p { margin: 2px 0 4px; font-weight: 700; }
+
+.attribution {
+  position: absolute; z-index: 8; right: 0; bottom: 64px; max-width: 100%; white-space: nowrap;
+  padding: 2px 6px; font-size: 10.5px; background: rgba(255,255,255,.82); color: #24343c; border-top-left-radius: 6px;
+}
+
+.radar-nav {
+  position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; height: 64px;
+  display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; box-shadow: 0 -1px 6px rgba(0,0,0,.15);
+}
+.radar-nav button {
+  display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 44px;
+  border: 0; background: transparent; color: #4a5a63; font-size: 11.5px; cursor: pointer;
+}
+.radar-nav button[aria-current="page"] { color: #0a5d69; font-weight: 700; }
+.radar-nav svg { width: 22px; height: 22px; }
+.toast {
+  position: absolute; z-index: 12; left: 50%; bottom: 76px; transform: translateX(-50%);
+  max-width: calc(100% - 32px); padding: 8px 12px; border-radius: 10px; background: #1b2a32; color: #fff; font-size: 13px;
+}
+.toast[hidden] { display: none; }
+
+/* ---------- painel de demonstração ---------- */
+.demo {
+  position: fixed; z-index: 50; left: 0; right: 0; bottom: 0;
+  background: var(--surface); color: var(--ink); border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 20px rgba(0,0,0,.18);
+}
+.demo-bar { display: flex; align-items: center; gap: 6px; height: 60px; padding: 0 8px 0 12px; }
+.demo-bar .demo-title { font-weight: 750; font-size: 13px; margin-right: auto; line-height: 1.15; }
+.demo-bar .demo-title small { display: block; font-weight: 500; color: var(--muted); font-size: 11px; }
+.demo-body { max-height: 62dvh; overflow-y: auto; padding: 4px 14px 16px; border-top: 1px solid var(--line); }
+.demo-body[hidden] { display: none; }
+.btn {
+  min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--ink); font-weight: 650; font-size: 14px; cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.chev { display: inline-block; transition: transform .2s; }
+.demo fieldset { border: 0; margin: 12px 0 0; padding: 0; }
+.demo legend { font-weight: 750; font-size: 13px; color: var(--muted); padding: 0; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em; }
+.demo .row { display: flex; flex-wrap: wrap; gap: 6px; }
+.toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--accent); flex: 0 0 auto; }
+.seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg label { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0 12px; cursor: pointer; font-size: 14px; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg label:has(input:checked) { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.seg label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: -3px; }
+.status { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--chip); font-size: 13.5px; }
+.status b { font-weight: 700; }
+.status dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+.status dt { color: var(--muted); }
+.status dd { margin: 0; font-weight: 650; }
+.hint { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+
+@media (max-width: 879px) {
+  .demo-bar .btn { padding: 0 10px; font-size: 13.5px; }
+}
+@media (max-width: 359px) {
+  .demo-bar .demo-title small { display: none; }
+  .demo-bar .btn { padding: 0 8px; }
+}
+@media (min-width: 880px) {
+  .demo { position: sticky; top: 16px; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+  .demo-bar .btn-toggle { display: none; }
+  .demo-body[hidden] { display: block; }
+  .demo-body { max-height: none; border-top: 1px solid var(--line); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chev, .scene .me-acc { transition: none; }
+}
+
+/* ---- src/ui/vida-marinha.css ---- */
+/* Vida Marinha · estilos do módulo (camada, balão e ficha do protótipo).
+   Prefixo .vm- para não colidir com o CSS do Radar. Sem fontes ou imagens externas. */
+
+.vm-layer {
+  --vm-ink: #0f1f29;
+  --vm-accent: #0a5d69;
+  --vm-accent-ink: #ffffff;
+  --vm-focus: #ffcf3f;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+  font: inherit;
+}
+
+/* Ator: origem = ponto central da linha d'água da nadadeira */
+.vm-actor { position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden; will-change: transform; }
+.vm-visible .vm-actor { visibility: visible; }
+
+.vm-shadow {
+  position: absolute; left: -27px; top: -7px; width: 54px; height: 16px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 18, 28, .42), rgba(0, 18, 28, 0));
+  mix-blend-mode: multiply; filter: blur(1.5px);
+}
+
+.vm-ripples span {
+  position: absolute; left: -22px; top: -6px; width: 44px; height: 12px; border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, .6);
+  opacity: 0; transform: scale(.6);
+  animation: vm-ripple 2.6s ease-out infinite;
+}
+.vm-ripples span + span { animation-delay: 1.3s; }
+@keyframes vm-ripple { 0% { opacity: .75; transform: scale(.55); } 100% { opacity: 0; transform: scale(1.5); } }
+
+.vm-wake {
+  position: absolute; left: -46px; top: -3px; width: 28px; height: 7px; opacity: 0; transition: opacity .4s;
+  background:
+    linear-gradient(8deg, transparent 45%, rgba(255,255,255,.7) 48%, rgba(255,255,255,.7) 54%, transparent 57%),
+    linear-gradient(-8deg, transparent 45%, rgba(255,255,255,.55) 48%, rgba(255,255,255,.55) 54%, transparent 57%);
+  -webkit-mask-image: linear-gradient(to left, #000, transparent);
+          mask-image: linear-gradient(to left, #000, transparent);
+}
+.vm-wake.vm-left { left: 18px; transform: scaleX(-1); }
+.vm-layer[data-phase="moving"] .vm-wake { opacity: .8; }
+
+.vm-fin-clip { position: absolute; left: -16px; top: -28px; width: 32px; height: 28px; overflow: hidden; }
+.vm-fin { width: 32px; height: 28px; transform: translateY(102%); will-change: transform; }
+.vm-fin-svg { display: block; width: 32px; height: 28px; filter: drop-shadow(0 0 1px rgba(0,0,0,.35)); }
+.vm-fin.vm-left .vm-fin-svg { transform: scaleX(-1); }
+.vm-fin-stripes { display: none; }
+.vm-fin.vm-striped .vm-fin-stripes { display: inline; }
+.vm-layer[data-phase="paused"] .vm-fin-clip { animation: vm-bob 2.4s ease-in-out infinite; }
+@keyframes vm-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1.5px); } }
+
+.vm-foam {
+  position: absolute; left: -18px; top: -3px; width: 36px; height: 6px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,255,255,.9), rgba(255,255,255,0));
+}
+
+/* Rótulo discreto, presente desde a primeira aparição (inclusive parado) */
+.vm-tag {
+  position: absolute; top: 4px;
+  display: flex; flex-direction: column; gap: 0;
+  padding: 3px 7px 4px; border-radius: 7px;
+  background: rgba(7, 17, 25, .8); color: #fff;
+  border: 1px solid rgba(255, 255, 255, .38);
+  font-size: 11px; line-height: 1.25; font-weight: 600; letter-spacing: .01em; white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0,0,0,.25);
+}
+.vm-tag span + span { font-weight: 500; opacity: .92; }
+.vm-tag-right { left: 22px; }
+.vm-tag-left { right: 22px; }
+
+/* Área de toque de 44 px sobre a nadadeira */
+.vm-hit {
+  position: absolute; left: -22px; top: -38px; width: 44px; height: 44px;
+  margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent;
+  pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.vm-hit:disabled { pointer-events: none; }
+.vm-hit:focus-visible { outline: 3px solid var(--vm-focus); outline-offset: 0; box-shadow: 0 0 0 6px rgba(0,0,0,.55); }
+
+/* Representação parada (movimento reduzido) */
+.vm-static .vm-ripples span { animation: none; opacity: .55; transform: scale(1); }
+.vm-static .vm-ripples span + span { opacity: .3; transform: scale(1.35); }
+.vm-static .vm-wake { display: none; }
+
+/* Balão compacto */
+.vm-bubble {
+  position: absolute; z-index: 2; box-sizing: border-box;
+  pointer-events: auto;
+  padding: 4px 10px 10px 12px;
+  border-radius: 12px; background: #fff; color: var(--vm-ink);
+  box-shadow: 0 6px 22px rgba(0, 20, 30, .28), 0 0 0 1px rgba(0, 20, 30, .08);
+  font-size: 13.5px; line-height: 1.4;
+  animation: vm-pop .22s ease-out;
+}
+.vm-bubble[hidden] { display: none; }
+@keyframes vm-pop { from { opacity: 0; transform: translateY(4px) scale(.98); } to { opacity: 1; transform: none; } }
+.vm-bubble-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-right: -8px; }
+.vm-bubble-label { font-size: 11.5px; font-weight: 700; color: var(--vm-accent); letter-spacing: .01em; }
+.vm-bubble p { margin: 0 0 6px; }
+.vm-bubble-tema { font-weight: 700; }
+.vm-bubble-guide { font-size: 12.5px; color: #33454f; padding-top: 6px; border-top: 1px solid #e3eaee; }
+.vm-bubble-actions { display: flex; gap: 6px; margin-top: 8px; }
+.vm-bubble-actions .vm-btn { padding: 0 9px; font-size: 13.5px; white-space: nowrap; }
+.vm-bubble-actions .vm-btn-primary { flex: 1 1 auto; }
+.vm-bubble-actions .vm-btn-quiet { padding: 0 8px; font-size: 13px; }
+.vm-bubble-arrow {
+  position: absolute; bottom: -6px; width: 12px; height: 12px; margin-left: -6px;
+  background: #fff; transform: rotate(45deg); box-shadow: 2px 2px 3px rgba(0,20,30,.12);
+}
+.vm-bubble.vm-below .vm-bubble-arrow { bottom: auto; top: -6px; box-shadow: -2px -2px 3px rgba(0,20,30,.08); }
+
+/* Botões compartilhados */
+.vm-btn {
+  min-height: 44px; padding: 0 14px; border-radius: 10px;
+  font: inherit; font-size: 14px; font-weight: 650; cursor: pointer;
+  border: 1.5px solid transparent;
+}
+.vm-btn-primary { background: var(--vm-accent, #0a5d69); color: #fff; }
+.vm-btn-primary:hover { background: #084c56; }
+.vm-btn-quiet { background: transparent; color: #0a5d69; border-color: #9fbcc2; }
+.vm-btn-quiet:hover { background: #eef5f6; }
+.vm-icon-btn {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px;
+  margin: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #2c3e48; cursor: pointer;
+}
+.vm-icon-btn svg { width: 20px; height: 20px; }
+.vm-icon-btn:hover { background: #eef3f5; }
+.vm-btn:focus-visible, .vm-icon-btn:focus-visible, .vm-ficha a:focus-visible {
+  outline: 3px solid #1f6feb; outline-offset: 2px;
+}
+
+.vm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Ficha do protótipo (folha inferior dentro do mapa) */
+.vm-ficha-backdrop { position: absolute; inset: 0; z-index: 30; background: rgba(4, 14, 20, .42); }
+.vm-ficha-backdrop[hidden], .vm-ficha[hidden] { display: none; }
+.vm-ficha {
+  position: absolute; z-index: 31; left: 0; right: 0; bottom: 0; max-height: 84%;
+  display: flex; flex-direction: column;
+  background: #fff; color: #10202b; border-radius: 18px 18px 0 0;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, .3);
+  font-size: 14.5px; line-height: 1.5;
+  animation: vm-sheet .24s ease-out;
+}
+.vm-ficha:focus { outline: none; }
+@keyframes vm-sheet { from { transform: translateY(24px); opacity: .4; } to { transform: none; opacity: 1; } }
+.vm-ficha-grip { width: 40px; height: 4px; border-radius: 4px; background: #c9d4d9; margin: 8px auto 0; }
+.vm-ficha-head { position: relative; padding: 6px 56px 8px 16px; border-bottom: 1px solid #e5ecef; }
+.vm-ficha-kicker { margin: 0; font-size: 12px; font-weight: 700; color: #0a5d69; }
+.vm-ficha-head h2 { margin: 2px 0 0; font-size: 20px; line-height: 1.25; }
+.vm-ficha-sci { margin: 0; color: #3b4d57; }
+.vm-ficha-close { position: absolute; top: 4px; right: 6px; }
+.vm-ficha-body { overflow-y: auto; padding: 12px 16px 4px; overscroll-behavior: contain; }
+.vm-ficha-body h3 { margin: 0 0 2px; font-size: 14.5px; }
+.vm-ficha-body p { margin: 0; }
+.vm-ficha-sec { margin: 0 0 12px; }
+
+.vm-rec { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: #f2f6f8; border: 1px solid #dbe5ea; }
+.vm-rec-badge {
+  display: inline-block; margin: 0 0 6px !important; padding: 2px 9px; border-radius: 999px;
+  font-size: 12.5px !important; font-weight: 750; background: #0a5d69; color: #fff;
+}
+.vm-rec-ilustrativo { background: #6a3d00; }
+.vm-rec-geral { background: #3a4a55; }
+.vm-rec-note { font-size: 13px; color: #33454f; }
+.vm-rec-dl { margin: 6px 0; display: grid; gap: 2px; }
+.vm-rec-dl div { display: flex; gap: 8px; font-size: 13.5px; }
+.vm-rec-dl dt { flex: 0 0 auto; min-width: 9.5em; color: #3b4d57; }
+.vm-rec-dl dd { margin: 0; font-weight: 600; }
+
+.vm-safety { margin: 4px 0 12px; padding: 10px 12px; border-radius: 12px; background: #fff7e0; border: 1px solid #f0d37a; }
+.vm-safety ul { margin: 4px 0 0; padding-left: 18px; }
+.vm-fontes ul { margin: 2px 0 12px; padding-left: 18px; font-size: 13.5px; }
+.vm-fontes a { color: #0b57b0; }
+.vm-ficha-foot {
+  display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid #e5ecef;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vm-ripples span, .vm-layer[data-phase="paused"] .vm-fin-clip, .vm-bubble, .vm-ficha { animation: none !important; }
+}
+.vm-reduced .vm-ripples span, .vm-reduced .vm-layer[data-phase="paused"] .vm-fin-clip,
+.vm-reduced .vm-bubble, .vm-reduced .vm-ficha { animation: none !important; }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#demoBody">Ir para os controles da demonstração</a>
+
+<header class="page-head">
+  <h1>Prévia · Vida Marinha no Radar Tubarão PE</h1>
+  <p>Protótipo isolado para aprovação visual. Cenário ilustrativo, dados de teste, sem GPS real nem rede.</p>
+</header>
+
+<main class="stage">
+  <div class="device">
+    <div class="map" id="map" tabindex="-1" role="region" aria-label="Mapa do Radar (cenário ilustrativo)" data-water="escura">
+      <div class="appbar">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <circle cx="16" cy="16" r="15" fill="#0a5d69"/>
+          <circle cx="16" cy="16" r="10" fill="none" stroke="#bfe7ea" stroke-width="1.6" opacity=".7"/>
+          <circle cx="16" cy="16" r="5" fill="none" stroke="#bfe7ea" stroke-width="1.6" opacity=".85"/>
+          <path d="M16 16 L27 9" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <path d="M7 21 q4.5 -3 9 0 t9 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="name">Radar Tubarão PE</span>
+        <span class="chip">Prévia</span>
+      </div>
+
+      <div class="alerts" id="alerts"></div>
+
+      <svg class="scene" id="scene" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"></svg>
+
+      <div class="vm-host" id="vmHost"></div>
+
+      <div class="map-ctl left">
+        <div class="ctl-group" role="group" aria-label="Zoom">
+          <button type="button" class="ctl-btn" id="zoomIn" aria-label="Aproximar">+</button>
+          <button type="button" class="ctl-btn" id="zoomOut" aria-label="Afastar">−</button>
+        </div>
+      </div>
+      <div class="map-ctl right">
+        <div class="ctl-group">
+          <button type="button" class="ctl-btn" id="layersBtn" aria-label="Camadas" aria-expanded="false" aria-controls="layersPop">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 12.5l9 5 9-5M3 16.5l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="ctl-group">
+          <button type="button" class="ctl-btn" id="locateBtn" aria-label="Centralizar na posição simulada">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke="currentColor" stroke-width="1.8"/></svg>
+          </button>
+        </div>
+        <div class="layers-pop" id="layersPop" hidden>
+          <p>Camadas</p>
+          <label><input type="checkbox" id="lyrReef" checked> Linha dos arrecifes</label>
+          <label><input type="checkbox" id="lyrLabels" checked> Rótulos</label>
+        </div>
+      </div>
+
+      <div class="attribution">Cenário ilustrativo · não é imagem de satélite</div>
+      <div class="toast" id="toast" role="status" hidden></div>
+
+      <nav class="radar-nav" aria-label="Navegação do Radar">
+        <button type="button" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4l-6 2v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Mapa</button>
+        <button type="button" data-nav="Alertas">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l10 18H2L12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v5M12 17.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Alertas</button>
+        <button type="button" data-nav="Espécies">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 14c4-6 12-7 18-2-5 5-13 5-18 2zM3 14l-1 4M3 14l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Espécies</button>
+        <button type="button" data-nav="Sobre">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sobre</button>
+      </nav>
+    </div>
+  </div>
+
+  <aside class="demo" id="demo" aria-label="Modo de demonstração">
+    <div class="demo-bar">
+      <span class="demo-title">Demonstração<small>sem GPS real</small></span>
+      <button type="button" class="btn btn-primary" id="btnArrive">Simular chegada</button>
+      <button type="button" class="btn" id="btnLeave">Saída</button>
+      <button type="button" class="btn btn-toggle" id="btnMore" aria-expanded="false" aria-controls="demoBody" aria-label="Mais controles"><span class="chev" aria-hidden="true">▴</span></button>
+    </div>
+    <div class="demo-body" id="demoBody" hidden tabindex="-1">
+      <div class="status" id="status">
+        <dl>
+          <dt>Atividade</dt><dd id="stState">—</dd>
+          <dt>Conteúdo</dt><dd id="stMode">—</dd>
+          <dt>Animação</dt><dd id="stPhase">—</dd>
+          <dt>Até a costa</dt><dd id="stDist">—</dd>
+        </dl>
+      </div>
+      <p class="vm-sr" id="stLive" aria-live="polite"></p>
+
+      <fieldset>
+        <legend>Segurança e contexto do Radar</legend>
+        <label class="toggle"><input type="checkbox" id="tgPriority"> Alerta prioritário (teste)</label>
+        <label class="toggle"><input type="checkbox" id="tgClosure"> Interdição da praia (teste)</label>
+        <label class="toggle"><input type="checkbox" id="tgCar"> Rota de carro ativa</label>
+        <label class="toggle"><input type="checkbox" id="tgBackground"> Mapa em segundo plano</label>
+        <label class="toggle"><input type="checkbox" id="tgLowAcc"> Precisão de posição baixa (60 m)</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Registro histórico</legend>
+        <div class="seg" role="radiogroup" aria-label="Registro histórico">
+          <label><input type="radio" name="rec" value="ilustrativo" checked> Ilustrativo elegível</label>
+          <label><input type="radio" name="rec" value="nenhum"> Nenhum elegível</label>
+        </div>
+        <p class="hint">“Nenhum” mantém só registros de outro setor ou além da distância máxima.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Água e movimento</legend>
+        <div class="row">
+          <div class="seg" role="radiogroup" aria-label="Tom da água">
+            <label><input type="radio" name="water" value="escura" checked> Água escura</label>
+            <label><input type="radio" name="water" value="clara"> Água clara</label>
+          </div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="tgReduced"> Forçar movimento reduzido</label>
+        <p class="hint" id="rmHint"></p>
+        <div class="row" style="margin-top:6px">
+          <div class="seg" role="radiogroup" aria-label="Ritmo da animação">
+            <label><input type="radio" name="rhythm" value="natural" checked> Ritmo natural</label>
+            <label><input type="radio" name="rhythm" value="rapido"> Rápido</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Visita</legend>
+        <button type="button" class="btn" id="btnReset">Reiniciar visita</button>
+        <p class="hint">Limpa a dispensa (“Não mostrar nesta visita”).</p>
+      </fieldset>
+    </div>
+  </aside>
+</main>
+
+<section class="docs" aria-labelledby="docsH">
+  <h2 id="docsH">Sobre esta prévia</h2>
+  <p><strong>O que é:</strong> simulação educativa de vida marinha sobre o mapa. A nadadeira é cenográfica, fica sempre sobre a água e não indica a presença de um animal.</p>
+  <p><strong>Como testar:</strong> use “Simular chegada”. A nadadeira aparece com o rótulo “Vida Marinha · Simulação educativa”. Os balões entram nas aparições seguintes. Toque na nadadeira ou em “Conhecer a espécie” para abrir a ficha.</p>
+  <p><strong>Prioridade de segurança:</strong> alerta prioritário, interdição, rota de carro, mapa em segundo plano e precisão baixa suspendem a atividade na hora.</p>
+  <h3>Referências das frases</h3>
+  <ul>
+    <li><a href="https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/tiger-shark/" target="_blank" rel="noopener noreferrer">Florida Museum — Tiger Shark (species profile)</a></li>
+    <li><a href="https://semas.pe.gov.br/cemit/" target="_blank" rel="noopener noreferrer">CEMIT · SEMAS-PE</a></li>
+  </ul>
+  <p>Registro exibido: <strong>ilustrativo</strong> (<i>Galeocerdo cuvier</i>, dado de teste). O Radar fornecerá os registros reais na integração.</p>
+</section>
+
+<script>
+/* ---- src/core/vida-marinha-state.js ---- */
+/*
+ * Vida Marinha · módulo de estado (sem DOM, sem GPS, sem rede).
+ *
+ * Responsabilidade única: decidir, a partir de um "retrato" fornecido pelo host
+ * (Radar Tubarão PE), se a atividade educativa pode ser exibida agora e por quê.
+ * Não lê a posição do aparelho, não escolhe registro histórico e não anima nada.
+ *
+ * Funciona como script clássico (expõe window.VidaMarinhaState) e em Node (module.exports).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.VidaMarinhaState = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /** Valores padrão. O Radar deve sobrescrever com a configuração de produção. */
+  var DEFAULT_CONFIG = {
+    arriveDistanceM: 120,     // entra na zona quando a distância até a costa fica <= este valor
+    leaveDistanceM: 200,      // sai da zona quando passa deste valor (histerese evita piscar)
+    maxAccuracyM: 35,         // precisão horizontal mínima exigida (metros)
+    maxFixAgeMs: 20000,       // leitura de GPS mais antiga que isto é considerada perdida
+    maxWalkingSpeedMs: 2.5,   // acima disso (≈ 9 km/h) não é caminhada
+    visitTtlMs: 6 * 60 * 60 * 1000 // dispensa vale por uma visita (6 h por padrão)
+  };
+
+  /** Motivos, em ordem de prioridade. O primeiro que se aplica vence. */
+  var REASONS = {
+    DISMISSED: 'dismissed',
+    PRIORITY_ALERT: 'priority-alert',
+    CLOSURE: 'closure',
+    CAR_ROUTE: 'car-route',
+    BACKGROUND: 'background',
+    NO_FIX: 'no-fix',
+    LOW_ACCURACY: 'low-accuracy',
+    STALE_FIX: 'stale-fix',
+    NOT_WALKING: 'not-walking',
+    OUT_OF_ZONE: 'out-of-zone',
+    ACTIVE: 'active'
+  };
+
+  var LABELS = {
+    'dismissed': 'Dispensada nesta visita',
+    'priority-alert': 'Suspensa: alerta prioritário',
+    'closure': 'Suspensa: interdição da praia',
+    'car-route': 'Suspensa: rota de carro',
+    'background': 'Suspensa: mapa em segundo plano',
+    'no-fix': 'Aguardando posição já autorizada',
+    'low-accuracy': 'Suspensa: precisão de posição insuficiente',
+    'stale-fix': 'Suspensa: posição desatualizada',
+    'not-walking': 'Suspensa: deslocamento rápido',
+    'out-of-zone': 'Fora da zona da praia',
+    'active': 'Ativa'
+  };
+
+  function mergeConfig(cfg) {
+    var out = {};
+    var k;
+    for (k in DEFAULT_CONFIG) out[k] = DEFAULT_CONFIG[k];
+    if (cfg) for (k in cfg) if (cfg[k] !== undefined) out[k] = cfg[k];
+    if (out.leaveDistanceM < out.arriveDistanceM) out.leaveDistanceM = out.arriveDistanceM;
+    return out;
+  }
+
+  function isNum(n) { return typeof n === 'number' && isFinite(n); }
+
+  /**
+   * Atualiza a pertença à zona com histerese.
+   * @returns {boolean}
+   */
+  function nextInZone(prevInZone, distanceToShoreM, cfg) {
+    if (!isNum(distanceToShoreM)) return false;
+    if (prevInZone) return distanceToShoreM <= cfg.leaveDistanceM;
+    return distanceToShoreM <= cfg.arriveDistanceM;
+  }
+
+  /**
+   * Avalia o retrato do host.
+   *
+   * @param {object} snap  Retrato do host (ver README, "Contrato do host").
+   * @param {object} memory { inZone:boolean, dismissedAt:number|null }
+   * @param {object} config Configuração (mergeConfig)
+   * @param {number} now   Epoch ms
+   * @returns {{status:'active'|'suspended'|'idle'|'dismissed', reason:string, label:string,
+   *            inZone:boolean, mode:'species'|'general', record:object|null}}
+   */
+  function evaluate(snap, memory, config, now) {
+    var cfg = mergeConfig(config);
+    snap = snap || {};
+    memory = memory || {};
+    var pos = snap.position || null;
+    var alert = snap.alert || {};
+    var route = snap.route || {};
+
+    // A precisão vem antes da zona: sem posição confiável não há zona.
+    var fixReason = null;
+    if (!pos) fixReason = REASONS.NO_FIX;
+    else if (!isNum(pos.accuracy) || pos.accuracy > cfg.maxAccuracyM) fixReason = REASONS.LOW_ACCURACY;
+    else if (isNum(pos.timestamp) && now - pos.timestamp > cfg.maxFixAgeMs) fixReason = REASONS.STALE_FIX;
+
+    var inZone = fixReason ? false : nextInZone(!!memory.inZone, snap.distanceToShoreM, cfg);
+
+    var dismissed = isNum(memory.dismissedAt) && now - memory.dismissedAt < cfg.visitTtlMs;
+
+    var reason;
+    if (dismissed) reason = REASONS.DISMISSED;
+    else if (alert.priority) reason = REASONS.PRIORITY_ALERT;
+    else if (alert.closure) reason = REASONS.CLOSURE;
+    else if (route.active && route.mode === 'car') reason = REASONS.CAR_ROUTE;
+    else if (snap.appVisible === false) reason = REASONS.BACKGROUND;
+    else if (fixReason) reason = fixReason;
+    else if (pos && isNum(pos.speed) && pos.speed > cfg.maxWalkingSpeedMs) reason = REASONS.NOT_WALKING;
+    else if (!inZone) reason = REASONS.OUT_OF_ZONE;
+    else reason = REASONS.ACTIVE;
+
+    var status;
+    if (reason === REASONS.ACTIVE) status = 'active';
+    else if (reason === REASONS.DISMISSED) status = 'dismissed';
+    else if (reason === REASONS.OUT_OF_ZONE || reason === REASONS.NO_FIX) status = 'idle';
+    else status = 'suspended';
+
+    var record = isEligibleShape(snap.record) ? snap.record : null;
+
+    return {
+      status: status,
+      reason: reason,
+      label: LABELS[reason],
+      inZone: inZone,
+      mode: record ? 'species' : 'general',
+      record: record
+    };
+  }
+
+  /** O registro só atribui espécie se trouxer ao menos um nome. */
+  function isEligibleShape(r) {
+    return !!(r && typeof r === 'object' && (r.scientificName || r.commonName));
+  }
+
+  return {
+    DEFAULT_CONFIG: DEFAULT_CONFIG,
+    REASONS: REASONS,
+    LABELS: LABELS,
+    mergeConfig: mergeConfig,
+    nextInZone: nextInZone,
+    evaluate: evaluate,
+    isEligibleShape: isEligibleShape
+  };
+});
+
+/* ---- src/core/registro-historico.js ---- */
+/*
+ * Vida Marinha · seleção de registro histórico (sem DOM, sem GPS).
+ *
+ * Implementação de referência. O Radar pode usar esta função ou entregar o registro
+ * já selecionado. Regra: mesmo setor costeiro, distância <= maxDistanceKm, com nome de
+ * espécie; vence o mais próximo; empate (±1 m) fica com o mais recente.
+ *
+ * A distância é medida da posição de referência do trecho (não da posição animada,
+ * que é cenográfica).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.VidaMarinhaRegistro = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var R = 6371.0088; // raio médio da Terra (km)
+
+  function toRad(d) { return d * Math.PI / 180; }
+
+  function haversineKm(a, b) {
+    var dLat = toRad(b.lat - a.lat);
+    var dLng = toRad(b.lng - a.lng);
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+
+  function dateValue(d) {
+    if (!d) return -Infinity;
+    var t = Date.parse(d);
+    return isNaN(t) ? -Infinity : t;
+  }
+
+  /**
+   * @param {{lat:number,lng:number,sector:string}} ref  Trecho de referência.
+   * @param {Array<object>} records Registros {id, lat, lng, sector, date?, scientificName?, commonName?, ...}
+   * @param {{maxDistanceKm:number}} opts  Distância máxima fornecida pelo Radar (obrigatória).
+   * @returns {object|null} Cópia do registro com distanceKm, ou null.
+   */
+  function selectNearest(ref, records, opts) {
+    if (!ref || !records || !records.length) return null;
+    var max = opts && typeof opts.maxDistanceKm === 'number' ? opts.maxDistanceKm : NaN;
+    if (!(max >= 0)) throw new Error('maxDistanceKm deve ser configurado pelo Radar');
+
+    var best = null;
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      if (!r || typeof r.lat !== 'number' || typeof r.lng !== 'number') continue;
+      if (r.sector !== ref.sector) continue;
+      if (!r.scientificName && !r.commonName) continue;
+      var d = haversineKm(ref, r);
+      if (d > max) continue;
+      if (!best || d < best.distanceKm - 0.001 ||
+          (Math.abs(d - best.distanceKm) <= 0.001 && dateValue(r.date) > dateValue(best.date))) {
+        best = Object.assign({}, r, { distanceKm: d });
+      }
+    }
+    return best;
+  }
+
+  return { haversineKm: haversineKm, selectNearest: selectNearest };
+});
+
+/* ---- src/core/vida-marinha-controller.js ---- */
+/*
+ * Vida Marinha · controlador (sem DOM direto, sem GPS).
+ *
+ * Liga o retrato do host ao módulo de estado e comanda uma camada de animação
+ * (overlay) por uma interface mínima. Mantém a memória da visita (zona + dispensa).
+ *
+ *   const vm = VidaMarinhaController.create({ overlay, openFicha, config, storage, now });
+ *   vm.update(snapshot)   // chamado pelo host a cada mudança relevante
+ *   vm.dismiss()          // usuário dispensou: respeitado durante a visita
+ *   vm.openFicha()        // toque na nadadeira ou em “Conhecer a espécie”
+ *
+ * Interface esperada do overlay: start(payload), stop(reason), isRunning().
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory(require('./vida-marinha-state.js'));
+  } else {
+    root.VidaMarinhaController = factory(root.VidaMarinhaState);
+  }
+})(typeof self !== 'undefined' ? self : this, function (State) {
+  'use strict';
+
+  var STORAGE_KEY = 'radar.vidaMarinha.dismissedAt';
+
+  function safeGet(storage, key) {
+    try { return storage ? storage.getItem(key) : null; } catch (e) { return null; }
+  }
+  function safeSet(storage, key, val) {
+    try { if (storage) { if (val === null) storage.removeItem(key); else storage.setItem(key, val); } } catch (e) { /* ignora */ }
+  }
+
+  function create(opts) {
+    opts = opts || {};
+    var overlay = opts.overlay;
+    var config = State.mergeConfig(opts.config);
+    var storage = opts.storage || null;
+    var clock = opts.now || function () { return Date.now(); };
+    var listeners = [];
+
+    var stored = Number(safeGet(storage, STORAGE_KEY));
+    var memory = { inZone: false, dismissedAt: isFinite(stored) && stored > 0 ? stored : null };
+    var last = null;
+    var lastSnap = null;
+
+    function emit(result) { for (var i = 0; i < listeners.length; i++) listeners[i](result); }
+
+    function apply(result, prev) {
+      var wasActive = prev && prev.status === 'active';
+      var isActive = result.status === 'active';
+      var modeChanged = prev && (prev.mode !== result.mode || recordId(prev.record) !== recordId(result.record));
+
+      if (isActive && (!wasActive || modeChanged)) {
+        if (overlay && overlay.isRunning && overlay.isRunning()) overlay.stop('restart');
+        if (overlay) overlay.start({ mode: result.mode, record: result.record });
+      } else if (!isActive && wasActive) {
+        if (overlay) overlay.stop(result.reason);
+        // Alerta prioritário ou interdição também fecham a ficha da atividade.
+        if (opts.closeFicha && result.reason !== State.REASONS.OUT_OF_ZONE) opts.closeFicha(result.reason);
+      }
+    }
+
+    function recordId(r) { return r ? (r.id || r.scientificName || 'r') : null; }
+
+    function update(snap) {
+      lastSnap = snap;
+      var result = State.evaluate(snap, memory, config, clock());
+      memory.inZone = result.inZone;
+      var prev = last;
+      last = result;
+      apply(result, prev);
+      emit(result);
+      return result;
+    }
+
+    function dismiss() {
+      memory.dismissedAt = clock();
+      safeSet(storage, STORAGE_KEY, String(memory.dismissedAt));
+      if (opts.closeFicha) opts.closeFicha('dismissed');
+      return update(lastSnap || {});
+    }
+
+    /** Só para o modo de demonstração / testes: inicia uma nova visita. */
+    function resetVisit() {
+      memory.dismissedAt = null;
+      memory.inZone = false;
+      safeSet(storage, STORAGE_KEY, null);
+      last = null;
+      if (overlay && overlay.isRunning && overlay.isRunning()) overlay.stop('reset');
+      return update(lastSnap || {});
+    }
+
+    function openFicha(origin) {
+      if (!last || last.status !== 'active') return false;
+      if (typeof opts.openFicha === 'function') {
+        opts.openFicha({ mode: last.mode, record: last.record, origin: origin || 'fin' });
+        return true;
+      }
+      return false;
+    }
+
+    return {
+      update: update,
+      dismiss: dismiss,
+      resetVisit: resetVisit,
+      openFicha: openFicha,
+      getState: function () { return last; },
+      getConfig: function () { return config; },
+      onChange: function (fn) { listeners.push(fn); return function () { listeners.splice(listeners.indexOf(fn), 1); }; }
+    };
+  }
+
+  return { create: create, STORAGE_KEY: STORAGE_KEY };
+});
+
+/* ---- src/content/conteudo.js ---- */
+/*
+ * Vida Marinha · conteúdo educativo (dados de protótipo).
+ *
+ * Frases curtas baseadas nos perfis do Florida Museum e nas orientações do CEMIT.
+ * STATUS: redigidas sem acesso às páginas durante a prévia (rede bloqueada na sessão).
+ * Precisam de conferência editorial na fonte antes da publicação — ver TESTES.md.
+ *
+ * Em produção, a ficha completa vem da ficha de espécies que já existe no Radar.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.VidaMarinhaConteudo = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var FONTES = {
+    floridaTigre: {
+      titulo: 'Florida Museum — Tiger Shark (species profile)',
+      url: 'https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/tiger-shark/'
+    },
+    cemit: {
+      titulo: 'CEMIT · SEMAS-PE',
+      url: 'https://semas.pe.gov.br/cemit/'
+    }
+  };
+
+  /** Orientações exibidas depois das frases, em todos os modos. Nunca convidam a entrar na água. */
+  var ORIENTACOES = [
+    'Respeite as placas da praia.',
+    'Siga as orientações do guarda-vidas.',
+    'Consulte as recomendações oficiais do CEMIT.'
+  ];
+  /** Versão de uma linha para o balão. */
+  var ORIENTACAO_CURTA = 'Respeite as placas da praia e siga o guarda-vidas.';
+
+  var ESPECIES = {
+    'Galeocerdo cuvier': {
+      nomeComum: 'Tubarão-tigre',
+      nomeCientifico: 'Galeocerdo cuvier',
+      frases: [
+        { tema: 'Como reconhecer', texto: 'Listras escuras nas laterais, mais visíveis nos jovens, dão o nome “tigre”.' },
+        { tema: 'Alimentação', texto: 'Tem dieta muito variada: peixes, tartarugas, aves e crustáceos.' },
+        { tema: 'Habitat', texto: 'Vive em mares tropicais e temperados quentes de todo o mundo.' }
+      ],
+      ficha: [
+        { titulo: 'Como reconhecer',
+          texto: 'Focinho curto e largo. Listras escuras verticais nas laterais, que tendem a desbotar com a idade. Dentes serrilhados com um entalhe lateral característico.' },
+        { titulo: 'Alimentação',
+          texto: 'Um dos tubarões de dieta mais ampla: peixes, raias, tartarugas marinhas, aves, crustáceos, moluscos e carcaças.' },
+        { titulo: 'Habitat',
+          texto: 'Águas tropicais e temperadas quentes de todos os oceanos, do litoral, inclusive águas turvas e estuários, ao mar aberto.' }
+      ],
+      fontes: ['floridaTigre', 'cemit'],
+      padrao: 'listras'
+    }
+  };
+
+  var GERAL = {
+    titulo: 'Vida marinha da costa',
+    frases: [
+      { tema: 'Habitat', texto: 'Os arrecifes da costa servem de abrigo a muitos animais marinhos.' },
+      { tema: 'Observar', texto: 'Cada espécie tem marcas próprias. Os especialistas usam essas marcas para identificá-las.' }
+    ],
+    ficha: [
+      { titulo: 'Educação marinha',
+        texto: 'Peixes, tartarugas, crustáceos e tubarões fazem parte do ecossistema costeiro. Conhecer esses animais ajuda a conviver com o mar de forma segura.' },
+      { titulo: 'Por que não há espécie aqui?',
+        texto: 'Não há registro histórico elegível perto deste trecho, no mesmo setor costeiro. Por isso, a atividade não atribui uma espécie a este local.' }
+    ],
+    fontes: ['cemit']
+  };
+
+  function especie(nomeCientifico) {
+    return (nomeCientifico && ESPECIES[nomeCientifico]) || null;
+  }
+
+  /**
+   * Monta o pacote de conteúdo para a bolha e a ficha.
+   * Se o registro citar uma espécie sem conteúdo cadastrado, usa o nome do registro
+   * com o texto geral (sem inventar características).
+   */
+  function montar(mode, record) {
+    if (mode === 'species' && record) {
+      var e = especie(record.scientificName);
+      if (e) return { mode: 'species', especie: e, frases: e.frases, ficha: e.ficha, fontes: e.fontes, padrao: e.padrao || null, orientacoes: ORIENTACOES, orientacaoCurta: ORIENTACAO_CURTA };
+      return {
+        mode: 'species',
+        especie: { nomeComum: record.commonName || '', nomeCientifico: record.scientificName || '' },
+        frases: GERAL.frases.slice(0, 1),
+        ficha: GERAL.ficha.slice(0, 1),
+        fontes: GERAL.fontes,
+        padrao: null,
+        orientacoes: ORIENTACOES,
+        orientacaoCurta: ORIENTACAO_CURTA
+      };
+    }
+    return { mode: 'general', especie: null, frases: GERAL.frases, ficha: GERAL.ficha, fontes: GERAL.fontes, padrao: null, orientacoes: ORIENTACOES, orientacaoCurta: ORIENTACAO_CURTA, titulo: GERAL.titulo };
+  }
+
+  return { FONTES: FONTES, ORIENTACOES: ORIENTACOES, ORIENTACAO_CURTA: ORIENTACAO_CURTA, ESPECIES: ESPECIES, GERAL: GERAL, especie: especie, montar: montar };
+});
+
+/* ---- src/ui/fin-overlay.js ---- */
+/*
+ * Vida Marinha · camada de animação (DOM). Não decide quando aparecer, não lê GPS,
+ * não escolhe registro. Recebe ordens do controlador: start(payload) / stop(reason).
+ *
+ * A posição é cenográfica: o host fornece projectToWater(index) -> {from:{x,y}, to:{x,y}}
+ * em pixels do contêiner do mapa, sempre sobre a água. Sem caminho válido, não aparece.
+ *
+ * Sequência padrão: 3 aparições. O rótulo "Vida Marinha · Simulação educativa" acompanha a
+ * nadadeira desde a primeira; os balões entram nas aparições seguintes (2 e 3).
+ * Com movimento reduzido: representação parada, mesmo rótulo e mesma ficha.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.VidaMarinhaOverlay = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var BASE = {
+    surfaceMs: 1100,
+    moveMs: 4400,
+    balloonMs: 9000,
+    diveMs: 1100,
+    underMinMs: 2800,
+    underMaxMs: 5200,
+    staticBalloonDelayMs: 2600,
+    exitDiveMs: 650
+  };
+
+  var FIN_SVG =
+    '<svg class="vm-fin-svg" viewBox="0 0 48 42" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+        '<linearGradient id="vmFinGrad" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="#5b6b77"/><stop offset="1" stop-color="#26323b"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<path class="vm-fin-body" d="M4 42 Q15 25 11 2 C24 4 40 22 46 42 Z" fill="url(#vmFinGrad)"/>' +
+      '<g class="vm-fin-stripes" fill="#1b252c" opacity=".55">' +
+        '<path d="M15 14 l5 -1 l2 7 l-5 1z"/><path d="M20 24 l6 -2 l3 8 l-6 2z"/><path d="M28 33 l6 -2 l2 6 l-6 1z"/>' +
+      '</g>' +
+      '<path class="vm-fin-edge" d="M4 42 Q15 25 11 2 C24 4 40 22 46 42" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '</svg>';
+
+  function el(doc, tag, cls, attrs) {
+    var n = doc.createElement(tag);
+    if (cls) n.className = cls;
+    if (attrs) for (var k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  }
+
+  function create(opts) {
+    var container = opts.container;
+    var doc = container.ownerDocument;
+    var win = doc.defaultView;
+    var appearances = opts.appearances || 3;
+    var balloonAt = opts.balloonAppearances || [1, 2];
+    var rnd = opts.random || Math.random;
+    var timeScale = function () { var t = opts.timeScale ? opts.timeScale() : 1; return t > 0 ? t : 1; };
+    var reduced = function () { return opts.reducedMotion ? !!opts.reducedMotion() : false; };
+    var now = function () { return (win.performance && win.performance.now) ? win.performance.now() : Date.now(); };
+
+    // ---------- DOM ----------
+    var layer = el(doc, 'div', 'vm-layer', { 'data-phase': 'idle', 'data-appearance': '0' });
+    var actor = el(doc, 'div', 'vm-actor');
+    var shadow = el(doc, 'div', 'vm-shadow');
+    var ripples = el(doc, 'div', 'vm-ripples');
+    ripples.appendChild(el(doc, 'span'));
+    ripples.appendChild(el(doc, 'span'));
+    var wake = el(doc, 'div', 'vm-wake');
+    var clip = el(doc, 'div', 'vm-fin-clip');
+    var fin = el(doc, 'div', 'vm-fin');
+    fin.innerHTML = FIN_SVG;
+    clip.appendChild(fin);
+    var foam = el(doc, 'div', 'vm-foam');
+    var tag = el(doc, 'div', 'vm-tag', { 'aria-hidden': 'true' });
+    tag.innerHTML = '<span>Vida Marinha</span><span>Simulação educativa</span>';
+    var hit = el(doc, 'button', 'vm-hit', { type: 'button', tabindex: '-1' });
+    actor.appendChild(shadow);
+    actor.appendChild(ripples);
+    actor.appendChild(wake);
+    actor.appendChild(clip);
+    actor.appendChild(foam);
+    actor.appendChild(tag);
+    actor.appendChild(hit);
+
+    var bubble = el(doc, 'div', 'vm-bubble', { role: 'group', 'aria-labelledby': 'vm-bubble-title' });
+    bubble.hidden = true;
+    bubble.innerHTML =
+      '<div class="vm-bubble-head">' +
+        '<span id="vm-bubble-title" class="vm-bubble-label">Vida Marinha · Simulação educativa</span>' +
+        '<button type="button" class="vm-icon-btn vm-bubble-close" aria-label="Fechar balão">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>' +
+        '</button>' +
+      '</div>' +
+      '<p class="vm-bubble-fact"><strong class="vm-bubble-tema"></strong> <span class="vm-bubble-text"></span></p>' +
+      '<p class="vm-bubble-guide"></p>' +
+      '<div class="vm-bubble-actions">' +
+        '<button type="button" class="vm-btn vm-btn-primary vm-bubble-more"></button>' +
+        '<button type="button" class="vm-btn vm-btn-quiet vm-bubble-dismiss" aria-label="Dispensar Vida Marinha nesta visita">Dispensar</button>' +
+      '</div>' +
+      '<span class="vm-bubble-arrow" aria-hidden="true"></span>';
+    var live = el(doc, 'div', 'vm-sr', { 'aria-live': 'polite', 'aria-atomic': 'true' });
+
+    layer.appendChild(actor);
+    layer.appendChild(bubble);
+    layer.appendChild(live);
+    container.appendChild(layer);
+
+    var q = function (s) { return bubble.querySelector(s); };
+    var bTema = q('.vm-bubble-tema'), bText = q('.vm-bubble-text'), bGuide = q('.vm-bubble-guide');
+    var bMore = q('.vm-bubble-more'), bClose = q('.vm-bubble-close'), bDismiss = q('.vm-bubble-dismiss');
+    var bArrow = q('.vm-bubble-arrow');
+
+    // ---------- estado interno ----------
+    var running = false;
+    var isStatic = false;
+    var idx = 0;
+    var pkg = null;
+    var path = null;
+    var seg = null;          // {a:'from'|'mid', b:'mid'|'to', total:ms}
+    var balloonsShown = 0;
+    var balloonsMuted = false;
+    var announced = false;
+    var holds = {};
+    var timer = { id: null, fn: null, remaining: 0, started: 0, paused: false };
+    var motions = [];        // [{el, target, easing}]
+
+    function setPhase(p) { layer.setAttribute('data-phase', p); if (opts.onPhase) opts.onPhase(p, idx + 1); }
+
+    // ---------- temporizador pausável ----------
+    function clearTimer() {
+      if (timer.id != null) win.clearTimeout(timer.id);
+      timer.id = null; timer.fn = null; timer.paused = false; timer.remaining = 0;
+    }
+    function startTimer() {
+      timer.started = now();
+      timer.id = win.setTimeout(function () {
+        timer.id = null;
+        var f = timer.fn; timer.fn = null;
+        if (f) f();
+      }, Math.max(0, timer.remaining));
+    }
+    function wait(baseMs, fn) {
+      clearTimer();
+      timer.fn = fn;
+      timer.remaining = baseMs / timeScale();
+      if (isHeld()) { timer.paused = true; return; }
+      startTimer();
+    }
+    function skipWait() {
+      if (!timer.fn) return;
+      var f = timer.fn;
+      clearTimer();
+      motions = [];
+      f();
+    }
+    function isHeld() { for (var k in holds) if (holds[k]) return true; return false; }
+
+    function pause() {
+      if (timer.paused) return;
+      if (timer.id != null) {
+        win.clearTimeout(timer.id);
+        timer.id = null;
+        timer.remaining -= now() - timer.started;
+      }
+      timer.paused = true;
+      for (var i = 0; i < motions.length; i++) {
+        var m = motions[i];
+        var cur = win.getComputedStyle(m.el).transform;
+        m.el.style.transition = 'none';
+        m.el.style.transform = cur === 'none' ? '' : cur;
+      }
+    }
+    function resume() {
+      if (!timer.paused) return;
+      timer.paused = false;
+      if (timer.fn) {
+        for (var i = 0; i < motions.length; i++) {
+          var m = motions[i];
+          void m.el.offsetWidth;
+          m.el.style.transition = 'transform ' + Math.max(0, timer.remaining) + 'ms ' + m.easing;
+          m.el.style.transform = m.target;
+        }
+        startTimer();
+      }
+    }
+    function hold(name) { holds[name] = true; pause(); }
+    function release(name) { delete holds[name]; if (!isHeld()) resume(); }
+
+    // ---------- movimento ----------
+    function tr(p) { return 'translate(' + Math.round(p.x) + 'px,' + Math.round(p.y) + 'px)'; }
+    function setInstant(node, transform) {
+      node.style.transition = 'none';
+      node.style.transform = transform;
+      void node.offsetWidth;
+    }
+    function animateTo(node, transform, baseMs, easing) {
+      var ms = baseMs / timeScale();
+      motions = motions.filter(function (m) { return m.el !== node; });
+      motions.push({ el: node, target: transform, easing: easing });
+      void node.offsetWidth;
+      node.style.transition = 'transform ' + ms + 'ms ' + easing;
+      node.style.transform = transform;
+    }
+    function point(key) { return key === 'mid' ? mid(path) : path[key]; }
+    function mid(p) { return { x: (p.from.x + p.to.x) / 2, y: (p.from.y + p.to.y) / 2 }; }
+
+    function setFacing(dir) { fin.classList.toggle('vm-left', dir < 0); wake.classList.toggle('vm-left', dir < 0); }
+
+    function placeTag() {
+      if (!path) return;
+      var W = layer.clientWidth;
+      var tw = tag.offsetWidth || 110;
+      var minX = Math.min(path.from.x, path.to.x);
+      var maxX = Math.max(path.from.x, path.to.x);
+      tag.classList.remove('vm-tag-right', 'vm-tag-left');
+      if (maxX + 18 + tw <= W - 6) tag.classList.add('vm-tag-right');
+      else if (minX - 18 - tw >= 6) tag.classList.add('vm-tag-left');
+      else tag.classList.add('vm-tag-left');
+    }
+
+    /**
+     * Pede ao host o trecho sobre a água. A dica informa o espaço livre que o balão precisa
+     * acima da nadadeira; o host tenta atender sem sair da água nem invadir controles.
+     */
+    var hint = null;
+    function getPath(i) {
+      var p = opts.projectToWater ? opts.projectToWater(i, hint) : null;
+      if (!p || !p.from || !p.to) return null;
+      return p;
+    }
+
+    /** Mede a altura real do balão com o conteúdo que será mostrado (sem exibi-lo). */
+    function measureBubble() {
+      fillBubble(peekFrase());
+      bubble.style.visibility = 'hidden';
+      bubble.hidden = false;
+      bubble.style.width = Math.min(262, layer.clientWidth - 16) + 'px';
+      var h = bubble.offsetHeight;
+      bubble.hidden = true;
+      bubble.style.visibility = '';
+      return h;
+    }
+    function balloonHint() { return { clearanceAbove: measureBubble() + 50 }; }
+
+    function announce(text) { live.textContent = ''; win.setTimeout(function () { live.textContent = text; }, 30); }
+
+    function setHitLabel() {
+      var nome = pkg && pkg.especie && pkg.especie.nomeComum ? pkg.especie.nomeComum : 'vida marinha';
+      hit.setAttribute('aria-label', 'Vida Marinha · Simulação educativa. Abrir ficha: ' + nome);
+    }
+
+    function showActor() {
+      layer.classList.add('vm-visible');
+      hit.removeAttribute('tabindex');
+      hit.disabled = false;
+    }
+    function hideActor() {
+      if (doc.activeElement === hit) focusFallback();
+      layer.classList.remove('vm-visible', 'vm-static');
+      hit.setAttribute('tabindex', '-1');
+      hit.disabled = true;
+      release('hit-focus'); release('hit-hover');
+    }
+
+    function focusFallback() {
+      var f = opts.focusFallback && opts.focusFallback();
+      if (f && f.focus) f.focus();
+    }
+
+    // ---------- balão ----------
+    function peekFrase() {
+      var frases = (pkg && pkg.frases) || [];
+      return frases.length ? frases[balloonsShown % frases.length] : null;
+    }
+    function fillBubble(f) {
+      bTema.textContent = f ? f.tema + ':' : '';
+      bText.textContent = f ? f.texto : '';
+      bGuide.textContent = (pkg && pkg.orientacaoCurta) || '';
+      bMore.textContent = pkg && pkg.mode === 'species' ? 'Conhecer a espécie' : 'Conhecer a vida marinha';
+    }
+    function showBubble() {
+      if (!pkg || balloonsMuted) return false;
+      var f = peekFrase();
+      balloonsShown++;
+      fillBubble(f);
+      bubble.hidden = false;
+      positionBubble();
+      layer.classList.add('vm-has-bubble');
+      announce('Vida Marinha, simulação educativa. ' + (f ? f.texto + ' ' : '') + (pkg.orientacaoCurta || ''));
+      return true;
+    }
+    function hideBubble(moveFocus) {
+      if (bubble.hidden) return;
+      var hadFocus = bubble.contains(doc.activeElement);
+      bubble.hidden = true;
+      layer.classList.remove('vm-has-bubble');
+      release('bubble-focus'); release('bubble-hover');
+      if (hadFocus || moveFocus) {
+        if (!hit.disabled) hit.focus(); else focusFallback();
+      }
+    }
+    function overlapArea(a, b) {
+      var w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+      var h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+      return w > 0 && h > 0 ? w * h : 0;
+    }
+    /**
+     * Escolhe a posição do balão: acima ou abaixo, centrado ou deslocado para fugir dos
+     * obstáculos informados pelo host (controles do mapa, alertas). Pontua sobreposição com
+     * obstáculos e com a própria nadadeira e escolhe a menor.
+     */
+    function positionBubble() {
+      if (bubble.hidden || !path) return;
+      var W = layer.clientWidth;
+      var H = layer.clientHeight;
+      var p = isStatic || layer.getAttribute('data-phase') === 'paused' ? mid(path) : currentPoint();
+      var bw = Math.min(262, W - 16);
+      bubble.style.width = bw + 'px';
+      var bh = bubble.offsetHeight;
+      var topSafe = opts.topInset ? opts.topInset() : 8;
+      var bottomSafe = opts.bottomInset ? opts.bottomInset() : 8;
+      var obs = opts.obstacles ? opts.obstacles() : [];
+      var finBox = { x: p.x - 26, y: p.y - 42, w: 52, h: 56 };
+      var centered = p.x - bw / 2;
+      var lefts = [centered];
+      obs.forEach(function (o) { lefts.push(o.x - 8 - bw); lefts.push(o.x + o.w + 8); });
+      var tops = [p.y - 44 - bh, p.y + 52];
+      var best = null;
+      tops.forEach(function (t0, ti) {
+        lefts.forEach(function (l0) {
+          var l = Math.max(8, Math.min(W - bw - 8, l0));
+          var t = Math.max(topSafe, Math.min(H - bottomSafe - bh, t0));
+          var box = { x: l, y: t, w: bw, h: bh };
+          var score = 0;
+          obs.forEach(function (o) { score += overlapArea(box, o); });
+          score += overlapArea(box, finBox) * 4;
+          score += Math.abs(l - centered) * 2 + (ti === 1 ? 400 : 0);
+          // a seta precisa alcançar a nadadeira
+          if (p.x < l + 14 || p.x > l + bw - 14) score += 20000;
+          if (!best || score < best.score) best = { score: score, l: l, t: t, below: ti === 1 };
+        });
+      });
+      bubble.style.left = Math.round(best.l) + 'px';
+      bubble.style.top = Math.round(best.t) + 'px';
+      bubble.classList.toggle('vm-below', best.below);
+      bArrow.style.left = Math.round(Math.max(16, Math.min(bw - 16, p.x - best.l))) + 'px';
+    }
+    function currentPoint() {
+      var m = win.getComputedStyle(actor).transform;
+      if (m && m !== 'none') {
+        var v = m.match(/matrix\(([^)]+)\)/);
+        if (v) { var a = v[1].split(',').map(Number); return { x: a[4], y: a[5] }; }
+      }
+      return path ? mid(path) : { x: 0, y: 0 };
+    }
+
+    bClose.addEventListener('click', function () {
+      balloonsMuted = true; // fechado pelo usuário: sem novos balões nesta sequência
+      hideBubble(true);
+      if (layer.getAttribute('data-phase') === 'paused') skipWait();
+    });
+    bMore.addEventListener('click', function () { if (opts.onActivate) opts.onActivate('bubble'); });
+    bDismiss.addEventListener('click', function () { if (opts.onDismiss) opts.onDismiss(); });
+    hit.addEventListener('click', function () { if (opts.onActivate) opts.onActivate('fin'); });
+
+    // Pausa enquanto a pessoa lê ou interage (WCAG 2.2.2).
+    bubble.addEventListener('focusin', function () { hold('bubble-focus'); });
+    bubble.addEventListener('focusout', function (e) { if (!bubble.contains(e.relatedTarget)) release('bubble-focus'); });
+    bubble.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hold('bubble-hover'); });
+    bubble.addEventListener('pointerleave', function () { release('bubble-hover'); });
+    // Pausa por foco só quando o foco é de teclado; foco devolvido após toque/clique não congela a sequência.
+    function keyboardFocus(n) { try { return n.matches(':focus-visible'); } catch (e) { return true; } }
+    hit.addEventListener('focus', function () { if (keyboardFocus(hit)) hold('hit-focus'); });
+    hit.addEventListener('blur', function () { release('hit-focus'); });
+    hit.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hold('hit-hover'); });
+    hit.addEventListener('pointerleave', function () { release('hit-hover'); });
+    bubble.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.stopPropagation(); bClose.click(); }
+    });
+
+    // ---------- sequência animada ----------
+    function runAppearance(i) {
+      if (!running) return;
+      idx = i;
+      layer.setAttribute('data-appearance', String(i + 1));
+      hint = balloonAt.indexOf(i) >= 0 && !balloonsMuted ? balloonHint() : null;
+      path = getPath(i);
+      if (!path) { finish(); return; }
+      setFacing(path.to.x >= path.from.x ? 1 : -1);
+      fin.classList.toggle('vm-striped', !!(pkg && pkg.padrao === 'listras'));
+      setInstant(actor, tr(path.from));
+      setInstant(fin, 'translateY(102%)');
+      showActor();
+      placeTag();
+      setPhase('surfacing');
+      if (!announced) {
+        announced = true;
+        announce('Vida Marinha, simulação educativa no mapa. Toque na nadadeira para abrir a ficha.');
+      }
+      animateTo(fin, 'translateY(0)', BASE.surfaceMs, 'cubic-bezier(.2,.7,.3,1)');
+      wait(BASE.surfaceMs, function () {
+        var withBalloon = balloonAt.indexOf(i) >= 0 && !balloonsMuted;
+        if (withBalloon) {
+          move('from', 'mid', BASE.moveMs / 2, function () {
+            setPhase('paused');
+            seg = null;
+            if (!showBubble()) { move('mid', 'to', BASE.moveMs / 2, dive); return; }
+            wait(BASE.balloonMs, function () {
+              hideBubble(false);
+              move('mid', 'to', BASE.moveMs / 2, dive);
+            });
+          });
+        } else {
+          move('from', 'to', BASE.moveMs, dive);
+        }
+      });
+    }
+
+    function move(a, b, baseMs, next) {
+      setPhase('moving');
+      seg = { a: a, b: b, total: baseMs / timeScale() };
+      animateTo(actor, tr(point(b)), baseMs, 'linear');
+      wait(baseMs, next);
+    }
+
+    function dive() {
+      setPhase('diving');
+      seg = null;
+      animateTo(fin, 'translateY(102%)', BASE.diveMs, 'cubic-bezier(.5,0,.8,.4)');
+      wait(BASE.diveMs, function () {
+        hideActor();
+        motions = [];
+        if (idx + 1 < appearances) {
+          setPhase('under');
+          var pauseMs = BASE.underMinMs + rnd() * (BASE.underMaxMs - BASE.underMinMs);
+          wait(pauseMs, function () { runAppearance(idx + 1); });
+        } else {
+          finish();
+        }
+      });
+    }
+
+    function finish() {
+      clearTimer();
+      motions = [];
+      hideBubble(false);
+      hideActor();
+      setPhase('done');
+      if (opts.onSequenceEnd) opts.onSequenceEnd();
+    }
+
+    // ---------- representação parada ----------
+    function runStatic() {
+      idx = 0;
+      layer.setAttribute('data-appearance', '1');
+      hint = balloonHint();
+      path = getPath(0);
+      if (!path) { finish(); return; }
+      var m = mid(path);
+      setFacing(path.to.x >= path.from.x ? 1 : -1);
+      fin.classList.toggle('vm-striped', !!(pkg && pkg.padrao === 'listras'));
+      setInstant(actor, tr(m));
+      setInstant(fin, 'translateY(0)');
+      layer.classList.add('vm-static');
+      showActor();
+      placeTag();
+      setPhase('static');
+      announce('Vida Marinha, simulação educativa no mapa. Toque na nadadeira para abrir a ficha.');
+      wait(BASE.staticBalloonDelayMs, function () { showBubble(); });
+    }
+
+    // ---------- API ----------
+    function start(payload) {
+      stop('restart', true);
+      running = true;
+      pkg = opts.content ? opts.content(payload.mode, payload.record) : null;
+      setHitLabel();
+      balloonsShown = 0;
+      balloonsMuted = false;
+      announced = false;
+      layer.removeAttribute('data-stop-reason');
+      isStatic = reduced();
+      if (isStatic) runStatic(); else runAppearance(0);
+    }
+
+    function stop(reason, silent) {
+      var wasVisible = layer.classList.contains('vm-visible');
+      running = false;
+      clearTimer();
+      motions = [];
+      holds = {};
+      hideBubble(false);
+      if (!silent) layer.setAttribute('data-stop-reason', reason || 'stop');
+      var gentle = !silent && reason === 'out-of-zone' && wasVisible && !isStatic && !reduced();
+      if (gentle) {
+        setPhase('diving');
+        animateTo(fin, 'translateY(102%)', BASE.exitDiveMs, 'ease-in');
+        var t = win.setTimeout(function () { if (!running) { hideActor(); setPhase('idle'); } }, BASE.exitDiveMs / timeScale());
+        void t;
+      } else {
+        hideActor();
+        setPhase('idle');
+      }
+      isStatic = false;
+    }
+
+    function reposition() {
+      if (!running || !layer.classList.contains('vm-visible')) { positionBubble(); return; }
+      var np = getPath(idx);
+      if (!np) return;
+      var phase = layer.getAttribute('data-phase');
+      if (phase === 'moving' && seg) {
+        var rem = timer.paused || timer.id == null ? timer.remaining : Math.max(0, timer.remaining - (now() - timer.started));
+        var prog = seg.total > 0 ? 1 - rem / seg.total : 1;
+        path = np;
+        var A = point(seg.a), B = point(seg.b);
+        var cur = { x: A.x + (B.x - A.x) * prog, y: A.y + (B.y - A.y) * prog };
+        setInstant(actor, tr(cur));
+        motions = motions.filter(function (m) { return m.el !== actor; });
+        motions.push({ el: actor, target: tr(B), easing: 'linear' });
+        if (!timer.paused) {
+          void actor.offsetWidth;
+          actor.style.transition = 'transform ' + rem + 'ms linear';
+          actor.style.transform = tr(B);
+        }
+      } else {
+        path = np;
+        var p = (phase === 'paused' || phase === 'static') ? mid(path) : phase === 'surfacing' ? path.from : path.to;
+        setInstant(actor, tr(p));
+      }
+      placeTag();
+      positionBubble();
+    }
+
+    function destroy() { stop('destroy', true); if (layer.parentNode) layer.parentNode.removeChild(layer); }
+
+    hideActor();
+
+    return {
+      start: start,
+      stop: function (r) { stop(r, false); },
+      isRunning: function () { return running; },
+      reposition: reposition,
+      hold: hold,
+      release: release,
+      destroy: destroy,
+      element: layer,
+      BASE: BASE
+    };
+  }
+
+  return { create: create, BASE: BASE };
+});
+
+/* ---- src/ui/ficha-prototipo.js ---- */
+/*
+ * Vida Marinha · ficha do protótipo (DOM).
+ *
+ * Em produção, o adaptador chama a ficha de espécies que já existe no Radar.
+ * Esta versão reproduz os conceitos públicos da ficha para revisão:
+ * rótulo de simulação, rótulo do registro (histórico / ilustrativo / sem registro),
+ * data e nome científico quando disponíveis, conteúdo, segurança e fontes.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.VidaMarinhaFicha = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function formatDate(iso) {
+    if (!iso) return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+    if (m) return m[3] + '/' + m[2] + '/' + m[1];
+    if (/^\d{4}$/.test(iso)) return iso;
+    return String(iso);
+  }
+
+  function recordLabel(record) {
+    if (!record) return null;
+    if (record.illustrative) return 'Registro ilustrativo';
+    return 'Registro histórico';
+  }
+
+  /**
+   * @param {object} opts { container, fontes, onClose(reason), onDismissVisit() }
+   */
+  function create(opts) {
+    var container = opts.container;
+    var doc = container.ownerDocument;
+    var opener = null;
+    var lastPayload = null;
+
+    var backdrop = doc.createElement('div');
+    backdrop.className = 'vm-ficha-backdrop';
+    backdrop.hidden = true;
+
+    var sheet = doc.createElement('div');
+    sheet.className = 'vm-ficha';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-labelledby', 'vm-ficha-title');
+    sheet.setAttribute('tabindex', '-1');
+    sheet.hidden = true;
+
+    container.appendChild(backdrop);
+    container.appendChild(sheet);
+
+    function render(payload) {
+      var c = payload.content;
+      var r = payload.record;
+      var species = c.mode === 'species' && c.especie;
+      var title = species ? (c.especie.nomeComum || c.especie.nomeCientifico) : (c.titulo || 'Vida marinha da costa');
+      var sci = species && c.especie.nomeCientifico ? c.especie.nomeCientifico : '';
+
+      var rec;
+      if (species && r) {
+        var dt = formatDate(r.date);
+        rec =
+          '<section class="vm-rec" aria-labelledby="vm-rec-h">' +
+            '<h3 id="vm-rec-h" class="vm-rec-badge' + (r.illustrative ? ' vm-rec-ilustrativo' : '') + '">' + esc(recordLabel(r)) + '</h3>' +
+            (r.illustrative ? '<p class="vm-rec-note">Dado de teste do protótipo. Não corresponde a um registro real.</p>' : '') +
+            '<dl class="vm-rec-dl">' +
+              (dt ? '<div><dt>Data</dt><dd>' + esc(dt) + '</dd></div>' : '') +
+              (r.scientificName ? '<div><dt>Nome científico</dt><dd><i>' + esc(r.scientificName) + '</i></dd></div>' : '') +
+              (r.sectorLabel || r.sector ? '<div><dt>Setor costeiro</dt><dd>' + esc(r.sectorLabel || r.sector) + '</dd></div>' : '') +
+              (typeof r.distanceKm === 'number' ? '<div><dt>Distância do trecho</dt><dd>≈ ' + esc(r.distanceKm.toFixed(1).replace('.', ',')) + ' km</dd></div>' : '') +
+              (r.source ? '<div><dt>Fonte do registro</dt><dd>' + esc(r.source) + '</dd></div>' : '') +
+            '</dl>' +
+            '<p class="vm-rec-note">A nadadeira no mapa é cenográfica e não indica onde o animal está.</p>' +
+          '</section>';
+      } else {
+        rec =
+          '<section class="vm-rec" aria-labelledby="vm-rec-h">' +
+            '<h3 id="vm-rec-h" class="vm-rec-badge vm-rec-geral">Educação marinha geral</h3>' +
+            '<p class="vm-rec-note">Sem registro histórico elegível neste trecho. Nenhuma espécie é atribuída a este local.</p>' +
+          '</section>';
+      }
+
+      var blocks = (c.ficha || []).map(function (b) {
+        return '<section class="vm-ficha-sec"><h3>' + esc(b.titulo) + '</h3><p>' + esc(b.texto) + '</p></section>';
+      }).join('');
+
+      var safety =
+        '<section class="vm-safety" aria-labelledby="vm-safety-h">' +
+          '<h3 id="vm-safety-h">Na praia</h3>' +
+          '<ul>' + (c.orientacoes || []).map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>' +
+        '</section>';
+
+      var fontes = (c.fontes || []).map(function (k) {
+        var f = opts.fontes && opts.fontes[k];
+        if (!f) return '';
+        return '<li><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' + esc(f.titulo) + '</a></li>';
+      }).join('');
+
+      sheet.innerHTML =
+        '<div class="vm-ficha-grip" aria-hidden="true"></div>' +
+        '<header class="vm-ficha-head">' +
+          '<p class="vm-ficha-kicker">Vida Marinha · Simulação educativa</p>' +
+          '<h2 id="vm-ficha-title">' + esc(title) + '</h2>' +
+          (sci ? '<p class="vm-ficha-sci"><i>' + esc(sci) + '</i></p>' : '') +
+          '<button type="button" class="vm-icon-btn vm-ficha-close" aria-label="Fechar ficha">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>' +
+          '</button>' +
+        '</header>' +
+        '<div class="vm-ficha-body">' +
+          rec + blocks + safety +
+          (fontes ? '<section class="vm-fontes"><h3>Fontes</h3><ul>' + fontes + '</ul></section>' : '') +
+        '</div>' +
+        '<footer class="vm-ficha-foot">' +
+          '<button type="button" class="vm-btn vm-btn-quiet vm-ficha-dismiss">Não mostrar nesta visita</button>' +
+          '<button type="button" class="vm-btn vm-btn-primary vm-ficha-ok">Fechar</button>' +
+        '</footer>';
+
+      sheet.querySelector('.vm-ficha-close').addEventListener('click', function () { close('close'); });
+      sheet.querySelector('.vm-ficha-ok').addEventListener('click', function () { close('close'); });
+      sheet.querySelector('.vm-ficha-dismiss').addEventListener('click', function () {
+        close('dismiss');
+        if (opts.onDismissVisit) opts.onDismissVisit();
+      });
+    }
+
+    function focusables() {
+      return Array.prototype.filter.call(
+        sheet.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+        function (n) { return n.offsetParent !== null || n === doc.activeElement; }
+      );
+    }
+
+    function onKey(e) {
+      if (sheet.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close('escape'); return; }
+      if (e.key === 'Tab') {
+        var f = focusables();
+        if (!f.length) { e.preventDefault(); sheet.focus(); return; }
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && (doc.activeElement === first || doc.activeElement === sheet)) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
+
+    function open(payload, openerEl) {
+      lastPayload = payload;
+      opener = openerEl || doc.activeElement;
+      render(payload);
+      backdrop.hidden = false;
+      sheet.hidden = false;
+      container.classList.add('vm-ficha-open');
+      doc.addEventListener('keydown', onKey, true);
+      var t = sheet.querySelector('.vm-ficha-close');
+      (t || sheet).focus();
+    }
+
+    function close(reason) {
+      if (sheet.hidden) return;
+      sheet.hidden = true;
+      backdrop.hidden = true;
+      container.classList.remove('vm-ficha-open');
+      doc.removeEventListener('keydown', onKey, true);
+      var target = opener;
+      opener = null;
+      var usable = target && target.isConnected && !target.disabled && target.offsetParent !== null &&
+        target.getAttribute('tabindex') !== '-1';
+      if (usable) target.focus();
+      else if (opts.focusFallback) { var f = opts.focusFallback(); if (f) f.focus(); }
+      if (opts.onClose) opts.onClose(reason || 'close');
+    }
+
+    backdrop.addEventListener('click', function () { close('backdrop'); });
+
+    return {
+      open: open,
+      close: close,
+      isOpen: function () { return !sheet.hidden; },
+      element: sheet,
+      lastPayload: function () { return lastPayload; }
+    };
+  }
+
+  return { create: create, formatDate: formatDate };
+});
+
+/* ---- src/demo/demo-host.js ---- */
+/*
+ * Prévia · host de demonstração.
+ *
+ * Faz o papel do Radar: desenha um cenário ORIGINAL de costa (não é imagem de satélite),
+ * simula leituras de posição já autorizadas, distância até a costa, alertas, rota e
+ * projeção sobre a água, e entrega tudo ao controlador do módulo Vida Marinha.
+ * Nunca chama navigator.geolocation nem faz requisições de rede.
+ */
+(function () {
+  'use strict';
+
+  var State = window.VidaMarinhaState;
+  var Controller = window.VidaMarinhaController;
+  var Overlay = window.VidaMarinhaOverlay;
+  var Ficha = window.VidaMarinhaFicha;
+  var Registro = window.VidaMarinhaRegistro;
+  var Conteudo = window.VidaMarinhaConteudo;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var SVGNS = 'http://www.w3.org/2000/svg';
+
+  var RHYTHM = { natural: 1, rapido: 2.5, teste: 12 };
+
+  // ---------- estado da demonstração (equivale ao que o Radar já sabe) ----------
+  var demo = {
+    distance: 250,
+    walking: null,
+    priority: false,
+    closure: false,
+    car: false,
+    background: false,
+    lowAccuracy: false,
+    records: 'ilustrativo',
+    water: params.get('agua') === 'clara' ? 'clara' : 'escura',
+    forceReduced: params.get('movimento') === 'reduzido',
+    rhythm: RHYTHM[params.get('ritmo')] ? params.get('ritmo') : 'natural',
+    zoom: 1,
+    center: null
+  };
+
+  // ---------- dados de teste ----------
+  var TRECHO = { lat: -8.1200, lng: -34.8950, sector: 'demo-setor-1', label: 'Holiday (cenário ilustrativo)' };
+  var CONFIG_RADAR = { maxDistanceKm: 5 }; // distância máxima: valor de teste, o Radar configura
+  var REG_ILUSTRATIVO = {
+    id: 'demo-ilustrativo-01', illustrative: true,
+    scientificName: 'Galeocerdo cuvier', commonName: 'Tubarão-tigre',
+    date: '2001-01-01', lat: -8.1290, lng: -34.8990,
+    sector: 'demo-setor-1', sectorLabel: 'Setor de demonstração', source: 'Dado de teste do protótipo'
+  };
+  var REG_OUTRO_SETOR = {
+    id: 'demo-ilustrativo-02', illustrative: true,
+    scientificName: 'Galeocerdo cuvier', commonName: 'Tubarão-tigre',
+    date: '2001-01-02', lat: -8.1205, lng: -34.8952, sector: 'demo-setor-2'
+  };
+  var REG_DISTANTE = {
+    id: 'demo-ilustrativo-03', illustrative: true,
+    scientificName: 'Galeocerdo cuvier', commonName: 'Tubarão-tigre',
+    date: '2001-01-03', lat: -8.2600, lng: -34.9400, sector: 'demo-setor-1'
+  };
+  function currentRecord() {
+    var list = demo.records === 'ilustrativo' ? [REG_OUTRO_SETOR, REG_ILUSTRATIVO, REG_DISTANTE] : [REG_OUTRO_SETOR, REG_DISTANTE];
+    return Registro.selectNearest(TRECHO, list, CONFIG_RADAR);
+  }
+
+  // ---------- cenário original ----------
+  var map = $('map');
+  var svg = $('scene');
+  var USER_Y = 470;
+  function shore(y) { return 212 + 10 * Math.sin(y / 85) + 4 * Math.sin(y / 31); }
+  function dotX() { return shore(USER_Y) - 14 - demo.distance * 0.62; }
+
+  function node(tag, attrs, parent) {
+    var n = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(n);
+    return n;
+  }
+  function linePath(fx) {
+    var d = '';
+    for (var y = -20; y <= 820; y += 10) d += (d ? ' L' : 'M') + fx(y).toFixed(1) + ' ' + y;
+    return d;
+  }
+  function bandPath(fa, fb) {
+    var d = '', y;
+    for (y = -20; y <= 820; y += 10) d += (d ? ' L' : 'M') + fa(y).toFixed(1) + ' ' + y;
+    for (y = 820; y >= -20; y -= 10) d += ' L' + fb(y).toFixed(1) + ' ' + y;
+    return d + ' Z';
+  }
+
+  var meG, meAcc, meDot, routeEl;
+  function drawScene() {
+    var defs = node('defs', {});
+    var g = node('linearGradient', { id: 'sea', gradientUnits: 'userSpaceOnUse', x1: '200', y1: '0', x2: '400', y2: '0' }, defs);
+    node('stop', { offset: '0', style: 'stop-color:var(--water-shallow)' }, g);
+    node('stop', { offset: '.35', style: 'stop-color:var(--water-mid)' }, g);
+    node('stop', { offset: '1', style: 'stop-color:var(--water-deep)' }, g);
+
+    node('rect', { x: '-50', y: '-50', width: '500', height: '900', fill: 'url(#sea)' });
+    // textura discreta de ondas
+    for (var i = 0; i < 26; i++) {
+      var y0 = 20 + i * 31, x0 = 250 + (i * 37) % 130;
+      node('path', { d: 'M' + x0 + ' ' + y0 + ' q8 -4 16 0 t16 0', fill: 'none', stroke: '#fff', 'stroke-opacity': '.10', 'stroke-width': '1.2' });
+    }
+    // arrecifes
+    node('path', { class: 'reef', d: linePath(function (y) { return shore(y) + 58 + 3 * Math.sin(y / 23); }), fill: 'none', stroke: 'var(--reef)', 'stroke-width': '5', 'stroke-dasharray': '16 7', 'stroke-linecap': 'round' });
+    // terra, areia, espuma
+    node('path', { d: bandPath(function () { return -60; }, function (y) { return shore(y) - 42; }), fill: 'var(--land)' });
+    node('path', { d: bandPath(function (y) { return shore(y) - 42; }, function (y) { return shore(y); }), fill: 'var(--sand)' });
+    node('path', { d: linePath(function (y) { return shore(y) + 3; }), fill: 'none', stroke: 'var(--surf)', 'stroke-width': '2.5' });
+    node('path', { d: linePath(function (y) { return shore(y) + 10 + 1.5 * Math.sin(y / 9); }), fill: 'none', stroke: 'var(--surf)', 'stroke-opacity': '.5', 'stroke-width': '1.2' });
+    // quadras e avenida
+    var shades = ['#a7a89f', '#9d9e95', '#b2b1a6', '#a3a59c'];
+    for (var r = 0; r < 18; r++) {
+      for (var c = 0; c < 4; c++) {
+        var by = -10 + r * 46, bx = 8 + c * 38;
+        if (bx + 30 > shore(by + 19) - 66) continue;
+        node('rect', { x: bx, y: by, width: 30, height: 38, rx: 3, fill: shades[(r * 3 + c) % 4] });
+      }
+    }
+    node('path', { d: linePath(function (y) { return shore(y) - 52; }), fill: 'none', stroke: 'var(--road)', 'stroke-width': '12' });
+    routeEl = node('path', { class: 'route', d: linePath(function (y) { return shore(y) - 52; }), fill: 'none', stroke: '#1e6ff0', 'stroke-width': '5', 'stroke-dasharray': '10 6', 'stroke-linecap': 'round' });
+    // rótulos (sem dados operacionais)
+    var t1 = node('text', { class: 'lbl lbl-dark', x: '0', y: '0', transform: 'translate(' + (shore(300) - 49) + ' 300) rotate(-90)' });
+    t1.textContent = 'Avenida (ilustrativa)';
+    var t2 = node('text', { class: 'lbl', x: '300', y: '210', 'text-anchor': 'middle' });
+    t2.textContent = 'Oceano Atlântico';
+    var t3 = node('text', { class: 'lbl lbl-dark', x: '20', y: String(USER_Y + 34) });
+    t3.textContent = 'Holiday · trecho ilustrativo';
+    var t4 = node('text', { class: 'lbl reef', x: '0', y: '0', transform: 'translate(' + (shore(640) + 72) + ' 640) rotate(-90)' });
+    t4.textContent = 'arrecifes';
+    // posição do usuário (fornecida pelo host; separada da animação)
+    meG = node('g', { id: 'me' });
+    meAcc = node('circle', { class: 'me-acc', cx: '0', cy: '0', r: '8', fill: 'rgba(30,120,255,.16)', stroke: 'rgba(30,120,255,.5)', 'stroke-width': '1' }, meG);
+    meDot = node('circle', { cx: '0', cy: '0', r: '6.5', fill: '#1e78ff', stroke: '#fff', 'stroke-width': '2.5' }, meG);
+    void meDot;
+  }
+
+  function drawMe() {
+    meG.setAttribute('transform', 'translate(' + dotX().toFixed(1) + ' ' + USER_Y + ')');
+    meAcc.setAttribute('r', demo.lowAccuracy ? '36' : '8');
+  }
+
+  function applyView() {
+    var z = demo.zoom;
+    var w = 400 / z, h = 800 / z;
+    var c = demo.center || { x: 200 + (z - 1) * 45, y: 400 + (z - 1) * 60 };
+    svg.setAttribute('viewBox', [c.x - w / 2, c.y - h / 2, w, h].map(function (v) { return v.toFixed(1); }).join(' '));
+    if (overlay) overlay.reposition();
+  }
+
+  // ---------- projeção sobre a água (cenográfica) ----------
+  function insets() {
+    var top = 52 + 8;
+    var al = $('alerts');
+    if (al.childElementCount) top = al.offsetTop + al.offsetHeight + 8;
+    return { top: top, bottom: 64 + 8 };
+  }
+  function screenToSvg(x, y) {
+    var r = map.getBoundingClientRect();
+    var p = svg.createSVGPoint();
+    p.x = r.left + x; p.y = r.top + y;
+    return p.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  function svgToScreen(x, y) {
+    var r = map.getBoundingClientRect();
+    var p = svg.createSVGPoint();
+    p.x = x; p.y = y;
+    var s = p.matrixTransform(svg.getScreenCTM());
+    return { x: s.x - r.left, y: s.y - r.top };
+  }
+  /** Retângulos (px do mapa) que a camada não deve cobrir: controles, camadas, atribuição. */
+  function obstacles() {
+    var r = map.getBoundingClientRect();
+    var out = [];
+    map.querySelectorAll('.map-ctl .ctl-group, .layers-pop:not([hidden]), .attribution').forEach(function (n) {
+      var b = n.getBoundingClientRect();
+      if (b.width && b.height) out.push({ x: b.left - r.left, y: b.top - r.top, w: b.width, h: b.height });
+    });
+    return out;
+  }
+
+  var ANCHORS = [{ f: 0.44, d: 1 }, { f: 0.64, d: -1 }, { f: 0.56, d: 1 }];
+  /**
+   * Projeção cenográfica sobre a água: devolve {from,to} em px do mapa, ou null.
+   * hint.clearanceAbove = espaço livre que o balão precisa acima da nadadeira.
+   */
+  function projectToWater(i, hint) {
+    var W = map.clientWidth, H = map.clientHeight, ins = insets();
+    var a = ANCHORS[i % ANCHORS.length];
+    var ys = ins.top + (H - ins.bottom - ins.top) * a.f;
+    if (hint && hint.clearanceAbove) ys = Math.max(ys, ins.top + hint.clearanceAbove);
+    ys = Math.min(ys, H - ins.bottom - 30);
+    var cy = screenToSvg(0, ys).y;
+    var x = shore(cy) + 98;
+    var p1 = svgToScreen(x - 4 * a.d, cy - 20 * a.d);
+    var p2 = svgToScreen(x + 6 * a.d, cy + 20 * a.d);
+    // fica à esquerda dos controles que estiverem na mesma faixa vertical
+    var maxX = W - 14;
+    var yMin = Math.min(p1.y, p2.y) - 44, yMax = Math.max(p1.y, p2.y) + 16;
+    obstacles().forEach(function (o) { if (o.y < yMax && o.y + o.h > yMin && o.x > W / 2) maxX = Math.min(maxX, o.x - 30); });
+    var over = Math.max(p1.x, p2.x) - maxX;
+    if (over > 0) { p1.x -= over; p2.x -= over; }
+    // garante água: longe da espuma da arrebentação, dentro da área visível
+    var water = function (p) { var s = screenToSvg(p.x, p.y); return s.x > shore(s.y) + 30; };
+    var inside = function (p) { return p.x > 8 && p.x < W - 8 && p.y > ins.top && p.y < H - ins.bottom; };
+    if (!water(p1) || !water(p2) || !inside(p1) || !inside(p2)) return null;
+    return { from: p1, to: p2 };
+  }
+
+  // ---------- módulo Vida Marinha ----------
+  var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function reducedMotion() { return demo.forceReduced || !!mq.matches; }
+  var storage = null;
+  try { storage = window.sessionStorage; } catch (e) { storage = null; }
+
+  var overlay, ficha, controller;
+  var phaseHistory = [];
+  overlay = Overlay.create({
+    container: $('vmHost'),
+    projectToWater: projectToWater,
+    content: function (mode, record) { return Conteudo.montar(mode, record); },
+    reducedMotion: reducedMotion,
+    timeScale: function () { return RHYTHM[demo.rhythm]; },
+    onActivate: function (origin) { controller.openFicha(origin); },
+    onDismiss: function () { controller.dismiss(); },
+    focusFallback: function () { return map; },
+    topInset: function () { return insets().top; },
+    bottomInset: function () { return insets().bottom; },
+    obstacles: obstacles,
+    onPhase: function (ph, n) { phaseHistory.push({ phase: ph, appearance: n, t: Date.now() }); if (phaseHistory.length > 200) phaseHistory.shift(); renderStatus(); }
+  });
+
+  ficha = Ficha.create({
+    container: map,
+    fontes: Conteudo.FONTES,
+    focusFallback: function () { return map; },
+    onClose: function () { overlay.release('ficha'); },
+    onDismissVisit: function () { controller.dismiss(); }
+  });
+
+  controller = Controller.create({
+    overlay: overlay,
+    storage: storage,
+    config: { arriveDistanceM: 120, leaveDistanceM: 200, maxAccuracyM: 35 },
+    openFicha: function (p) {
+      overlay.hold('ficha');
+      ficha.open({ mode: p.mode, record: p.record, content: Conteudo.montar(p.mode, p.record) }, document.activeElement);
+    },
+    closeFicha: function () { if (ficha.isOpen()) ficha.close('suspended'); }
+  });
+  controller.onChange(function () { renderStatus(); });
+
+  function snapshot() {
+    return {
+      position: {
+        lat: TRECHO.lat, lng: TRECHO.lng,
+        accuracy: demo.lowAccuracy ? 60 : 8,
+        timestamp: Date.now(),
+        speed: demo.car ? 9 : 1.2
+      },
+      distanceToShoreM: demo.distance,
+      alert: { priority: demo.priority, closure: demo.closure },
+      route: { active: demo.car, mode: demo.car ? 'car' : 'walk' },
+      appVisible: !demo.background && document.visibilityState !== 'hidden',
+      record: currentRecord()
+    };
+  }
+  function push() { drawMe(); controller.update(snapshot()); }
+
+  // ---------- interface da demonstração ----------
+  var PHASES = {
+    idle: 'Parada', surfacing: 'Emergindo', moving: 'Deslocando', paused: 'Pausa com balão',
+    diving: 'Mergulhando', under: 'Submersa (pausa natural)', done: 'Sequência concluída', static: 'Representação parada'
+  };
+  var lastLive = '';
+  function renderStatus() {
+    var s = controller.getState();
+    var layer = overlay.element;
+    var phase = layer.getAttribute('data-phase');
+    var n = layer.getAttribute('data-appearance');
+    $('stState').textContent = s ? s.label : '—';
+    $('stMode').textContent = !s ? '—' : s.mode === 'species'
+      ? (s.record && s.record.illustrative ? 'Espécie · registro ilustrativo' : 'Espécie · registro histórico')
+      : 'Educação marinha geral';
+    $('stPhase').textContent = (PHASES[phase] || phase) + (phase !== 'idle' && phase !== 'done' && phase !== 'static' && n !== '0' ? ' · aparição ' + n + ' de 3' : '');
+    $('stDist').textContent = Math.round(demo.distance) + ' m';
+    var live = s ? s.label : '';
+    if (live !== lastLive) { lastLive = live; $('stLive').textContent = 'Vida Marinha: ' + live; }
+  }
+
+  function renderAlerts() {
+    var html = '';
+    if (demo.priority) html += '<div class="alert alert-priority" role="alert"><strong>Alerta prioritário · teste</strong>Exemplo para revisão do protótipo, sem dados reais. Vida Marinha suspensa.</div>';
+    if (demo.closure) html += '<div class="alert alert-closure" role="alert"><strong>Interdição · teste</strong>Exemplo para revisão do protótipo, sem dados reais.</div>';
+    if (demo.car) html += '<div class="alert alert-route" role="status"><strong>Rota de carro · demonstração</strong>Atividades educativas ficam pausadas durante a rota.</div>';
+    $('alerts').innerHTML = html;
+    map.setAttribute('data-route', demo.car ? 'car' : 'off');
+  }
+
+  function walkTo(target) {
+    if (demo.walking) clearInterval(demo.walking);
+    var speed = 32; // m/s simulados (acelerado para a prévia)
+    demo.walking = setInterval(function () {
+      var step = speed * 0.1 * RHYTHM[demo.rhythm];
+      if (Math.abs(target - demo.distance) <= step) { demo.distance = target; clearInterval(demo.walking); demo.walking = null; }
+      else demo.distance += target > demo.distance ? step : -step;
+      push();
+    }, 100);
+  }
+
+  var toastT;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { t.hidden = true; }, 2600);
+  }
+
+  function bind() {
+    $('btnArrive').addEventListener('click', function () { walkTo(40); });
+    $('btnLeave').addEventListener('click', function () { walkTo(250); });
+    $('btnMore').addEventListener('click', function () {
+      var body = $('demoBody');
+      var open = body.hidden;
+      body.hidden = !open;
+      this.setAttribute('aria-expanded', String(open));
+    });
+    [['tgPriority', 'priority'], ['tgClosure', 'closure'], ['tgCar', 'car'], ['tgBackground', 'background'], ['tgLowAcc', 'lowAccuracy']]
+      .forEach(function (p) {
+        $(p[0]).addEventListener('change', function (e) { demo[p[1]] = e.target.checked; renderAlerts(); push(); });
+      });
+    document.querySelectorAll('input[name="rec"]').forEach(function (r) {
+      r.addEventListener('change', function (e) { demo.records = e.target.value; push(); });
+    });
+    document.querySelectorAll('input[name="water"]').forEach(function (r) {
+      r.checked = r.value === demo.water;
+      r.addEventListener('change', function (e) { demo.water = e.target.value; map.setAttribute('data-water', demo.water); });
+    });
+    document.querySelectorAll('input[name="rhythm"]').forEach(function (r) {
+      r.checked = r.value === demo.rhythm;
+      r.addEventListener('change', function (e) { demo.rhythm = e.target.value; });
+    });
+    $('tgReduced').checked = demo.forceReduced;
+    $('tgReduced').addEventListener('change', function (e) { demo.forceReduced = e.target.checked; onMotionPref(); });
+    if (mq.addEventListener) mq.addEventListener('change', onMotionPref);
+    $('btnReset').addEventListener('click', function () { controller.resetVisit(); toast('Nova visita iniciada.'); });
+
+    $('zoomIn').addEventListener('click', function () { demo.zoom = Math.min(2, +(demo.zoom + 0.5).toFixed(1)); applyView(); });
+    $('zoomOut').addEventListener('click', function () { demo.zoom = Math.max(1, +(demo.zoom - 0.5).toFixed(1)); if (demo.zoom === 1) demo.center = null; applyView(); });
+    $('locateBtn').addEventListener('click', function () {
+      if (demo.zoom > 1) demo.center = { x: dotX() + 60, y: USER_Y };
+      applyView();
+      toast('Centralizado na posição simulada (sem consultar o GPS).');
+    });
+    $('layersBtn').addEventListener('click', function () {
+      var pop = $('layersPop'), open = pop.hidden;
+      pop.hidden = !open; this.setAttribute('aria-expanded', String(open));
+    });
+    $('lyrReef').addEventListener('change', function (e) { map.setAttribute('data-reef', e.target.checked ? 'on' : 'off'); });
+    $('lyrLabels').addEventListener('change', function (e) { map.setAttribute('data-labels', e.target.checked ? 'on' : 'off'); });
+    document.querySelectorAll('.radar-nav [data-nav]').forEach(function (b) {
+      b.addEventListener('click', function () { toast(b.getAttribute('data-nav') + ': navegação do Radar preservada, fora do escopo da prévia.'); });
+    });
+    document.addEventListener('visibilitychange', push);
+    window.addEventListener('resize', function () { overlay.reposition(); });
+    setInterval(push, 3000); // leituras periódicas já disponíveis no host
+  }
+
+  function onMotionPref() {
+    map.classList.toggle('vm-reduced', reducedMotion());
+    document.documentElement.classList.toggle('vm-reduced', reducedMotion());
+    $('rmHint').textContent = mq.matches ? 'O sistema pede movimento reduzido: representação parada.' : 'O sistema não pede movimento reduzido.';
+    var s = controller.getState();
+    if (s && s.status === 'active' && overlay.isRunning()) overlay.start({ mode: s.mode, record: s.record });
+  }
+
+  map.setAttribute('data-water', demo.water);
+  drawScene();
+  applyView();
+  bind();
+  onMotionPref();
+  renderAlerts();
+  push();
+
+  // Ganchos para inspeção na revisão e nos testes automatizados.
+  window.__vidaMarinhaPrevia = { history: phaseHistory, controller: controller, overlay: overlay, ficha: ficha, demo: demo, push: push, State: State };
+})();
+
+</script>
+</body>
+</html>
