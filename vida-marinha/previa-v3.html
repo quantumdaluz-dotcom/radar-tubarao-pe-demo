@@ -424,7 +424,7 @@ button, input { font: inherit; }
   <p><strong>Camadas → Jogos</strong> reúne as três atividades. <strong>Tubarão no Mapa:</strong> toque e segure no mar. O anel marca a isca e o tubarão desenhado nasce a 90–150 px, em outro ponto da água, e vem buscar. Solte para ele mergulhar. Fora do modo brincadeira, arraste para navegar.</p>
   <p><strong>Segurança primeiro:</strong> alerta prioritário e rota de carro encerram a brincadeira, fecham a ficha e os jogos e pausam a Vida Marinha.</p>
   <p><strong>Ficha:</strong> de demonstração. Na integração, o app mostra o registro histórico elegível mais próximo do trecho e, sem registro, educação geral. O mapa e o jogo não representam avistamento atual.</p>
-  <p><strong>Imagem:</strong> Esri World Imagery servida pelo Radar em tempo de execução, sem cópia no repositório e sem cache próprio. A área de água segura é uma estimativa a validar (ative “Mostrar água segura”).</p>
+  <p><strong>Imagem:</strong> Esri World Imagery, a mesma base usada pelo Radar, carregada diretamente da Esri, sem cópia no repositório e sem cache próprio. A área de água segura é uma estimativa a validar (ative “Mostrar água segura”).</p>
 </section>
 
 <script>
@@ -433,7 +433,7 @@ button, input { font: inherit; }
  * v3 · geometria do recorte de satélite e da água segura (sem DOM, sem rede, sem GPS).
  *
  * Web Mercator (EPSG:3857) em pixels de mundo no zoom Z. Os mosaicos são da Esri World
- * Imagery servidos pelo Radar no formato rtpe_esri_tile=z/linha/coluna (z/y/x).
+ * Mosaicos públicos do Esri World Imagery em z/linha/coluna (z/y/x).
  *
  * A ÁGUA SEGURA É UMA ESTIMATIVA CONSERVADORA: linha de costa aproximada a partir do ponto
  * de referência do Holiday e da direção NNE da orla de Boa Viagem, com folga para o mar.
@@ -844,7 +844,7 @@ button, input { font: inherit; }
 })(typeof self !== 'undefined' ? self : this, function (Geo) {
   'use strict';
 
-  var TILE_URL_PADRAO = 'https://app.radartubaraope.com.br/?rtpe_esri_tile={z}/{y}/{x}';
+  var TILE_URL_PADRAO = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   var CREDITO = 'Imagens © Esri, Vantor, Earthstar Geographics e GIS User Community';
   var ESCALAS = [0.5, 0.75, 1];
 
