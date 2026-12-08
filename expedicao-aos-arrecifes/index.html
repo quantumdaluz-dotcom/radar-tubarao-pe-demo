@@ -1,0 +1,1887 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d4249">
+<title>Expedição aos Arrecifes</title>
+<meta name="description" content="Prévia do Radar Tubarão PE: pilote um drone subaquático entre arrecifes de arenito e fotografe o tubarão misterioso. Simulação educativa.">
+<style>
+/* ---- src/estilo.css ---- */
+/* Expedição aos Arrecifes · a água ocupa a tela; UI mínima e legível de 320 a 430 px. */
+:root { --ink: #f4fbf8; --sombra: 0 1px 3px rgba(0,0,0,.6); --vidro: rgba(4, 30, 36, .5); --ouro: #ffd75e; --erro: #ffb4a2; --ok: #a6f5c0; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0d4249; color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; -webkit-text-size-adjust: 100%; overflow: hidden; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ouro); outline-offset: 2px; }
+
+#app { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+#cena { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#cena:focus { outline: none; }
+#cena:focus-visible { outline: 2px solid rgba(255, 215, 94, .55); outline-offset: -3px; }
+
+/* ---------- HUD superior (fino, sem cobrir a água) ---------- */
+.hud { position: absolute; left: 0; right: 0; top: 0; padding: max(8px, env(safe-area-inset-top)) 10px 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; pointer-events: none; }
+.hud > * { pointer-events: auto; }
+.etapas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; align-self: center; }
+.etapa b { display: block; font-size: 11.5px; font-weight: 700; text-shadow: var(--sombra); white-space: nowrap; opacity: .75; }
+.etapa span { display: block; height: 5px; border-radius: 9px; background: rgba(255,255,255,.22); overflow: hidden; margin-top: 2px; }
+.etapa i { display: block; height: 100%; width: 0; background: var(--ouro); transition: width .25s; }
+.etapa[data-estado="atual"] b { opacity: 1; }
+.etapa[data-estado="feita"] b { opacity: .9; color: var(--ok); }
+.etapa[data-estado="feita"] i { width: 100% !important; background: var(--ok); }
+.botoes { display: flex; gap: 6px; }
+.ib { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--vidro); cursor: pointer; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.ib svg { width: 22px; height: 22px; }
+#bSom[aria-pressed="false"] .onda-som { opacity: .25; }
+.ib[aria-pressed="true"] { background: rgba(255, 215, 94, .9); color: #10282c; }
+#bIncl[data-estado="calibrando"], #bIncl[data-estado="pedindo"] { animation: pulso 1s ease-in-out infinite; }
+@keyframes pulso { 50% { opacity: .5; } }
+.status { grid-column: 1 / -1; margin: 0; font-size: 12px; text-shadow: var(--sombra); opacity: .9; }
+.botoes2 { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 6px; }
+.chip { min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: var(--vidro); font-weight: 600; cursor: pointer; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.chip span { display: inline-block; min-width: 20px; margin-left: 4px; padding: 0 6px; border-radius: 10px; background: var(--ouro); color: #10282c; }
+#app[data-modo="inicio"] .hud .etapas, #app[data-modo="inicio"] .status, #app[data-modo="revelando"] .status, #app[data-modo="fim"] .status, #app[data-modo="carregando"] .hud { visibility: hidden; }
+#app[data-modo="revelando"] .botoes2, #app[data-modo="fim"] .botoes2 { visibility: hidden; }
+
+/* ---------- avisos ---------- */
+.aviso { position: absolute; left: 50%; top: calc(max(8px, env(safe-area-inset-top)) + 96px); transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 8px 12px; border-radius: 12px; background: rgba(3, 24, 28, .62); font-size: 14px; font-weight: 600; text-align: center; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); pointer-events: none; }
+.aviso[data-tipo="erro"] { color: var(--erro); }
+.aviso[data-tipo="ok"] { color: var(--ok); }
+.invalida { position: absolute; right: 10px; bottom: 112px; width: 108px; border-radius: 8px; overflow: hidden; border: 2px solid var(--erro); pointer-events: none; }
+.invalida canvas { display: block; width: 100%; height: auto; }
+.invalida span { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 4px; background: rgba(120, 20, 10, .8); font-size: 11px; font-weight: 700; text-align: center; }
+.invalida.sai { animation: some 2.6s forwards; }
+@keyframes some { 0% { transform: scale(.6); opacity: 0; } 10%, 75% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- controle por arrasto ---------- */
+.joy { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.joy::before { content: ""; position: absolute; left: -64px; top: -64px; width: 128px; height: 128px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); background: radial-gradient(rgba(255,255,255,.08), rgba(255,255,255,0) 70%); }
+.joy i { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.35); box-shadow: 0 0 18px rgba(200,255,240,.5); }
+.dica { position: absolute; left: 0; right: 0; bottom: calc(42px + env(safe-area-inset-bottom)); margin: 0; text-align: center; font-size: 13px; font-weight: 600; text-shadow: var(--sombra); pointer-events: none; animation: respira 2.4s ease-in-out infinite; }
+@keyframes respira { 50% { opacity: .55; } }
+
+.disparador { position: absolute; left: 50%; bottom: calc(40px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: 76px; height: 76px; border-radius: 50%; border: 4px solid #fff; background: rgba(255,255,255,.15); cursor: pointer; box-shadow: 0 2px 12px rgba(0,0,0,.4); }
+.disparador i { display: block; width: 56px; height: 56px; margin: auto; border-radius: 50%; background: #fff; }
+.disparador:active i { transform: scale(.9); }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.flash.on { animation: flash .45s ease-out; }
+@keyframes flash { 0% { opacity: .85; } 100% { opacity: 0; } }
+
+.selo { position: absolute; left: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); margin: 0; font-size: 11px; text-shadow: var(--sombra); opacity: .85; pointer-events: none; }
+.selo-arte { position: absolute; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); margin: 0; max-width: 45%; font-size: 10.5px; text-align: right; color: #ffe9a8; text-shadow: var(--sombra); pointer-events: none; }
+
+/* ---------- início (texto sobre a água, sem cartão) ---------- */
+.inicio { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 18px calc(34px + env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(2, 22, 26, .82), rgba(2, 22, 26, 0)); }
+.inicio .sobre { margin: 0; font-size: 12.5px; opacity: .85; text-shadow: var(--sombra); }
+.inicio h1 { margin: 2px 0 8px; font-size: 22px; line-height: 1.2; text-shadow: var(--sombra); }
+.passos { margin: 0 0 12px; padding-left: 20px; font-size: 14.5px; text-shadow: var(--sombra); }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { min-height: 50px; padding: 10px 20px; border: 0; border-radius: 26px; background: #fff; color: #0c3338; font-weight: 700; font-size: 16px; cursor: pointer; }
+.btn.sec { background: rgba(255,255,255,.18); color: #fff; }
+.btn.ouro { background: var(--ouro); color: #2c2205; }
+.opcoes { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 13.5px; }
+.opcoes label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.opcoes input { width: 20px; height: 20px; accent-color: var(--ouro); }
+
+/* ---------- revelação ---------- */
+.revelacao { position: absolute; inset: 0; overflow: auto; padding: calc(56px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom)); background: rgba(2, 18, 22, .55); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.revelacao h2 { margin: 0; font-size: 19px; text-shadow: var(--sombra); text-align: center; }
+#foto { width: min(100%, 560px); height: auto; border-radius: 6px; border: 6px solid #f4f1e8; box-shadow: 0 10px 30px rgba(0,0,0,.5); background: #071417; }
+.descoberta { max-width: 560px; text-shadow: var(--sombra); }
+.descoberta h3 { margin: 0 0 2px; font-size: 16px; color: var(--ouro); }
+.descoberta p { margin: 0; font-size: 14.5px; }
+.revelacao .acoes { justify-content: center; max-width: 560px; }
+
+/* ---------- folhas (ficha e álbum) ---------- */
+.folha { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88%; overflow: auto; padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: #f6f3ea; color: #142326; box-shadow: 0 -8px 30px rgba(0,0,0,.45); }
+.folha h2 { margin: 0; font-size: 20px; padding-right: 56px; }
+.folha .x { position: sticky; float: right; top: 0; width: 52px; height: 52px; display: grid; place-items: center; margin: -4px -6px 0 8px; border: 0; border-radius: 50%; background: #fff; color: #142326; box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; z-index: 1; }
+.folha .x svg { width: 26px; height: 26px; }
+.folha a { color: #0a5d69; }
+.foto-copia { display: block; width: 100%; height: auto; border-radius: 8px; }
+.ficha-foto { margin: 0 0 8px; }
+.ficha-foto figcaption { font-size: 12px; color: #4a5c60; margin-top: 3px; }
+.selo-sim { display: inline-block; margin: 0 0 4px; padding: 2px 8px; border-radius: 10px; background: #ffe9a8; font-size: 12px; font-weight: 700; }
+.sci { margin: 0 0 8px; color: #4a5c60; }
+.folha dl { margin: 0; display: grid; gap: 6px; }
+.folha dt { font-weight: 700; font-size: 13.5px; }
+.folha dd { margin: 0; font-size: 14px; }
+.fonte { font-size: 13.5px; margin: 10px 0 0; }
+.aviso-sim { font-size: 12.5px; margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: #e6eeea; }
+.grade { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; }
+.grade p { margin: 4px 0 0; font-size: 13px; }
+.vazio { color: #4a5c60; }
+
+@media (min-width: 700px) {
+  .folha { left: 50%; right: auto; width: 520px; transform: translateX(-50%); }
+  .inicio { padding-left: max(18px, calc(50% - 280px)); padding-right: max(18px, calc(50% - 280px)); }
+}
+
+/* ---------- movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+#app[data-reduzido="1"] *, #app[data-reduzido="1"] *::before { animation: none !important; transition: none !important; }
+
+</style>
+</head>
+<body>
+<div id="app" data-modo="carregando">
+  <canvas id="cena" tabindex="0" role="img" aria-label="Vista da câmera do drone sob a água."></canvas>
+
+  <header class="hud" aria-label="Missão 1: Fotografe o tubarão misterioso">
+    <ol class="etapas" aria-label="Progresso da missão">
+      <li class="etapa" data-estado="atual"><b>Arcos 0/2</b><span><i></i></span></li>
+      <li class="etapa" data-estado="futura"><b>Tubarão</b><span><i></i></span></li>
+      <li class="etapa" data-estado="futura"><b>Foto</b><span><i></i></span></li>
+    </ol>
+    <div class="botoes">
+      <button type="button" class="ib" id="bSom" aria-pressed="false" aria-label="Ligar som da água">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="onda-som" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="ib" id="bIncl" aria-pressed="false" aria-label="Ativar inclinação">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(-18 12 12)" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 15a9 9 0 002 4M21 9a9 9 0 00-2-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="ib" id="bReiniciar" aria-label="Reiniciar a missão">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 107-7H8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9 2L6 5l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <p class="status" id="status"></p>
+    <div class="botoes2">
+      <button type="button" class="chip" id="bRecal" hidden>Recalibrar</button>
+      <button type="button" class="chip" id="bAlbum" hidden aria-label="Álbum">Álbum <span>0</span></button>
+    </div>
+  </header>
+
+  <p class="aviso" id="aviso" role="status" aria-live="polite" hidden></p>
+  <div class="invalida" id="invalida" hidden aria-hidden="true"><canvas width="180" height="120"></canvas><span></span></div>
+
+  <div class="joy" id="joy" hidden aria-hidden="true"><i id="joyKnob"></i></div>
+  <p class="dica" id="dica" hidden>Arraste em qualquer lugar para pilotar · teclado: setas e Espaço</p>
+  <button type="button" class="disparador" id="disparador" hidden aria-label="Fotografar (Espaço)"><i></i></button>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+
+  <p class="selo">Simulação educativa · não é avistamento real</p>
+  <p class="selo-arte" id="seloArte" hidden></p>
+
+  <section class="inicio" id="inicio" hidden aria-labelledby="tituloInicio">
+    <p class="sobre">Radar Tubarão PE · Expedição aos Arrecifes</p>
+    <h1 id="tituloInicio">Missão 1: Fotografe o tubarão misterioso</h1>
+    <ol class="passos">
+      <li>Pilote o drone pelos <b>dois arcos</b> de arenito.</li>
+      <li><b>Encontre e acompanhe</b> o tubarão entre os arrecifes.</li>
+      <li>Registre a foto com ele <b>de lado</b> e <b>bem enquadrado</b>.</li>
+    </ol>
+    <div class="acoes">
+      <button type="button" class="btn" id="bComecar">Começar</button>
+      <button type="button" class="btn sec" id="bBonus" hidden>Rodada bônus</button>
+    </div>
+    <div class="opcoes">
+      <label><input type="checkbox" id="tgReduzir"> Reduzir movimento</label>
+      <label><input type="checkbox" id="tgLocal"> Usar arte local</label>
+    </div>
+  </section>
+
+  <section class="revelacao" id="revelacao" hidden aria-labelledby="revTitulo">
+    <h2 id="revTitulo">Missão concluída</h2>
+    <canvas id="foto" width="900" height="600" role="img" aria-label="Sua foto do tubarão-tigre, revelada aos poucos, com as listras dos flancos destacadas."></canvas>
+    <div class="descoberta" id="descoberta" hidden>
+      <h3>Descoberta: listras nos flancos</h3>
+      <p>As faixas escuras nos lados do corpo dão o nome de “tigre”. Elas são mais marcadas nos jovens e vão ficando menos nítidas nos adultos. <i>Galeocerdo cuvier</i> · fonte: Florida Museum.</p>
+    </div>
+    <div class="acoes" id="revAcoes" hidden>
+      <button type="button" class="btn" id="bFicha">Ver ficha</button>
+      <button type="button" class="btn sec" id="bAlbum2">Álbum</button>
+      <button type="button" class="btn ouro" id="bBonusFim">Jogar rodada bônus</button>
+      <button type="button" class="btn sec" id="bRepetir">Repetir missão</button>
+    </div>
+  </section>
+
+  <section class="folha" id="ficha" hidden role="dialog" aria-modal="true" aria-labelledby="fichaNome">
+    <button type="button" class="x" id="fichaX" aria-label="Fechar ficha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <div id="fichaCorpo"></div>
+  </section>
+
+  <section class="folha" id="album" hidden role="dialog" aria-modal="true" aria-labelledby="albumTitulo">
+    <button type="button" class="x" id="albumX" aria-label="Fechar álbum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 id="albumTitulo">Álbum da expedição</h2>
+    <p class="aviso-sim">Fotos feitas no jogo nesta visita (não são salvas). Simulação educativa.</p>
+    <ul class="grade" id="albumGrade"></ul>
+  </section>
+</div>
+<script>
+/* ---- src/logica.js ---- */
+/*
+ * Expedição aos Arrecifes · regras puras (sem DOM): sorteio com semente, rodadas, drone,
+ * arcos, tubarão, acompanhamento, avaliação da foto e suavização da inclinação.
+ * Unidades: metros e segundos. Eixos da câmera do drone: x → direita, y → para baixo, z → à frente.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.ExpLogica = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  function rng(seed) {
+    var s = (seed >>> 0) || 1;
+    return function () { s = (s + 0x6D2B79F5) >>> 0; var t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function angDiff(a, b) { var d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; }
+
+  var SUPERFICIE = -3.2, FUNDO = 3.0;
+  var LIMITE = { x: 6, yMin: -2.4, yMax: 2.3 };
+
+  /** Parâmetros das rodadas. A bônus é mais difícil em todos os eixos. */
+  var RODADAS = {
+    normal: {
+      nome: 'Rodada 1', cruzeiro: 3.2, velLateral: 2.8,
+      arcos: [{ z: 26, x: -1.6, y: -0.5, rx: 1.65, ry: 1.25 }, { z: 54, x: 1.8, y: 0.6, rx: 1.65, ry: 1.25 }],
+      neblina: 34, corrente: 0, distancia: 6.6, tempoAcompanhar: 6,
+      tubarao: { vel: 2.0, giro: 1.5, comprimento: 2.6 },
+      foto: { lateralMin: 0.82, centroMax: 0.26, larguraMin: 0.4, larguraMax: 0.98 }
+    },
+    bonus: {
+      nome: 'Rodada bônus · águas turvas', cruzeiro: 3.8, velLateral: 2.9,
+      arcos: [{ z: 26, x: 2.0, y: -0.9, rx: 1.25, ry: 0.98 }, { z: 50, x: -2.3, y: 0.9, rx: 1.2, ry: 0.95 }, { z: 74, x: 0.6, y: -0.2, rx: 1.2, ry: 0.95 }],
+      neblina: 22, corrente: 0.9, distancia: 7.2, tempoAcompanhar: 8,
+      tubarao: { vel: 2.6, giro: 1.9, comprimento: 2.6 },
+      foto: { lateralMin: 0.9, centroMax: 0.18, larguraMin: 0.42, larguraMax: 0.95 }
+    }
+  };
+
+  // ------------------------------------------------------------------ partida
+  function criarPartida(rodadaId, seed) {
+    var R = RODADAS[rodadaId] || RODADAS.normal;
+    var rnd = rng(seed || 7);
+    return {
+      rodadaId: rodadaId, R: R, rnd: rnd, t: 0,
+      etapa: 'arcos', // arcos → procurar → acompanhar → foto → concluida
+      drone: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: R.cruzeiro, batida: 0 },
+      arcos: R.arcos.map(function (a) { return { z: a.z, x: a.x, y: a.y, rx: a.rx, ry: a.ry, passou: false }; }),
+      arcoAtual: 0, raspadas: 0,
+      cabecos: [], proxCabeco: R.arcos[R.arcos.length - 1].z + 10,
+      tubarao: null, achadoT: 0, acompanhar: 0,
+      fotos: 0, fotosInvalidas: 0, ultimaAvaliacao: null,
+      eventos: []
+    };
+  }
+
+  function emitir(p, tipo, dados) { p.eventos.push({ tipo: tipo, dados: dados || null, t: p.t }); }
+
+  /** Cabeços de arenito (pilares baixos) espalhados à frente na área do tubarão. */
+  function gerarCabecos(p) {
+    var z0 = p.drone.z + 60;
+    while (p.proxCabeco < z0) {
+      var n = 1 + Math.floor(p.rnd() * 2);
+      for (var i = 0; i < n; i++) {
+        var lado = p.rnd() < 0.5 ? -1 : 1;
+        p.cabecos.push({
+          z: p.proxCabeco + p.rnd() * 3, x: lado * (2.5 + p.rnd() * 5), topo: 0.2 + p.rnd() * 1.8,
+          largura: 2.2 + p.rnd() * 2.6, semente: Math.floor(p.rnd() * 1e6)
+        });
+      }
+      p.proxCabeco += 6 + p.rnd() * 5;
+    }
+    p.cabecos = p.cabecos.filter(function (c) { return c.z > p.drone.z - 2; });
+  }
+
+  // ------------------------------------------------------------------ tubarão
+  function criarTubarao(p) {
+    var lado = p.rnd() < 0.5 ? -1 : 1;
+    var T = p.R.tubarao;
+    return {
+      x: lado * 7.5, y: 0.6, z: p.drone.z + p.R.distancia + 3,
+      rumo: lado > 0 ? Math.PI : 0, alvoRumo: lado > 0 ? Math.PI : 0,
+      vel: T.vel, comprimento: T.comprimento, giro: T.giro,
+      modo: 'passe', tModo: 0, durModo: 4.5, fase: 0, altura: 0.6, tAltura: 0
+    };
+  }
+
+  /** IA: passes laterais (de lado para a câmera) alternados com viradas (de frente/de costas). */
+  function passoTubarao(p, s, dt) {
+    s.tModo += dt;
+    if (s.modo === 'passe') {
+      var paraDireita = Math.cos(s.alvoRumo) > 0;
+      if (s.tModo > s.durModo || (paraDireita && s.x > 5.5) || (!paraDireita && s.x < -5.5)) {
+        s.modo = 'virada'; s.tModo = 0; s.durModo = 1.5 + p.rnd() * 1.2;
+        s.alvoRumo = p.rnd() < 0.55 ? Math.PI / 2 : -Math.PI / 2; // afasta-se ou vem de frente
+      }
+    } else if (s.tModo > s.durModo) {
+      s.modo = 'passe'; s.tModo = 0; s.durModo = 3.5 + p.rnd() * 2;
+      s.alvoRumo = s.x > 0 ? Math.PI : 0;
+    }
+    var d = angDiff(s.rumo, s.alvoRumo), mg = s.giro * dt;
+    s.rumo += clamp(d, -mg, mg);
+    s.tAltura -= dt;
+    if (s.tAltura <= 0) { s.altura = -1.2 + p.rnd() * 2.8; s.tAltura = 2 + p.rnd() * 2; }
+    s.y += clamp(s.altura - s.y, -0.5 * dt, 0.5 * dt);
+    s.x += Math.cos(s.rumo) * s.vel * dt;
+    // avança devagar à frente do drone (mais rápido quando de costas, recua um pouco quando vem de frente)
+    s.z += (1.6 + Math.sin(s.rumo) * s.vel * 0.9) * dt;
+    s.x = clamp(s.x, -8, 8);
+    s.fase += dt * (5 + s.vel);
+  }
+
+  /** Fator lateral: 1 = totalmente de lado para a câmera; 0 = de frente ou de costas. */
+  function lateral(s) { return Math.abs(Math.cos(s.rumo)); }
+  function deFrente(s) { return Math.sin(s.rumo) < 0; }
+
+  // ------------------------------------------------------------------ projeção
+  function projetar(cam, f, W, H, x, y, z) {
+    var dz = z - cam.z;
+    if (dz <= 0.05) return null;
+    var k = f / dz;
+    return { x: W / 2 + (x - cam.x) * k, y: H / 2 + (y - cam.y) * k, k: k, dz: dz };
+  }
+
+  /** Caixa do tubarão na tela (largura reduzida pelo ângulo). */
+  function caixaTubarao(p, f, W, H) {
+    var s = p.tubarao; if (!s) return null;
+    var c = projetar(p.drone, f, W, H, s.x, s.y, s.z);
+    if (!c) return null;
+    var lat = Math.max(0.2, lateral(s));
+    var w = s.comprimento * c.k * lat, h = s.comprimento * 0.36 * c.k;
+    return { x: c.x - w / 2, y: c.y - h / 2, w: w, h: h, cx: c.x, cy: c.y, k: c.k, dz: c.dz };
+  }
+
+  function caixaCabeco(c, cam, f, W, H) {
+    var pr = projetar(cam, f, W, H, c.x, c.topo, c.z);
+    if (!pr) return null;
+    var w = c.largura * pr.k;
+    return { x: pr.x - w / 2, y: pr.y, w: w, h: (FUNDO + 0.6 - c.topo) * pr.k, dz: pr.dz };
+  }
+
+  /** Fração da caixa do tubarão escondida por cabeços mais próximos. */
+  function encoberto(p, f, W, H) {
+    var b = caixaTubarao(p, f, W, H); if (!b) return 1;
+    var max = 0;
+    p.cabecos.forEach(function (c) {
+      if (c.z >= p.tubarao.z || c.z - p.drone.z < 1.2) return;
+      var r = caixaCabeco(c, p.drone, f, W, H); if (!r) return;
+      var ix = Math.max(0, Math.min(b.x + b.w, r.x + r.w) - Math.max(b.x, r.x));
+      var iy = Math.max(0, Math.min(b.y + b.h, r.y + r.h) - Math.max(b.y, r.y));
+      max = Math.max(max, (ix * iy) / Math.max(1, b.w * b.h));
+    });
+    return max;
+  }
+
+  /** Moldura da foto: retângulo 3:2 no centro da tela. */
+  function moldura(W, H) {
+    var w = Math.min(W * 0.88, H * 0.62), h = w * 2 / 3;
+    return { x: (W - w) / 2, y: H * 0.47 - h / 2, w: w, h: h };
+  }
+
+  /**
+   * Avalia a foto com motivo específico. Ordem: escondido, fora do enquadramento, ângulo,
+   * distância, centralização. Retorna {valida, motivo, codigo, metricas}.
+   */
+  function avaliarFoto(p, f, W, H) {
+    var cfg = p.R.foto, M = moldura(W, H), b = caixaTubarao(p, f, W, H);
+    if (!b) return { valida: false, codigo: 'fora', motivo: 'Fora do enquadramento: o tubarão ficou atrás do drone.' };
+    var enc = encoberto(p, f, W, H);
+    var lat = lateral(p.tubarao);
+    var met = { lateral: +lat.toFixed(3), encoberto: +enc.toFixed(3), largura: +(b.w / M.w).toFixed(3), centro: +(Math.abs(b.cx - (M.x + M.w / 2)) / M.w).toFixed(3) };
+    var dentroX = b.x >= M.x - 2 && b.x + b.w <= M.x + M.w + 2, dentroY = b.y >= M.y - 2 && b.y + b.h <= M.y + M.h + 2;
+    var nadaDentro = b.x + b.w < M.x || b.x > M.x + M.w || b.y + b.h < M.y || b.y > M.y + M.h;
+    function r(codigo, motivo) { return { valida: false, codigo: codigo, motivo: motivo, metricas: met }; }
+    if (enc > 0.35) return r('encoberto', 'Escondido: o tubarão está atrás do arrecife. Espere ele sair.');
+    if (nadaDentro || !dentroX || !dentroY) {
+      var lado = b.cx < M.x + M.w / 2 ? 'esquerda' : 'direita';
+      if (!dentroY && dentroX) lado = b.cy < M.y + M.h / 2 ? 'cima' : 'baixo';
+      return r('fora', 'Fora do enquadramento: parte do tubarão saiu pela ' + (lado === 'cima' || lado === 'baixo' ? 'parte de ' + lado : lado) + '. Mova o drone para ' + ({ esquerda: 'a esquerda', direita: 'a direita', cima: 'cima', baixo: 'baixo' })[lado] + '.');
+    }
+    if (lat < cfg.lateralMin) return r('angulo', 'Ângulo ruim: ele está ' + (deFrente(p.tubarao) ? 'vindo de frente' : 'de costas') + '. Espere ele virar de lado para mostrar o flanco.');
+    if (met.largura < cfg.larguraMin) return r('longe', 'Longe demais: o tubarão ficou pequeno na foto. Espere ele voltar para perto.');
+    if (met.largura > cfg.larguraMax) return r('perto', 'Perto demais: o corpo não coube inteiro. Espere ele se afastar um pouco.');
+    if (met.centro > cfg.centroMax) return r('centro', 'Quase! Centralize mais o tubarão na moldura.');
+    return { valida: true, codigo: 'ok', motivo: 'Foto perfeita: de lado e bem enquadrado!', metricas: met };
+  }
+
+  // ------------------------------------------------------------------ passo da partida
+  /**
+   * Avança a simulação. `u` = controle {x,y} em [-1,1]. `tela` = {f,W,H} para regras
+   * que dependem do enquadramento (acompanhar e encontrar).
+   */
+  function passo(p, dt, u, tela) {
+    dt = Math.min(dt, 0.05);
+    p.t += dt;
+    var R = p.R, d = p.drone;
+    // controle lateral/vertical com resposta suave (inércia de drone)
+    var ax = (u.x * R.velLateral - d.vx), ay = (u.y * R.velLateral * 0.8 - d.vy);
+    d.vx += ax * Math.min(1, dt * 4); d.vy += ay * Math.min(1, dt * 4);
+    var corrente = R.corrente ? Math.sin(p.t * 0.7) * R.corrente : 0;
+    d.x = clamp(d.x + (d.vx + corrente) * dt, -LIMITE.x, LIMITE.x);
+    d.y = clamp(d.y + d.vy * dt, LIMITE.yMin, LIMITE.yMax);
+    if (d.batida > 0) d.batida = Math.max(0, d.batida - dt);
+
+    if (p.etapa === 'arcos') {
+      d.vz += ((d.batida > 0 ? 0 : R.cruzeiro) - d.vz) * Math.min(1, dt * 2);
+      var zAntes = d.z;
+      d.z += d.vz * dt;
+      var a = p.arcos[p.arcoAtual];
+      if (a && zAntes < a.z && d.z >= a.z) {
+        var ex = (d.x - a.x) / a.rx, ey = (d.y - a.y) / a.ry;
+        if (ex * ex + ey * ey <= 1) {
+          a.passou = true; p.arcoAtual++;
+          emitir(p, 'arco', { indice: p.arcoAtual, total: p.arcos.length });
+        } else {
+          p.raspadas++;
+          d.z = a.z - 5.5; d.vz = 0; d.batida = 0.8;
+          var dir = Math.abs(ex) > Math.abs(ey) ? (ex < 0 ? 'à esquerda' : 'à direita') : (ey < 0 ? 'alto' : 'baixo');
+          emitir(p, 'raspou', { indice: p.arcoAtual + 1, motivo: 'Raspou no arenito: você passou muito ' + dir + ' do vão. Alinhe a mira com a abertura e tente de novo.' });
+        }
+      }
+      if (p.arcoAtual >= p.arcos.length && d.z > p.arcos[p.arcos.length - 1].z + 6) {
+        p.etapa = 'procurar';
+        p.tubarao = criarTubarao(p);
+        emitir(p, 'etapa', { etapa: 'procurar' });
+      }
+    } else if (p.tubarao) {
+      var s = p.tubarao;
+      passoTubarao(p, s, dt);
+      // o drone mantém distância automática do tubarão (o jogador cuida do enquadramento)
+      var alvoVz = clamp(1.6 + (s.z - d.z - R.distancia) * 0.9, 0, 6);
+      d.vz += (alvoVz - d.vz) * Math.min(1, dt * 1.5);
+      d.z += d.vz * dt;
+      if (p.etapa !== 'concluida' && tela) {
+        var b = caixaTubarao(p, tela.f, tela.W, tela.H);
+        var visivel = b && b.cx > 0 && b.cx < tela.W && b.cy > 0 && b.cy < tela.H && encoberto(p, tela.f, tela.W, tela.H) < 0.5;
+        if (p.etapa === 'procurar') {
+          p.achadoT = visivel ? p.achadoT + dt : Math.max(0, p.achadoT - dt);
+          if (p.achadoT > 0.5) { p.etapa = 'acompanhar'; emitir(p, 'etapa', { etapa: 'acompanhar' }); }
+        } else if (p.etapa === 'acompanhar') {
+          var centro = visivel && Math.abs(b.cx - tela.W / 2) < tela.W * 0.3 && Math.abs(b.cy - tela.H * 0.47) < tela.H * 0.22;
+          p.acompanhar = clamp(p.acompanhar + (centro ? dt : -dt * 0.5) / R.tempoAcompanhar, 0, 1);
+          if (p.acompanhar >= 1) { p.etapa = 'foto'; emitir(p, 'etapa', { etapa: 'foto' }); }
+        }
+      }
+    }
+    gerarCabecos(p);
+  }
+
+  /** Tenta registrar a foto (só na etapa foto). */
+  function fotografar(p, tela) {
+    if (p.etapa !== 'foto') return null;
+    var av = avaliarFoto(p, tela.f, tela.W, tela.H);
+    p.fotos++;
+    p.ultimaAvaliacao = av;
+    if (av.valida) { p.etapa = 'concluida'; emitir(p, 'concluida', av); }
+    else { p.fotosInvalidas++; emitir(p, 'fotoInvalida', av); }
+    return av;
+  }
+
+  /** Progresso 0..1 da missão (3 etapas de pesos iguais). */
+  function progresso(p) {
+    var arcos = p.arcoAtual / p.arcos.length;
+    if (p.etapa === 'arcos') return arcos / 3;
+    if (p.etapa === 'procurar') return 1 / 3;
+    if (p.etapa === 'acompanhar') return 1 / 3 + p.acompanhar / 3;
+    if (p.etapa === 'foto') return 2 / 3;
+    return 1;
+  }
+
+  // ------------------------------------------------------------------ inclinação
+  /**
+   * Filtro de inclinação: calibração (média das primeiras amostras), suavização exponencial,
+   * zona morta e alcance. Entrada em graus (beta: frente/trás, gamma: lados).
+   */
+  function criarFiltroInclinacao(opts) {
+    opts = opts || {};
+    return { amostras: [], neutro: null, x: 0, y: 0, alfa: opts.alfa || 0.18, zonaMorta: opts.zonaMorta || 3, alcance: opts.alcance || 18, nCalib: opts.nCalib || 12 };
+  }
+  function calibrar(fi) { fi.amostras = []; fi.neutro = null; fi.x = 0; fi.y = 0; }
+  function amostraInclinacao(fi, beta, gamma) {
+    if (beta == null || gamma == null || isNaN(beta) || isNaN(gamma)) return null;
+    if (!fi.neutro) {
+      fi.amostras.push([beta, gamma]);
+      if (fi.amostras.length >= fi.nCalib) {
+        var sb = 0, sg = 0; fi.amostras.forEach(function (a) { sb += a[0]; sg += a[1]; });
+        fi.neutro = { beta: sb / fi.amostras.length, gamma: sg / fi.amostras.length };
+      }
+      return { x: 0, y: 0, calibrando: !fi.neutro };
+    }
+    function eixo(v) { var a = Math.abs(v); if (a < fi.zonaMorta) return 0; return clamp((a - fi.zonaMorta) / (fi.alcance - fi.zonaMorta), 0, 1) * (v < 0 ? -1 : 1); }
+    var tx = eixo(gamma - fi.neutro.gamma), ty = eixo(beta - fi.neutro.beta);
+    fi.x += (tx - fi.x) * fi.alfa; fi.y += (ty - fi.y) * fi.alfa;
+    return { x: fi.x, y: fi.y, calibrando: false };
+  }
+
+  return {
+    rng: rng, clamp: clamp, RODADAS: RODADAS, SUPERFICIE: SUPERFICIE, FUNDO: FUNDO, LIMITE: LIMITE,
+    criarPartida: criarPartida, passo: passo, fotografar: fotografar, progresso: progresso,
+    criarTubarao: criarTubarao, passoTubarao: passoTubarao, lateral: lateral, deFrente: deFrente,
+    projetar: projetar, caixaTubarao: caixaTubarao, caixaCabeco: caixaCabeco, encoberto: encoberto,
+    moldura: moldura, avaliarFoto: avaliarFoto,
+    criarFiltroInclinacao: criarFiltroInclinacao, calibrar: calibrar, amostraInclinacao: amostraInclinacao
+  };
+});
+
+/* ---- src/arte.js ---- */
+/*
+ * Expedição aos Arrecifes · arte.
+ * 1) Tenta usar a arte dedicada: assets/arrecifes.png (fundo) e assets/tubarao-tigre.png (sprite
+ *    com alfa, tubarão de lado OLHANDO PARA A DIREITA). Opcionais: assets/arco.webp e assets/cabeco.webp.
+ * 2) Sem os arquivos (ou com ?arte=local), gera ARTE LOCAL PROVISÓRIA por código: texturas de areia,
+ *    cáusticas animadas, arenito estratificado (inspirado nos arrecifes de Boa Viagem) e o tubarão.
+ * Nenhuma imagem de terceiros é usada.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./logica.js'));
+  else root.ExpArte = factory(root.ExpLogica);
+})(typeof self !== 'undefined' ? self : this, function (L) {
+  'use strict';
+
+  var ARQUIVOS = { fundo: 'assets/arrecifes.png', tubarao: 'assets/tubarao-tigre.png', arco: 'assets/arco.webp', cabeco: 'assets/cabeco.webp' };
+
+  function tela(doc, w, h) { var c = doc.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+
+  function carregarImagem(doc, url, timeoutMs) {
+    return new Promise(function (ok) {
+      var img = new (doc.defaultView.Image)();
+      var feito = false;
+      var t = setTimeout(function () { if (!feito) { feito = true; ok(null); } }, timeoutMs || 6000);
+      img.onload = function () { if (feito) return; feito = true; clearTimeout(t); ok(img.naturalWidth ? img : null); };
+      img.onerror = function () { if (feito) return; feito = true; clearTimeout(t); ok(null); };
+      img.decoding = 'async';
+      img.src = url;
+    });
+  }
+
+  /** Silhueta (mesma forma, cor sólida) para aplicar a névoa da água sobre o sprite. */
+  function silhueta(doc, src, cor) {
+    var c = tela(doc, src.width || src.naturalWidth, src.height || src.naturalHeight), g = c.getContext('2d');
+    g.drawImage(src, 0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = cor; g.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
+
+  // ------------------------------------------------------------------ texturas procedurais
+  /** Areia do fundo (repetível): marcas de ondulação, grãos e pedrisco. */
+  function texturaAreia(doc, rnd) {
+    var S = 256, c = tela(doc, S, S), g = c.getContext('2d');
+    g.fillStyle = '#9c9a72'; g.fillRect(0, 0, S, S);
+    for (var y = 0; y < S; y++) {
+      var v = Math.sin((y / S) * Math.PI * 2 * 6 + Math.sin(y * 0.05) * 0.8);
+      g.fillStyle = 'rgba(' + (v > 0 ? '255,248,214,' + (v * 0.12).toFixed(3) : '40,46,30,' + (-v * 0.14).toFixed(3)) + ')';
+      g.fillRect(0, y, S, 1);
+    }
+    for (var i = 0; i < 2600; i++) {
+      var r = rnd();
+      g.fillStyle = r < 0.5 ? 'rgba(60,62,40,.25)' : r < 0.9 ? 'rgba(255,250,220,.22)' : 'rgba(120,90,60,.35)';
+      var s = rnd() < 0.96 ? 1 : 2 + rnd() * 2;
+      g.fillRect(Math.floor(rnd() * S), Math.floor(rnd() * S), s, s);
+    }
+    return c;
+  }
+
+  /**
+   * Cáusticas animadas (repetíveis): borda entre células de Voronoi em toro, pontos girando.
+   * Gera N quadros pequenos; o desenho amplia com suavização.
+   */
+  function causticas(doc, rnd, quadros) {
+    var S = 128, N = 26, pts = [];
+    for (var i = 0; i < N; i++) pts.push({ x: rnd() * S, y: rnd() * S, r: 3 + rnd() * 6, a: rnd() * 6.28, w: rnd() < 0.5 ? 1 : -1 });
+    var out = [];
+    for (var q = 0; q < quadros; q++) {
+      var c = tela(doc, S, S), g = c.getContext('2d'), im = g.createImageData(S, S), d = im.data;
+      var fase = q / quadros * Math.PI * 2;
+      var P = pts.map(function (p) { return { x: p.x + Math.cos(p.a + fase * p.w) * p.r, y: p.y + Math.sin(p.a + fase * p.w) * p.r }; });
+      for (var y = 0; y < S; y++) for (var x = 0; x < S; x++) {
+        var d1 = 1e9, d2 = 1e9;
+        for (var k = 0; k < N; k++) {
+          var dx = Math.abs(x - P[k].x), dy = Math.abs(y - P[k].y);
+          if (dx > S / 2) dx = S - dx; if (dy > S / 2) dy = S - dy;
+          var dd = dx * dx + dy * dy;
+          if (dd < d1) { d2 = d1; d1 = dd; } else if (dd < d2) d2 = dd;
+        }
+        var e = Math.sqrt(d2) - Math.sqrt(d1);
+        var v = Math.exp(-e * 0.9), w = Math.sin(x * 0.19 + y * 0.07 + fase) * 0.5 + 0.5;
+        v = v * v * (0.55 + 0.45 * w);
+        var o = (y * S + x) * 4;
+        d[o] = 214; d[o + 1] = 255; d[o + 2] = 238; d[o + 3] = Math.round(Math.min(1, v * 1.3) * 255);
+      }
+      g.putImageData(im, 0, 0);
+      out.push(c);
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------------ arenito
+  function ruido1(rnd, n) { var a = []; for (var i = 0; i <= n; i++) a.push(rnd() * 2 - 1); return function (t) { var x = t * n, i = Math.floor(x), f = x - i; f = f * f * (3 - 2 * f); var p = a[Math.max(0, Math.min(n, i))], q = a[Math.max(0, Math.min(n, i + 1))]; return p + (q - p) * f; }; }
+
+  /**
+   * Pinta arenito de praia (beachrock): estratos horizontais, crostas, poros, algas no topo,
+   * luz de cima e sombra embaixo. `forma(g)` cria o caminho da rocha.
+   */
+  function pintarArenito(g, w, h, rnd, forma, opts) {
+    opts = opts || {};
+    g.save();
+    forma(g); g.clip();
+    var base = g.createLinearGradient(0, 0, 0, h);
+    base.addColorStop(0, '#a08a62'); base.addColorStop(0.45, '#7d6a4a'); base.addColorStop(1, '#3f3527');
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    // estratos (camadas de sedimento cimentado)
+    var nCam = 9 + Math.floor(rnd() * 6), y = h * 0.04;
+    for (var i = 0; i < nCam && y < h; i++) {
+      var esp = h * (0.04 + rnd() * 0.07), ond = ruido1(rnd, 8);
+      g.beginPath(); g.moveTo(0, y);
+      for (var x = 0; x <= w; x += w / 40) g.lineTo(x, y + ond(x / w) * esp * 0.35);
+      g.lineTo(w, y + esp); for (x = w; x >= 0; x -= w / 40) g.lineTo(x, y + esp + ond(x / w + 0.3) * esp * 0.3);
+      g.closePath();
+      g.fillStyle = i % 2 ? 'rgba(255,236,190,' + (0.05 + rnd() * 0.08).toFixed(3) + ')' : 'rgba(30,22,12,' + (0.06 + rnd() * 0.1).toFixed(3) + ')';
+      g.fill();
+      g.strokeStyle = 'rgba(25,18,10,.35)'; g.lineWidth = Math.max(1, h * 0.004); g.stroke();
+      y += esp;
+    }
+    // poros, conchas cimentadas e crostas
+    for (i = 0; i < w * h / 260; i++) {
+      var px = rnd() * w, py = rnd() * h, r = 0.6 + rnd() * rnd() * 5;
+      g.fillStyle = rnd() < 0.6 ? 'rgba(20,14,8,.4)' : 'rgba(240,226,190,.25)';
+      g.beginPath(); g.ellipse(px, py, r * 1.4, r, 0, 0, 6.283); g.fill();
+    }
+    for (i = 0; i < 26; i++) {
+      var cx = rnd() * w, cy = rnd() * h, cr = 6 + rnd() * w * 0.05;
+      var gg = g.createRadialGradient(cx, cy, 0, cx, cy, cr);
+      gg.addColorStop(0, rnd() < 0.5 ? 'rgba(120,70,80,.22)' : 'rgba(170,160,120,.2)'); gg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gg; g.fillRect(cx - cr, cy - cr, cr * 2, cr * 2);
+    }
+    // luz de cima e oclusão embaixo
+    var luz = g.createLinearGradient(0, 0, 0, h);
+    luz.addColorStop(0, 'rgba(255,250,220,.28)'); luz.addColorStop(0.25, 'rgba(255,250,220,0)');
+    luz.addColorStop(0.7, 'rgba(0,0,0,0)'); luz.addColorStop(1, 'rgba(0,0,0,.55)');
+    g.fillStyle = luz; g.fillRect(0, 0, w, h);
+    var lados = g.createLinearGradient(0, 0, w, 0);
+    lados.addColorStop(0, 'rgba(0,0,0,.35)'); lados.addColorStop(0.2, 'rgba(0,0,0,0)'); lados.addColorStop(0.8, 'rgba(0,0,0,0)'); lados.addColorStop(1, 'rgba(0,0,0,.4)');
+    g.fillStyle = lados; g.fillRect(0, 0, w, h);
+    g.restore();
+    // base afunda na areia: dissolve os últimos 12% em transparência
+    g.save(); g.globalCompositeOperation = 'destination-out';
+    var areia = g.createLinearGradient(0, h * 0.86, 0, h);
+    areia.addColorStop(0, 'rgba(0,0,0,0)'); areia.addColorStop(1, 'rgba(0,0,0,1)');
+    g.fillStyle = areia; g.fillRect(0, h * 0.86, w, h * 0.14); g.restore();
+    // algas, esponjas e corais incrustantes no topo (fora do clip, sobre a borda)
+    if (opts.topo) opts.topo.forEach(function (pt) {
+      var n = 2 + Math.floor(rnd() * 4);
+      for (var j = 0; j < n; j++) {
+        var ax = pt.x + (rnd() - 0.5) * w * 0.05, ay = pt.y + rnd() * 4, alt = 6 + rnd() * h * 0.08;
+        g.strokeStyle = rnd() < 0.7 ? 'rgba(78,112,52,.9)' : 'rgba(140,96,48,.85)'; g.lineWidth = 1.2 + rnd() * 2.2; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo(ax + (rnd() - 0.5) * alt, ay - alt * 0.6, ax + (rnd() - 0.5) * alt * 0.8, ay - alt); g.stroke();
+      }
+      if (rnd() < 0.25) { g.fillStyle = rnd() < 0.5 ? 'rgba(214,120,70,.85)' : 'rgba(230,200,90,.8)'; g.beginPath(); g.ellipse(pt.x, pt.y + 2, 3 + rnd() * 6, 2 + rnd() * 3, 0, 0, 6.283); g.fill(); }
+    });
+  }
+
+  /** Contorno superior irregular (planalto de arenito, topo quase plano). */
+  function bordaTopo(rnd, w, y0, amp) {
+    var n = ruido1(rnd, 10), pts = [];
+    for (var i = 0; i <= 40; i++) { var x = w * i / 40; pts.push({ x: x, y: y0 + n(i / 40) * amp + (rnd() - 0.5) * amp * 0.25 }); }
+    return pts;
+  }
+
+  /** Arco natural com o vão exatamente na elipse lógica (rx, ry) — o que se vê é o que conta. */
+  function spriteArco(doc, a, seed) {
+    var rnd = L.rng(seed), ppm = 64;
+    var ladoE = 2.2 + rnd() * 1.6, ladoD = 2.2 + rnd() * 1.6;     // massas laterais assimétricas (m)
+    var meiaL = a.rx + Math.max(ladoE, ladoD) + 1.5;
+    var topo = a.y - a.ry - 1.3 - rnd() * 0.9, base = L.FUNDO + 0.5;
+    var W = meiaL * 2 * ppm, H = (base - topo) * ppm;
+    var c = tela(doc, W, H), g = c.getContext('2d');
+    var cx = W / 2, cy = (a.y - topo) * ppm, rx = a.rx * ppm, ry = a.ry * ppm;
+    var xE0 = cx - (a.rx + ladoE) * ppm, xD0 = cx + (a.rx + ladoD) * ppm;
+    var nE = ruido1(rnd, 7), nD = ruido1(rnd, 7), nT = ruido1(rnd, 14), inclina = (rnd() - 0.5) * 0.12;
+    var pts = [], i, h, x;
+    // lado esquerdo, de baixo para cima: base alargada, cintura, ombro arredondado
+    for (i = 0; i <= 16; i++) {
+      h = i / 16;
+      x = xE0 - ppm * 0.9 * Math.pow(1 - h, 3) + ppm * 0.55 * Math.sin(Math.PI * h) + nE(h) * ppm * 0.35 + inclina * h * W;
+      pts.push({ x: x, y: H - h * (H - H * 0.16) });
+    }
+    // topo irregular com ombros arredondados
+    var topoPts = [];
+    for (i = 1; i < 30; i++) {
+      var u = i / 30, xx = xE0 + (xD0 - xE0) * u + inclina * W;
+      var ombro = Math.pow(1 - Math.sin(Math.PI * u), 2.2) * H * 0.16;
+      var p = { x: xx, y: H * 0.02 + ombro + (nT(u) * 0.5 + 0.5) * H * 0.08 };
+      pts.push(p); topoPts.push(p);
+    }
+    for (i = 16; i >= 0; i--) {
+      h = i / 16;
+      x = xD0 + ppm * 0.9 * Math.pow(1 - h, 3) - ppm * 0.55 * Math.sin(Math.PI * h) + nD(h) * ppm * 0.35 + inclina * h * W;
+      pts.push({ x: x, y: H - h * (H - H * 0.16) });
+    }
+    function forma(gx) { gx.beginPath(); pts.forEach(function (pt, k) { if (k) gx.lineTo(pt.x, pt.y); else gx.moveTo(pt.x, pt.y); }); gx.closePath(); }
+    pintarArenito(g, W, H, rnd, forma, { topo: topoPts.filter(function (_, k) { return k % 3 === 0; }) });
+    // volume: luz rasante da esquerda/alto, sombra à direita
+    g.save(); forma(g); g.clip();
+    var vol = g.createLinearGradient(xE0, 0, xD0, 0);
+    vol.addColorStop(0, 'rgba(255,245,210,.12)'); vol.addColorStop(0.5, 'rgba(0,0,0,0)'); vol.addColorStop(1, 'rgba(0,0,0,.28)');
+    g.fillStyle = vol; g.fillRect(0, 0, W, H);
+    g.restore();
+    // vão: elipse lógica com borda irregular só para DENTRO da rocha (nunca invade o vão)
+    var nb = ruido1(rnd, 16);
+    g.save();
+    g.globalCompositeOperation = 'destination-out';
+    g.beginPath();
+    for (i = 0; i <= 64; i++) { var t = i / 64 * 6.283, k = 1 + Math.abs(nb(i / 64)) * 0.07; g.lineTo(cx + Math.cos(t) * rx * k, cy + Math.sin(t) * ry * k); }
+    g.fill();
+    g.restore();
+    // espessura interna do arco (sombra em cima, luz refletida embaixo)
+    g.save();
+    g.beginPath(); g.ellipse(cx, cy, rx * 1.2, ry * 1.22, 0, 0, 6.283); g.ellipse(cx, cy, rx * 1.02, ry * 1.02, 0, 0, 6.283, true);
+    g.clip('evenodd');
+    var sh = g.createLinearGradient(0, cy - ry * 1.2, 0, cy + ry * 1.2);
+    sh.addColorStop(0, 'rgba(12,8,4,.8)'); sh.addColorStop(0.55, 'rgba(20,14,8,.4)'); sh.addColorStop(1, 'rgba(255,240,200,.28)');
+    g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = sh; g.fillRect(0, 0, W, H);
+    g.restore();
+    return { canvas: c, ppm: ppm, ancora: { x: cx, y: cy }, mundo: { x: a.x, y: a.y } };
+  }
+
+  /** Cabeço de arenito (platô de topo plano e paredes estratificadas). */
+  function spriteCabeco(doc, cab) {
+    var rnd = L.rng(cab.semente), ppm = 48;
+    var W = cab.largura * ppm, H = (L.FUNDO + 0.9 - cab.topo) * ppm;
+    var c = tela(doc, W, H), g = c.getContext('2d');
+    var topoPts = bordaTopo(rnd, W, H * 0.04, Math.min(10, H * 0.05));
+    var nl = ruido1(rnd, 5), nr = ruido1(rnd, 5);
+    function forma(gx) {
+      gx.beginPath(); gx.moveTo(0, H);
+      for (var i = 10; i >= 0; i--) gx.lineTo(W * (0.03 + Math.abs(nl(i / 10)) * 0.1) + (i / 10) * W * 0.02, H * (0.06 + 0.94 * i / 10));
+      topoPts.forEach(function (p) { gx.lineTo(Math.max(W * 0.05, Math.min(W * 0.95, p.x)), p.y); });
+      for (i = 0; i <= 10; i++) gx.lineTo(W - W * (0.03 + Math.abs(nr(i / 10)) * 0.1) - (i / 10) * W * 0.02, H * (0.06 + 0.94 * i / 10));
+      gx.lineTo(W, H); gx.closePath();
+    }
+    pintarArenito(g, W, H, rnd, forma, { topo: topoPts.filter(function (_, i) { return i % 4 === 1; }) });
+    return { canvas: c, ppm: ppm, ancora: { x: W / 2, y: 0 }, mundo: null };
+  }
+
+  /** Faixa distante de arrecifes (silhueta para o horizonte da arte local). */
+  function faixaDistante(doc, rnd) {
+    var W = 2048, H = 220, c = tela(doc, W, H), g = c.getContext('2d');
+    for (var camada = 0; camada < 3; camada++) {
+      var n = ruido1(rnd, 30), y0 = H * (0.25 + camada * 0.2);
+      g.beginPath(); g.moveTo(0, H);
+      for (var x = 0; x <= W; x += 16) { var v = n(x / W); g.lineTo(x, y0 + (v > 0.2 ? -v * 30 : 8 + v * 10)); }
+      g.lineTo(W, H); g.closePath();
+      g.fillStyle = ['rgba(40,90,86,.55)', 'rgba(44,82,70,.75)', 'rgba(52,74,58,.9)'][camada];
+      g.fill();
+    }
+    return c;
+  }
+
+  // ------------------------------------------------------------------ tubarão (arte local)
+  /**
+   * Tubarão-tigre de lado olhando para a direita: focinho curto e rombudo, dorso cinza-amarronzado,
+   * ventre claro, listras verticais escuras nos flancos (jovem: listras bem marcadas).
+   * Retorna também onde ficam as listras (coordenadas normalizadas) para a revelação da foto.
+   */
+  function spriteTubarao(doc) {
+    var W = 1000, H = 360, c = tela(doc, W, H), g = c.getContext('2d');
+    var rnd = L.rng(4242);
+    function corpo(gx) {
+      gx.beginPath();
+      gx.moveTo(930, 190);                       // focinho rombudo
+      gx.bezierCurveTo(935, 160, 900, 132, 830, 124);
+      gx.bezierCurveTo(700, 108, 520, 104, 400, 120);
+      gx.bezierCurveTo(300, 134, 220, 156, 160, 172); // pedúnculo
+      gx.lineTo(150, 196);
+      gx.bezierCurveTo(230, 212, 320, 236, 420, 244);
+      gx.bezierCurveTo(560, 256, 720, 254, 830, 238);
+      gx.bezierCurveTo(900, 228, 928, 214, 930, 190);
+      gx.closePath();
+    }
+    function nadadeiras(gx) {
+      gx.beginPath(); // cauda heterocerca: lobo superior longo com entalhe
+      gx.moveTo(170, 174); gx.bezierCurveTo(120, 150, 60, 90, 18, 34); gx.bezierCurveTo(40, 40, 60, 60, 70, 80);
+      gx.lineTo(52, 92); gx.bezierCurveTo(80, 120, 110, 150, 150, 170);
+      gx.moveTo(158, 192); gx.bezierCurveTo(120, 214, 80, 244, 58, 274); gx.bezierCurveTo(100, 262, 140, 230, 172, 204); gx.closePath();
+      gx.moveTo(560, 112); gx.bezierCurveTo(580, 60, 600, 30, 612, 14); gx.bezierCurveTo(630, 50, 660, 96, 690, 110); gx.closePath(); // 1ª dorsal
+      gx.moveTo(300, 132); gx.bezierCurveTo(306, 114, 312, 104, 318, 98); gx.bezierCurveTo(326, 112, 338, 124, 350, 128); gx.closePath(); // 2ª dorsal
+      gx.moveTo(690, 236); gx.bezierCurveTo(660, 280, 620, 318, 582, 338); gx.bezierCurveTo(610, 300, 630, 266, 640, 240); gx.closePath(); // peitoral
+      gx.moveTo(420, 246); gx.bezierCurveTo(408, 264, 396, 276, 380, 284); gx.bezierCurveTo(392, 266, 396, 254, 396, 244); gx.closePath(); // pélvica
+      gx.moveTo(300, 232); gx.bezierCurveTo(292, 246, 284, 254, 272, 260); gx.bezierCurveTo(280, 246, 282, 238, 282, 228); gx.closePath(); // anal
+    }
+    var dorso = g.createLinearGradient(0, 100, 0, 260);
+    dorso.addColorStop(0, '#5d6258'); dorso.addColorStop(0.42, '#7b7a66'); dorso.addColorStop(0.62, '#b9b6a2'); dorso.addColorStop(0.78, '#e7e4d6'); dorso.addColorStop(1, '#d9d6c8');
+    g.fillStyle = '#5a5e55'; nadadeiras(g); g.fill();
+    g.fillStyle = dorso; corpo(g); g.fill();
+    // listras verticais nos flancos (marcadas: tubarão jovem)
+    var listras = [];
+    g.save(); corpo(g); g.clip();
+    for (var i = 0; i < 13; i++) {
+      var x = 300 + i * 44 + (rnd() - 0.5) * 14, topoY = 112 + Math.abs(x - 560) * 0.02, baseY = 196 + rnd() * 18, larg = 9 + rnd() * 9;
+      g.fillStyle = 'rgba(38,36,28,' + (0.55 + rnd() * 0.2).toFixed(2) + ')';
+      g.beginPath(); g.moveTo(x - larg / 2, topoY); g.bezierCurveTo(x - larg, (topoY + baseY) / 2, x - larg * 0.3, baseY - 10, x - 2, baseY);
+      g.lineTo(x + 3, baseY - 6); g.bezierCurveTo(x + larg * 0.4, (topoY + baseY) / 2, x + larg * 0.6, topoY + 10, x + larg / 2, topoY); g.closePath(); g.fill();
+      if (i % 2 === 0 && i > 1 && i < 12) listras.push({ u: x / W, v: ((topoY + baseY) / 2) / H });
+      // manchas fragmentadas entre as listras
+      for (var m = 0; m < 4; m++) { g.beginPath(); g.ellipse(x + 20 + rnd() * 10, 130 + rnd() * 60, 3 + rnd() * 4, 2 + rnd() * 3, 0, 0, 6.283); g.fill(); }
+    }
+    // contrassombreamento, textura de dentículos e luz de cima
+    var luz = g.createLinearGradient(0, 100, 0, 260);
+    luz.addColorStop(0, 'rgba(255,255,230,.25)'); luz.addColorStop(0.3, 'rgba(255,255,230,0)'); luz.addColorStop(0.85, 'rgba(0,0,0,0)'); luz.addColorStop(1, 'rgba(0,0,0,.25)');
+    g.fillStyle = luz; g.fillRect(0, 0, W, H);
+    for (i = 0; i < 2200; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,.06)' : 'rgba(255,255,255,.05)'; g.fillRect(150 + rnd() * 780, 104 + rnd() * 150, 2, 1); }
+    g.restore();
+    // fendas branquiais, olho e narina
+    g.strokeStyle = 'rgba(40,40,34,.55)'; g.lineWidth = 3;
+    for (i = 0; i < 5; i++) { g.beginPath(); g.moveTo(752 - i * 13, 150); g.quadraticCurveTo(746 - i * 13, 178, 750 - i * 13, 204); g.stroke(); }
+    g.fillStyle = '#121212'; g.beginPath(); g.ellipse(866, 162, 9, 8, 0, 0, 6.283); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(869, 159, 2.6, 0, 6.283); g.fill();
+    g.strokeStyle = 'rgba(30,30,26,.6)'; g.lineWidth = 3; g.beginPath(); g.moveTo(916, 176); g.lineTo(924, 182); g.stroke();
+    g.beginPath(); g.moveTo(926, 206); g.quadraticCurveTo(880, 216, 846, 212); g.stroke(); // boca
+    // borda clara das nadadeiras
+    g.strokeStyle = 'rgba(255,255,240,.18)'; g.lineWidth = 2; nadadeiras(g); g.stroke();
+    return { canvas: c, listras: listras, corpo: { x0: 0.02, x1: 0.94, y0: 0.29, y1: 0.72 } };
+  }
+
+  // ------------------------------------------------------------------ montagem
+  /**
+   * Prepara toda a arte. `opts.local` força a arte local; `opts.base` é o prefixo dos assets.
+   * Resolve com {origem:'dedicada'|'mista'|'local', fundo, tubarao, ...}.
+   */
+  function preparar(doc, opts) {
+    opts = opts || {};
+    var rnd = L.rng(20251208);
+    var A = {
+      origem: 'local', usados: [],
+      areia: texturaAreia(doc, rnd), causticas: causticas(doc, rnd, opts.reduzido ? 1 : 14), faixa: faixaDistante(doc, rnd),
+      tubarao: null, tubaraoSil: null, listras: null, fundo: null, arcoImg: null, cabecoImg: null,
+      spriteArco: function (a, seed) { return spriteArco(doc, a, seed); },
+      spriteCabeco: function (c) { return spriteCabeco(doc, c); }
+    };
+    var t = spriteTubarao(doc);
+    A.tubarao = t.canvas; A.listras = t.listras; A.tubaraoCorpo = t.corpo;
+    if (opts.local) return Promise.resolve(fim(A));
+    var base = opts.base || '';
+    return Promise.all([
+      carregarImagem(doc, base + ARQUIVOS.fundo, opts.timeoutMs), carregarImagem(doc, base + ARQUIVOS.tubarao, opts.timeoutMs),
+      Promise.resolve(null), Promise.resolve(null)
+    ]).then(function (r) {
+      if (r[0]) { A.fundo = r[0]; A.usados.push(ARQUIVOS.fundo); }
+      if (r[1]) {
+        // A arte original aponta à esquerda. O desenho do nado toma a direita como referência.
+        var sprite = tela(doc, r[1].naturalWidth, r[1].naturalHeight), ctx = sprite.getContext('2d');
+        ctx.translate(sprite.width, 0); ctx.scale(-1, 1); ctx.drawImage(r[1], 0, 0);
+        A.tubarao = sprite; A.usados.push(ARQUIVOS.tubarao);
+      }
+      if (r[2]) { A.arcoImg = r[2]; A.usados.push(ARQUIVOS.arco); }
+      if (r[3]) { A.cabecoImg = r[3]; A.usados.push(ARQUIVOS.cabeco); }
+      A.origem = r[0] && r[1] ? 'dedicada' : (r[0] || r[1]) ? 'mista' : 'local';
+      return fim(A);
+    });
+    function fim(A) { A.tubaraoSil = silhueta(doc, A.tubarao, '#000'); return A; }
+  }
+
+  return { ARQUIVOS: ARQUIVOS, preparar: preparar, silhueta: silhueta, carregarImagem: carregarImagem };
+});
+
+/* ---- src/render.js ---- */
+/*
+ * Expedição aos Arrecifes · renderização em canvas 2D, do ponto de vista da câmera do drone.
+ * Planos: água (gradiente) → superfície e fundo em perspectiva (ou a arte dedicada em parallax) →
+ * faixa distante → névoa no horizonte → raios de sol → arcos, cabeços e tubarão (ordenados por
+ * distância, com névoa por objeto) → partículas → ondas do toque → vinheta → HUD da câmera.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./logica.js'));
+  else root.ExpRender = factory(root.ExpLogica);
+})(typeof self !== 'undefined' ? self : this, function (L) {
+  'use strict';
+
+  var PALETAS = {
+    normal: { topo: '#9fdcd0', meio: '#3a9690', fundo: '#0d4249', nevoa: '#2f8581', luz: 'rgba(230,255,235,', areia: 'rgba(40,90,80,' },
+    bonus: { topo: '#b4cfa6', meio: '#5d8f72', fundo: '#1d3f33', nevoa: '#5b8a6c', luz: 'rgba(240,250,215,', areia: 'rgba(70,100,70,' }
+  };
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+  function create(canvas, A, opts) {
+    var doc = canvas.ownerDocument, win = doc.defaultView;
+    var ctx = canvas.getContext('2d');
+    var W = 0, H = 0, dpr = 1, f = 400, vinheta = null;
+    var cacheArcos = {}, cacheCabecos = {}, cacheSil = {};
+    var padroesCaus = null, padraoAreia = null, suportaMatriz = true;
+    var particulas = [];
+
+    function redimensionar() {
+      var r = canvas.getBoundingClientRect();
+      dpr = Math.min(opts.dprMax || 2, win.devicePixelRatio || 1);
+      W = Math.max(1, r.width); H = Math.max(1, r.height);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      f = Math.min(W * 1.1, H * 0.95);
+      vinheta = null;
+      if (!particulas.length) semearParticulas();
+    }
+
+    function semearParticulas() {
+      var n = opts.reduzido() ? 60 : 170, rnd = L.rng(99);
+      particulas = [];
+      for (var i = 0; i < n; i++) particulas.push({ x: rnd() * W, y: rnd() * H, d: 0.15 + rnd() * 0.85, vx: 0, vy: 0, r: rnd(), vida: Infinity, brilho: 0 });
+    }
+
+    function tela() { return { f: f, W: W, H: H }; }
+
+    // ---------------------------------------------------------------- caches
+    function silCor(src, cor) {
+      var k = cor; src.__silCache = src.__silCache || {};
+      if (!src.__silCache[k]) {
+        var c = doc.createElement('canvas'); c.width = src.width || src.naturalWidth; c.height = src.height || src.naturalHeight;
+        var g = c.getContext('2d'); g.drawImage(src, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = cor; g.fillRect(0, 0, c.width, c.height);
+        src.__silCache[k] = c;
+      }
+      return src.__silCache[k];
+    }
+    function spriteArco(a, i, rodadaId) {
+      var k = rodadaId + ':' + i;
+      if (!cacheArcos[k]) {
+        if (A.arcoImg) {
+          var img = A.arcoImg, ppm = (0.4 * img.naturalWidth) / (2 * a.rx);
+          cacheArcos[k] = { canvas: img, ppm: ppm, ancora: { x: img.naturalWidth / 2, y: img.naturalHeight / 2 } };
+        } else cacheArcos[k] = A.spriteArco(a, 1000 + i * 77 + (rodadaId === 'bonus' ? 5 : 0));
+      }
+      return cacheArcos[k];
+    }
+    function spriteCabeco(c) {
+      if (!cacheCabecos[c.semente]) {
+        if (A.cabecoImg) {
+          var img = A.cabecoImg;
+          cacheCabecos[c.semente] = { canvas: img, ppm: img.naturalWidth / c.largura, ancora: { x: img.naturalWidth / 2, y: 0 } };
+        } else cacheCabecos[c.semente] = A.spriteCabeco(c);
+        var ks = Object.keys(cacheCabecos); if (ks.length > 40) delete cacheCabecos[ks[0]];
+      }
+      return cacheCabecos[c.semente];
+    }
+
+    // ---------------------------------------------------------------- planos
+    function padroes() {
+      if (padroesCaus) return;
+      padroesCaus = A.causticas.map(function (c) { return ctx.createPattern(c, 'repeat'); });
+      padraoAreia = ctx.createPattern(A.areia, 'repeat');
+      try { padraoAreia.setTransform(new win.DOMMatrix([1, 0, 0, 1, 0, 0])); } catch (e) { suportaMatriz = false; }
+    }
+
+    /** Plano horizontal (fundo ou superfície) em faixas com textura em perspectiva. */
+    function plano(cam, yPlano, padrao, ppmT, alfa, composicao, zMax) {
+      if (!suportaMatriz) return;
+      var C = f * (yPlano - cam.y), cima = C < 0;
+      var y0 = H / 2 + (cima ? -2 : 2), y1 = cima ? 0 : H;
+      var n = 34;
+      ctx.save();
+      ctx.globalCompositeOperation = composicao || 'source-over';
+      for (var i = 0; i < n; i++) {
+        var a = Math.pow(i / n, 1.8), b = Math.pow((i + 1) / n, 1.8);
+        var sa = y0 + (y1 - y0) * a, sb = y0 + (y1 - y0) * b;
+        var sm = (sa + sb) / 2, zr = C / (sm - H / 2);
+        if (zr <= 0 || zr > zMax) continue;
+        var esc = f / (zr * ppmT);
+        var dsy = -1 / (ppmT * C / Math.pow(sm - H / 2, 2));
+        var v = (cam.z + zr) * ppmT;
+        padrao.setTransform(new win.DOMMatrix([esc, 0, 0, dsy, W / 2 - cam.x * f / zr, sm - dsy * v]));
+        ctx.globalAlpha = alfa * clamp(1 - zr / zMax, 0, 1);
+        ctx.fillStyle = padrao;
+        ctx.fillRect(0, Math.min(sa, sb), W, Math.abs(sb - sa) + 1);
+      }
+      ctx.restore();
+    }
+
+    function fundoDedicado(img, cam, t, reduzido) {
+      var iw = img.naturalWidth, ih = img.naturalHeight;
+      var esc = Math.max(W / iw, H / ih) * 1.14;
+      var dw = iw * esc, dh = ih * esc;
+      var ox = (W - dw) / 2 - cam.x * 6, oy = (H - dh) / 2 - cam.y * 7;
+      if (!reduzido) { ox += Math.sin(t * 0.21) * 4; oy += Math.cos(t * 0.17) * 3; }
+      ox = clamp(ox, W - dw, 0); oy = clamp(oy, H - dh, 0);
+      ctx.drawImage(img, ox, oy, dw, dh);
+    }
+
+    function raios(t, cam, intensidade, reduzido, pal) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (var i = 0; i < 6; i++) {
+        var sway = reduzido ? 0 : Math.sin(t * (0.23 + i * 0.05) + i * 1.7) * W * 0.05;
+        var x = W * (i / 5.5) - cam.x * 14 + sway, larg = W * (0.08 + (i % 3) * 0.04), incl = W * 0.22;
+        var a = (0.05 + 0.035 * ((i * 7) % 3)) * intensidade * (reduzido ? 1 : (0.75 + 0.25 * Math.sin(t * 0.5 + i)));
+        var gr = ctx.createLinearGradient(0, 0, 0, H * 0.85);
+        gr.addColorStop(0, pal.luz + a.toFixed(3) + ')'); gr.addColorStop(1, pal.luz + '0)');
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.moveTo(x, -10); ctx.lineTo(x + larg, -10); ctx.lineTo(x + larg * 2.6 + incl, H * 0.85); ctx.lineTo(x + incl - larg * 0.6, H * 0.85); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // ---------------------------------------------------------------- objetos
+    function nevoaDe(dz, neblina) { return clamp(Math.pow(dz / neblina, 1.15), 0, 1); }
+    function fadePerto(dz) { return clamp((dz - 1.2) / 3.5, 0, 1); }
+
+    function desenharSprite(sp, pr, pal, neblina) {
+      var sc = pr.k / sp.ppm, w = (sp.canvas.width || sp.canvas.naturalWidth) * sc, h = (sp.canvas.height || sp.canvas.naturalHeight) * sc;
+      var x = pr.x - sp.ancora.x * sc, y = pr.y - sp.ancora.y * sc;
+      if (x > W || y > H || x + w < 0 || y + h < 0) return;
+      var a = fadePerto(pr.dz); if (a <= 0) return;
+      ctx.globalAlpha = a;
+      ctx.drawImage(sp.canvas, x, y, w, h);
+      ctx.globalAlpha = a * nevoaDe(pr.dz, neblina);
+      ctx.drawImage(silCor(sp.canvas, pal.nevoa), x, y, w, h);
+      ctx.globalAlpha = 1;
+    }
+
+    function desenharTubarao(p, pal, reduzido) {
+      var s = p.tubarao, cam = camera(p, 0, true);
+      var pr = L.projetar(cam, f, W, H, s.x, s.y, s.z); if (!pr) return null;
+      var img = A.tubarao, iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      var lat = Math.max(0.2, L.lateral(s));
+      var dw = s.comprimento * pr.k, dh = dw * ih / iw;
+      var flip = Math.cos(s.rumo) < 0;
+      var nev = nevoaDe(pr.dz, p.R.neblina), sil = silCor(img, pal.nevoa);
+      var N = reduzido ? 1 : 22;
+      ctx.save();
+      ctx.translate(pr.x, pr.y);
+      ctx.scale((flip ? -1 : 1) * lat, 1);
+      // leve inclinação ao virar de frente/de costas
+      var a = fadePerto(pr.dz);
+      for (var pass = 0; pass < 2; pass++) {
+        ctx.globalAlpha = pass ? a * nev : a;
+        var src = pass ? sil : img;
+        for (var i = 0; i < N; i++) {
+          var u = (i + 0.5) / N;
+          var amp = reduzido ? 0 : Math.pow(1 - u, 2.2) * dh * 0.07 * Math.sin(s.fase - u * 6);
+          var sx = i * iw / N, sw = iw / N + 0.6;
+          ctx.drawImage(src, sx, 0, sw, ih, -dw / 2 + i * dw / N, -dh / 2 + amp, dw / N + 0.6, dh);
+        }
+      }
+      ctx.restore();
+      ctx.globalAlpha = 1;
+      return { x: pr.x - dw * lat / 2, y: pr.y - dh / 2, w: dw * lat, h: dh, flip: flip, lat: lat };
+    }
+
+    // ---------------------------------------------------------------- partículas e ondas
+    function passoParticulas(dt, cam, vz, fluxos, reduzido) {
+      var lim = 0.25;
+      for (var i = 0; i < particulas.length; i++) {
+        var q = particulas[i];
+        if (q.vida !== Infinity) { q.vida -= dt; if (q.vida <= 0) { particulas.splice(i, 1); i--; continue; } }
+        var ex = (q.x - W / 2), ey = (q.y - H * 0.47);
+        q.x += (-cam.vx * q.d * 34 + ex * vz * q.d * 0.035 + q.vx) * dt;
+        q.y += (-cam.vy * q.d * 30 + ey * vz * q.d * 0.035 + q.vy + (reduzido ? 2 : 5) * q.d) * dt;
+        q.vx *= 1 - Math.min(1, dt * 1.6); q.vy *= 1 - Math.min(1, dt * 1.6);
+        for (var j = 0; j < fluxos.length; j++) {
+          var fl = fluxos[j], dx = q.x - fl.x, dy = q.y - fl.y, d2 = dx * dx + dy * dy;
+          if (d2 < 120 * 120) { var k = (1 - Math.sqrt(d2) / 120) * lim; q.vx += fl.vx * k; q.vy += fl.vy * k; }
+        }
+        if (q.x < -20 || q.x > W + 20 || q.y < -20 || q.y > H + 20) {
+          if (q.vida !== Infinity) { particulas.splice(i, 1); i--; continue; }
+          var ang = Math.random() * 6.283, rr = Math.random() * Math.min(W, H) * 0.25;
+          q.x = W / 2 + Math.cos(ang) * rr; q.y = H * 0.47 + Math.sin(ang) * rr; q.vx = q.vy = 0;
+        }
+      }
+    }
+    function desenharParticulas() {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (var i = 0; i < particulas.length; i++) {
+        var q = particulas[i];
+        if (q.vida !== Infinity) {
+          var b = Math.min(1, q.vida / 4) * q.brilho, g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, 6);
+          g.addColorStop(0, 'rgba(210,255,235,' + (0.5 * b).toFixed(3) + ')'); g.addColorStop(1, 'rgba(210,255,235,0)');
+          ctx.fillStyle = g; ctx.fillRect(q.x - 6, q.y - 6, 12, 12);
+          continue;
+        }
+        ctx.fillStyle = 'rgba(235,255,245,' + (0.12 + q.d * 0.4).toFixed(3) + ')';
+        var s = 0.6 + q.d * 2.2 * (0.6 + q.r * 0.6);
+        ctx.fillRect(q.x, q.y, s, s);
+      }
+      ctx.restore();
+    }
+    /** Plâncton luminoso deixado pelo toque: acumula (efeito "jardim") e some devagar. */
+    function semearLuz(x, y, n) {
+      for (var i = 0; i < n; i++) {
+        if (particulas.length > 300) break;
+        particulas.push({ x: x + (Math.random() - 0.5) * 50, y: y + (Math.random() - 0.5) * 50, d: 0.4 + Math.random() * 0.5, vx: (Math.random() - 0.5) * 30, vy: (Math.random() - 0.5) * 30, r: 1, vida: 8 + Math.random() * 10, brilho: 0.6 + Math.random() * 0.4 });
+      }
+    }
+
+    function desenharOndas(ondas, t, reduzido) {
+      ctx.save();
+      for (var i = 0; i < ondas.length; i++) {
+        var o = ondas[i], a = t - o.t0, dur = reduzido ? 0.6 : 1.7;
+        if (a > dur) continue;
+        var k = a / dur, alfa = Math.pow(1 - k, 1.4) * o.forca;
+        var r = reduzido ? 26 : 14 + a * 150;
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(225,255,250,' + (0.55 * alfa).toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(o.x, o.y, r, 0, 6.283); ctx.stroke();
+        if (!reduzido) {
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = 'rgba(0,40,50,' + (0.22 * alfa).toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(o.x, o.y, Math.max(1, r - 7), 0, 6.283); ctx.stroke();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = 'rgba(255,255,255,' + (0.35 * alfa).toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(o.x, o.y, r * 0.62, 0, 6.283); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // ---------------------------------------------------------------- HUD da câmera
+    function hud(p, cena, caixaT) {
+      var cx = W / 2, cy = H * 0.47;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, 13, 0, 6.283); ctx.stroke();
+      [[-24, 0, -17, 0], [17, 0, 24, 0], [0, -24, 0, -17], [0, 17, 0, 24]].forEach(function (l) { ctx.beginPath(); ctx.moveTo(cx + l[0], cy + l[1]); ctx.lineTo(cx + l[2], cy + l[3]); ctx.stroke(); });
+      var cam = camera(p, 0, true);
+      if (p.etapa === 'arcos') {
+        var a = p.arcos[p.arcoAtual];
+        if (a) {
+          var pr = L.projetar(cam, f, W, H, a.x, a.y, a.z);
+          if (pr && pr.dz < 22) {
+            var al = clamp(1 - pr.dz / 22, 0, 1) * 0.9, ok = Math.pow((cam.x - a.x) / a.rx, 2) + Math.pow((cam.y - a.y) / a.ry, 2) <= 1;
+            ctx.setLineDash([8, 7]); ctx.lineWidth = 2;
+            ctx.strokeStyle = (ok ? 'rgba(140,255,170,' : 'rgba(255,240,160,') + al.toFixed(3) + ')';
+            ctx.beginPath(); ctx.ellipse(pr.x, pr.y, a.rx * pr.k * 0.92, a.ry * pr.k * 0.92, 0, 0, 6.283); ctx.stroke();
+            ctx.setLineDash([]);
+            if (!ok) seta(cx, cy, pr.x, pr.y, al);
+          }
+        }
+      }
+      if (p.etapa === 'procurar' && caixaT) {
+        var fora = caixaT.cx < 0 || caixaT.cx > W || caixaT.cy < 0 || caixaT.cy > H;
+        if (fora && !cena.reduzido) {
+          var pulso = (cena.t % 2.2) / 2.2, ang = Math.atan2(caixaT.cy - cy, caixaT.cx - cx);
+          var ex = clamp(cx + Math.cos(ang) * W, 18, W - 18), ey = clamp(cy + Math.sin(ang) * H, 90, H - 120);
+          ctx.strokeStyle = 'rgba(255,240,180,' + (0.6 * (1 - pulso)).toFixed(3) + ')'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(ex, ey, 10 + pulso * 40, ang - 1, ang + 1); ctx.stroke();
+        } else if (fora) seta(cx, cy, caixaT.cx, caixaT.cy, 0.7);
+      }
+      if (p.etapa === 'acompanhar') {
+        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.3)';
+        ctx.beginPath(); ctx.arc(cx, cy, 34, 0, 6.283); ctx.stroke();
+        ctx.strokeStyle = '#ffd75e';
+        ctx.beginPath(); ctx.arc(cx, cy, 34, -Math.PI / 2, -Math.PI / 2 + p.acompanhar * 6.283); ctx.stroke();
+      }
+      if (p.etapa === 'acompanhar' || p.etapa === 'foto') {
+        var M = L.moldura(W, H), dentro = caixaT && caixaT.x >= M.x && caixaT.x + caixaT.w <= M.x + M.w && caixaT.y >= M.y && caixaT.y + caixaT.h <= M.y + M.h;
+        ctx.strokeStyle = p.etapa === 'foto' && dentro ? 'rgba(255,215,94,.95)' : 'rgba(255,255,255,.75)'; ctx.lineWidth = 2.5;
+        var c = 24;
+        [[M.x, M.y, 1, 1], [M.x + M.w, M.y, -1, 1], [M.x, M.y + M.h, 1, -1], [M.x + M.w, M.y + M.h, -1, -1]].forEach(function (q) {
+          ctx.beginPath(); ctx.moveTo(q[0] + q[2] * c, q[1]); ctx.lineTo(q[0], q[1]); ctx.lineTo(q[0], q[1] + q[3] * c); ctx.stroke();
+        });
+      }
+      ctx.restore();
+    }
+    function seta(cx, cy, tx, ty, al) {
+      var ang = Math.atan2(ty - cy, tx - cx), r = 46;
+      ctx.save(); ctx.translate(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r); ctx.rotate(ang);
+      ctx.fillStyle = 'rgba(255,240,160,' + al.toFixed(3) + ')';
+      ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-6, -7); ctx.lineTo(-3, 0); ctx.lineTo(-6, 7); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    // ---------------------------------------------------------------- quadro
+    var tUltimo = 0;
+    function camera(p, t, semBalanco) {
+      var d = p.drone;
+      var b = semBalanco || opts.reduzido() ? 0 : 1;
+      return { x: d.x + b * Math.sin(t * 1.1) * 0.03, y: d.y + b * Math.sin(t * 1.7) * 0.04, z: d.z, vx: d.vx, vy: d.vy };
+    }
+
+    function render(p, cena) {
+      var reduzido = opts.reduzido(), t = cena.t;
+      var dt = tUltimo ? Math.min(0.05, t - tUltimo) : 0; tUltimo = t;
+      var pal = PALETAS[p.rodadaId] || PALETAS.normal;
+      padroes();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var cam = camera(p, t);
+      var neb = p.R.neblina;
+
+      // 1. água
+      var g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, pal.topo); g.addColorStop(0.47, pal.meio); g.addColorStop(1, pal.fundo);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+      // 2. planos
+      var quadro = reduzido ? 0 : Math.floor(t * 9) % padroesCaus.length;
+      if (A.fundo) {
+        fundoDedicado(A.fundo, cam, t, reduzido);
+        ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = 0.35;
+        var pc = padroesCaus[quadro]; if (suportaMatriz) pc.setTransform(new win.DOMMatrix([2.4, 0, 0, 2.4, -cam.x * 30 + t * 6, -cam.y * 30]));
+        ctx.fillStyle = pc; ctx.fillRect(0, 0, W, H); ctx.restore();
+      } else {
+        plano(cam, L.SUPERFICIE, padroesCaus[quadro], 30, 0.42, 'lighter', neb * 1.4);
+        plano(cam, L.FUNDO, padraoAreia, 110, 0.95, 'source-over', neb * 1.6);
+        plano(cam, L.FUNDO, padroesCaus[quadro], 58, 0.34, 'lighter', neb * 1.2);
+        plano(cam, L.FUNDO, padroesCaus[(quadro + 5) % padroesCaus.length], 37, 0.22, 'lighter', neb * 0.9);
+        // faixa distante de arrecifes no horizonte
+        var fw = A.faixa.width * 0.5, fh = A.faixa.height * 0.5, fx = -((cam.x * 8 + cam.z * 2) % fw) - fw;
+        ctx.globalAlpha = 0.85;
+        for (var x = fx; x < W; x += fw) ctx.drawImage(A.faixa, x, H / 2 - fh * 0.7 - cam.y * 6, fw, fh);
+        ctx.globalAlpha = 1;
+      }
+      // névoa no horizonte (turbidez)
+      var faixaN = H * (0.12 + 3.2 / neb);
+      var gn = ctx.createLinearGradient(0, H / 2 - faixaN, 0, H / 2 + faixaN);
+      gn.addColorStop(0, 'rgba(0,0,0,0)'); gn.addColorStop(0.5, pal.nevoa); gn.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = A.fundo ? 0.35 : 0.9; ctx.fillStyle = gn; ctx.fillRect(0, H / 2 - faixaN, W, faixaN * 2); ctx.globalAlpha = 1;
+
+      // 3. raios de sol (ficam mais fortes conforme a missão avança: efeito cumulativo)
+      raios(t, cam, 0.7 + cena.luz * 0.5, reduzido, pal);
+
+      // 4. objetos ordenados do mais distante ao mais próximo
+      var objs = [];
+      p.arcos.forEach(function (a, i) { if (a.z > cam.z + 0.4) objs.push({ z: a.z, tipo: 'arco', a: a, i: i }); });
+      p.cabecos.forEach(function (c) { if (c.z > cam.z + 0.4) objs.push({ z: c.z, tipo: 'cab', c: c }); });
+      if (p.tubarao && cena.mostrarTubarao !== false) objs.push({ z: p.tubarao.z, tipo: 'tub' });
+      objs.sort(function (a, b) { return b.z - a.z; });
+      var caixaVista = null;
+      objs.forEach(function (o) {
+        if (o.z - cam.z > neb * 2.2) return;
+        if (o.tipo === 'arco') { var pr = L.projetar(cam, f, W, H, o.a.x, o.a.y, o.a.z); if (pr) desenharSprite(spriteArco(o.a, o.i, p.rodadaId), pr, pal, neb); }
+        else if (o.tipo === 'cab') { var pc2 = L.projetar(cam, f, W, H, o.c.x, o.c.topo, o.c.z); if (pc2) desenharSprite(spriteCabeco(o.c), pc2, pal, neb); }
+        else caixaVista = desenharTubarao(p, pal, reduzido);
+      });
+
+      // 5. partículas, plâncton luminoso e ondas do toque
+      passoParticulas(dt, cam, p.drone.vz, cena.fluxos || [], reduzido);
+      desenharParticulas();
+      desenharOndas(cena.ondas || [], t, reduzido);
+
+      // 6. vinheta da lente
+      if (!vinheta) { vinheta = ctx.createRadialGradient(W / 2, H * 0.47, Math.min(W, H) * 0.35, W / 2, H * 0.47, Math.max(W, H) * 0.75); vinheta.addColorStop(0, 'rgba(0,0,0,0)'); vinheta.addColorStop(1, 'rgba(0,10,14,.55)'); }
+      ctx.fillStyle = vinheta; ctx.fillRect(0, 0, W, H);
+
+      // 7. batida no arenito: clarão rápido
+      if (p.drone.batida > 0 && !reduzido) { ctx.fillStyle = 'rgba(255,240,210,' + (p.drone.batida * 0.25).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
+
+      var caixaT = p.tubarao ? L.caixaTubarao(p, f, W, H) : null;
+      if (cena.hud !== false) hud(p, cena, caixaT);
+      return { caixaVista: caixaVista };
+    }
+
+    /** Copia a área da moldura (já renderizada, sem HUD) para um canvas de foto. */
+    function capturar(p, cena) {
+      render(p, Object.assign({}, cena, { hud: false, ondas: [] }));
+      var M = L.moldura(W, H), out = doc.createElement('canvas');
+      out.width = 900; out.height = 600;
+      var g = out.getContext('2d');
+      g.drawImage(canvas, M.x * dpr, M.y * dpr, M.w * dpr, M.h * dpr, 0, 0, out.width, out.height);
+      var b = L.caixaTubarao(p, f, W, H), meta = null;
+      if (b) {
+        var sx = out.width / M.w, sy = out.height / M.h;
+        meta = { x: (b.x - M.x) * sx, y: (b.y - M.y) * sy, w: b.w * sx, h: b.h * sy, flip: Math.cos(p.tubarao.rumo) < 0 };
+      }
+      return { canvas: out, caixa: meta };
+    }
+
+    redimensionar();
+    return { render: render, redimensionar: redimensionar, tela: tela, capturar: capturar, semearLuz: semearLuz, particulas: function () { return particulas; } };
+  }
+
+  return { create: create, PALETAS: PALETAS };
+});
+
+/* ---- src/som.js ---- */
+/*
+ * Som de água discreto, gerado na hora (Web Audio), sem arquivos e sem microfone.
+ * Só liga quando o jogador toca em "Som". Nada toca sozinho.
+ */
+(function (root) {
+  'use strict';
+  function create(win) {
+    var AC = win.AudioContext || win.webkitAudioContext;
+    var ctx = null, mestre = null, ligado = false;
+
+    function montar() {
+      ctx = new AC();
+      mestre = ctx.createGain(); mestre.gain.value = 0; mestre.connect(ctx.destination);
+      // ruído marrom em laço → passa-baixa com oscilação lenta (água ao redor do drone)
+      var n = ctx.sampleRate * 3, buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0), u = 0;
+      for (var i = 0; i < n; i++) { u = (u + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = u * 3.2; }
+      var fonte = ctx.createBufferSource(); fonte.buffer = buf; fonte.loop = true;
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 0.4;
+      var lfo = ctx.createOscillator(); lfo.frequency.value = 0.09;
+      var lfoG = ctx.createGain(); lfoG.gain.value = 180; lfo.connect(lfoG); lfoG.connect(lp.frequency);
+      var amb = ctx.createGain(); amb.gain.value = 0.5;
+      fonte.connect(lp); lp.connect(amb); amb.connect(mestre);
+      fonte.start(); lfo.start();
+    }
+
+    function alternar() {
+      if (!AC) return false;
+      if (!ctx) montar();
+      ligado = !ligado;
+      if (ligado && ctx.state === 'suspended') ctx.resume();
+      mestre.gain.cancelScheduledValues(ctx.currentTime);
+      mestre.gain.setTargetAtTime(ligado ? 0.16 : 0, ctx.currentTime, 0.25);
+      return ligado;
+    }
+
+    function bolha(forca) {
+      if (!ligado) return;
+      var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      var f0 = 260 + Math.random() * 200;
+      o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * 2.4, t + 0.09);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05 * (forca || 1), t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+      o.connect(g); g.connect(mestre); o.start(t); o.stop(t + 0.16);
+    }
+
+    function obturador() {
+      if (!ligado) return;
+      var t = ctx.currentTime, n = ctx.createBuffer(1, ctx.sampleRate * 0.08, ctx.sampleRate), d = n.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+      var s = ctx.createBufferSource(); s.buffer = n;
+      var hp = ctx.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 2400;
+      var g = ctx.createGain(); g.gain.value = 0.25;
+      s.connect(hp); hp.connect(g); g.connect(mestre); s.start(t);
+    }
+
+    return { alternar: alternar, bolha: bolha, obturador: obturador, ligado: function () { return ligado; }, disponivel: !!AC };
+  }
+  root.ExpSom = { create: create };
+})(typeof self !== 'undefined' ? self : this);
+
+/* ---- src/ficha.js ---- */
+/*
+ * Ficha do tubarão-tigre e textos da descoberta. Simulação educativa: a cena, o tubarão e a foto
+ * são do jogo e não representam avistamento real.
+ * ATENÇÃO: a página da fonte não pôde ser aberta nesta sessão (rede bloqueada). O fato das listras
+ * segue o texto enviado pelo pedido; os demais textos precisam de revisão editorial.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.ExpFicha = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  var FONTE = { texto: 'Florida Museum · Tiger Shark (perfil da espécie)', url: 'https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/tiger-shark/' };
+  return {
+    FONTE: FONTE,
+    descoberta: {
+      titulo: 'Descoberta: listras nos flancos',
+      texto: 'As faixas escuras nos lados do corpo dão o nome de “tigre”. Elas são mais marcadas nos jovens e vão ficando menos nítidas nos adultos.'
+    },
+    ficha: {
+      nomeComum: 'Tubarão-tigre',
+      nomeCientifico: 'Galeocerdo cuvier',
+      linhas: [
+        { rotulo: 'Como reconhecer', texto: 'Listras escuras nos flancos, mais marcadas nos jovens; focinho curto e largo.' },
+        { rotulo: 'Alimentação', texto: 'Dieta muito variada: peixes, tartarugas, aves marinhas e crustáceos.' },
+        { rotulo: 'Onde vive', texto: 'Mares tropicais e temperados quentes, do litoral ao mar aberto.' },
+        { rotulo: 'Interações com pessoas', texto: 'Está entre as espécies associadas a incidentes. Na praia, respeite as placas e o guarda-vidas.' }
+      ],
+      fonte: FONTE,
+      aviso: 'Simulação educativa: a cena, o tubarão e a foto são do jogo. Não representam avistamento real.'
+    }
+  };
+});
+
+/* ---- src/app.js ---- */
+/*
+ * Expedição aos Arrecifes · aplicação. Missão 1: Fotografe o tubarão misterioso.
+ * Sem geolocalização, câmera, microfone, rede de terceiros, armazenamento ou telemetria.
+ */
+(function () {
+  'use strict';
+  var L = window.ExpLogica, Arte = window.ExpArte, Render = window.ExpRender, Som = window.ExpSom, F = window.ExpFicha;
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  var mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+  var cfg = {
+    seed: Number(q.get('seed')) || Math.floor(Math.random() * 1e6),
+    local: q.get('arte') === 'local',
+    ritmo: Math.max(0.25, Math.min(4, Number(q.get('ritmo')) || 1)) // só para revisão/testes
+  };
+  var E = {
+    modo: 'carregando', rodada: 'normal', reduzidoForcado: q.get('reduzir') === '1',
+    bonusLiberado: false, bonusConcluido: false, album: [], luz: 0, seed: cfg.seed,
+    ondas: [], fluxos: [], drag: null, teclas: {}, tilt: { ativo: false, filtro: L.criarFiltroInclinacao(), vetor: null, ultimo: 0, calibrado: false, ouvinte: null, timer: 0 },
+    dicaVista: false, invalidas: 0
+  };
+  function reduzido() { return E.reduzidoForcado || !!(mqReduce && mqReduce.matches); }
+
+  var el = {
+    app: $('app'), cena: $('cena'), aviso: $('aviso'), status: $('status'), etapas: document.querySelectorAll('.etapa'),
+    bSom: $('bSom'), bIncl: $('bIncl'), bRecal: $('bRecal'), bReiniciar: $('bReiniciar'), bAlbum: $('bAlbum'),
+    joy: $('joy'), knob: $('joyKnob'), disparo: $('disparador'), dica: $('dica'), flash: $('flash'), seloArte: $('seloArte'),
+    inicio: $('inicio'), bComecar: $('bComecar'), bBonus: $('bBonus'), tgReduzir: $('tgReduzir'), tgLocal: $('tgLocal'),
+    rev: $('revelacao'), foto: $('foto'), desc: $('descoberta'), revAcoes: $('revAcoes'), bFicha: $('bFicha'), bAlbum2: $('bAlbum2'), bBonusFim: $('bBonusFim'), bRepetir: $('bRepetir'), revTitulo: $('revTitulo'),
+    ficha: $('ficha'), fichaCorpo: $('fichaCorpo'), fichaX: $('fichaX'),
+    album: $('album'), albumGrade: $('albumGrade'), albumX: $('albumX'), invalida: $('invalida')
+  };
+
+  var som = Som.create(window);
+  var A = null, R = null, p = null, tempo = 0, ultimoTs = 0;
+
+  // ------------------------------------------------------------------ avisos
+  var avisoT = 0;
+  function aviso(txt, tipo, ms) {
+    el.aviso.textContent = txt; el.aviso.hidden = false; el.aviso.setAttribute('data-tipo', tipo || 'info');
+    clearTimeout(avisoT);
+    if (ms !== 0) avisoT = setTimeout(function () { el.aviso.hidden = true; }, ms || 4200);
+  }
+
+  // ------------------------------------------------------------------ partida
+  function novaPartida(rodada) {
+    E.rodada = rodada;
+    E.seed = cfg.seed + (rodada === 'bonus' ? 31 : 0) + E.album.length * 7;
+    p = L.criarPartida(rodada, E.seed);
+    E.luz = 0; E.invalidas = 0;
+    el.app.setAttribute('data-rodada', rodada);
+    el.app.setAttribute('data-etapa', p.etapa);
+    el.disparo.hidden = true;
+    atualizarHud();
+  }
+
+  function comecar(rodada) {
+    novaPartida(rodada);
+    E.modo = 'jogando';
+    el.app.setAttribute('data-modo', 'jogando');
+    el.inicio.hidden = true; el.rev.hidden = true; fecharFolhas();
+    el.dica.hidden = E.dicaVista;
+    aviso(rodada === 'bonus'
+      ? 'Rodada bônus: águas turvas, corrente lateral e três arcos mais estreitos.'
+      : 'Etapa 1: pilote o drone pelos dois arcos naturais. Mire o vão com a cruz do centro.', 'info', 5200);
+    // foco na cena: setas e Espaço funcionam logo (sem ativar de novo o botão que iniciou)
+    el.cena.focus({ preventScroll: true });
+  }
+
+  function atualizarHud() {
+    var nomes = { arcos: 0, procurar: 1, acompanhar: 1, foto: 2, concluida: 3 };
+    var idx = nomes[p.etapa];
+    Array.prototype.forEach.call(el.etapas, function (li, i) {
+      li.setAttribute('data-estado', i < idx ? 'feita' : i === idx ? 'atual' : 'futura');
+      var barra = li.querySelector('i');
+      var v = i < idx ? 1 : i > idx ? 0 : i === 0 ? p.arcoAtual / p.arcos.length : i === 1 ? (p.etapa === 'acompanhar' ? p.acompanhar : 0) : 0;
+      barra.style.width = (v * 100).toFixed(1) + '%';
+    });
+    el.etapas[0].querySelector('b').textContent = 'Arcos ' + p.arcoAtual + '/' + p.arcos.length;
+    el.status.textContent = (p.R.nome) + ' · ' + ({ arcos: 'Etapa 1 de 3: arcos', procurar: 'Etapa 2 de 3: encontre o tubarão', acompanhar: 'Etapa 2 de 3: acompanhe', foto: 'Etapa 3 de 3: foto', concluida: 'Missão concluída' })[p.etapa] +
+      (p.raspadas ? ' · raspadas ' + p.raspadas : '') + (p.fotosInvalidas ? ' · fotos refeitas ' + p.fotosInvalidas : '');
+    el.cena.setAttribute('aria-label', 'Vista da câmera do drone sob a água. ' + el.status.textContent + '.');
+  }
+
+  function processarEventos() {
+    p.eventos.forEach(function (ev) {
+      if (ev.tipo === 'arco') {
+        E.luz = Math.min(2, E.luz + 0.35);
+        aviso(ev.dados.indice < ev.dados.total ? 'Passou pelo arco ' + ev.dados.indice + ' de ' + ev.dados.total + '! Agora o próximo.' : 'Arcos concluídos! A água clareia à frente.', 'ok');
+        R.semearLuz(R.tela().W / 2, R.tela().H * 0.47, reduzido() ? 0 : 14);
+      } else if (ev.tipo === 'raspou') {
+        aviso(ev.dados.motivo + ' (tentativa ' + (p.raspadas + 1) + ')', 'erro', 5200);
+      } else if (ev.tipo === 'etapa') {
+        el.app.setAttribute('data-etapa', ev.dados.etapa);
+        if (ev.dados.etapa === 'procurar') aviso('Etapa 2: algo se move entre os cabeços de arenito. Procure o tubarão misterioso seguindo os ecos na borda da tela.', 'info', 6000);
+        if (ev.dados.etapa === 'acompanhar') { E.luz = Math.min(2, E.luz + 0.35); aviso('Achou! Acompanhe: mantenha o tubarão no centro até encher o anel amarelo.', 'ok', 5000); }
+        if (ev.dados.etapa === 'foto') {
+          E.luz = Math.min(2, E.luz + 0.35);
+          el.disparo.hidden = false;
+          aviso('Etapa 3: fotografe quando ele estiver DE LADO e inteiro dentro da moldura. Toque no botão redondo (ou Espaço).', 'info', 6500);
+        }
+      } else if (ev.tipo === 'concluida') concluir();
+    });
+    p.eventos.length = 0;
+  }
+
+  // ------------------------------------------------------------------ foto
+  function fotografar() {
+    if (E.modo !== 'jogando' || !p || p.etapa !== 'foto') return;
+    var cena = { t: tempo, luz: E.luz, ondas: [], fluxos: [] };
+    var foto = R.capturar(p, cena);
+    var av = L.fotografar(p, R.tela());
+    som.obturador();
+    el.flash.classList.remove('on'); void el.flash.offsetWidth; el.flash.classList.add('on');
+    el.app.setAttribute('data-ultima-foto', av.codigo);
+    if (av.valida) {
+      E.ultimaFoto = { canvas: foto.canvas, caixa: foto.caixa, rodada: E.rodada, tentativa: p.fotos, hora: new Date() };
+    } else {
+      E.invalidas++;
+      mostrarInvalida(foto.canvas, av.motivo);
+      aviso(av.motivo, 'erro', 5600);
+    }
+    atualizarHud();
+    processarEventos();
+  }
+
+  function mostrarInvalida(cv, motivo) {
+    var c = el.invalida.querySelector('canvas'), g = c.getContext('2d');
+    g.drawImage(cv, 0, 0, c.width, c.height);
+    el.invalida.querySelector('span').textContent = 'Não valeu';
+    el.invalida.setAttribute('title', motivo);
+    el.invalida.hidden = false;
+    el.invalida.classList.remove('sai'); void el.invalida.offsetWidth; el.invalida.classList.add('sai');
+    clearTimeout(mostrarInvalida.t); mostrarInvalida.t = setTimeout(function () { el.invalida.hidden = true; }, 2600);
+  }
+
+  function concluir() {
+    E.modo = 'revelando';
+    el.app.setAttribute('data-modo', 'revelando');
+    el.disparo.hidden = true;
+    var f = E.ultimaFoto;
+    E.album.push(f);
+    if (E.rodada === 'normal') E.bonusLiberado = true; else E.bonusConcluido = true;
+    atualizarAlbumBotao();
+    el.rev.hidden = false;
+    el.revAcoes.hidden = true; el.desc.hidden = true;
+    el.revTitulo.textContent = E.rodada === 'bonus' ? 'Rodada bônus concluída!' : 'Missão concluída: foto registrada!';
+    revelar(f, function () {
+      el.desc.hidden = false;
+      el.revAcoes.hidden = false;
+      el.bBonusFim.hidden = E.rodada === 'bonus';
+      el.bBonusFim.textContent = 'Jogar rodada bônus: águas turvas';
+      el.app.setAttribute('data-modo', 'fim');
+      E.modo = 'fim';
+      el.bFicha.focus();
+    });
+  }
+
+  // ------------------------------------------------------------------ revelação fotográfica
+  var grao = null;
+  function texturaGrao() {
+    if (grao) return grao;
+    grao = document.createElement('canvas'); grao.width = 300; grao.height = 200;
+    var g = grao.getContext('2d'), im = g.createImageData(300, 200);
+    for (var i = 0; i < im.data.length; i += 4) { var v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+    g.putImageData(im, 0, 0);
+    return grao;
+  }
+
+  function revelar(f, pronto) {
+    var cv = el.foto, g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    var tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; var tg = tmp.getContext('2d');
+    var cx = f.caixa ? f.caixa.x + f.caixa.w / 2 : W / 2, cy = f.caixa ? f.caixa.y + f.caixa.h / 2 : H / 2;
+    var listras = (A.listras || []).map(function (s) {
+      var u = f.caixa.flip ? 1 - s.u : s.u;
+      return { x: f.caixa.x + u * f.caixa.w, y: f.caixa.y + s.v * f.caixa.h };
+    });
+    var dur = reduzido() ? 0.9 : 5.2, t0 = performance.now();
+    el.rev.setAttribute('data-revelando', '1');
+    function quadro(ts) {
+      var tau = Math.min(1, (ts - t0) / 1000 / dur);
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      g.fillStyle = '#071417'; g.fillRect(0, 0, W, H);
+      // 1) imagem surge do centro do tubarão (banho revelador)
+      var r = Math.max(W, H) * 1.2 * easeOut(Math.min(1, tau / (reduzido() ? 0.3 : 0.5)));
+      tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, W, H); tg.drawImage(f.canvas, 0, 0, W, H);
+      tg.globalCompositeOperation = 'destination-in';
+      var mg = tg.createRadialGradient(cx, cy, 0, cx, cy, Math.max(1, r));
+      mg.addColorStop(0, 'rgba(0,0,0,1)'); mg.addColorStop(0.72, 'rgba(0,0,0,.9)'); mg.addColorStop(1, 'rgba(0,0,0,0)');
+      tg.fillStyle = mg; tg.fillRect(0, 0, W, H);
+      g.drawImage(tmp, 0, 0);
+      // 2) da tinta azulada e sem cor para a cor plena
+      var cor = clamp01((tau - 0.25) / 0.35);
+      g.globalCompositeOperation = 'saturation'; g.globalAlpha = 1 - cor; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'multiply'; g.globalAlpha = (1 - cor) * 0.6; g.fillStyle = '#4f86a0'; g.fillRect(0, 0, W, H);
+      // 3) grão de emulsão que vai sumindo
+      g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.45 * (1 - clamp01((tau - 0.15) / 0.6)) + 0.05;
+      g.drawImage(texturaGrao(), (Math.random() * 40) | 0, (Math.random() * 40) | 0, W + 60, H + 60, -30, -30, W + 60, H + 60);
+      // 4) vaga-lumes: as listras dos flancos acendem uma a uma
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1;
+      var inicioL = reduzido() ? 0.3 : 0.6;
+      listras.forEach(function (s, i) {
+        var ti = inicioL + i * (reduzido() ? 0 : 0.045), k = clamp01((tau - ti) / 0.12);
+        if (k <= 0) return;
+        var pulso = reduzido() ? 1 : 0.75 + 0.25 * Math.sin(ts / 220 + i);
+        var rr = Math.min(22, f.caixa.h * 0.18) * k, gr = g.createRadialGradient(s.x, s.y, 0, s.x, s.y, rr * 2);
+        gr.addColorStop(0, 'rgba(255,230,140,' + (0.55 * k * pulso).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,230,140,0)');
+        g.fillStyle = gr; g.fillRect(s.x - rr * 2, s.y - rr * 2, rr * 4, rr * 4);
+        g.strokeStyle = 'rgba(255,240,180,' + (0.8 * k).toFixed(3) + ')'; g.lineWidth = 3;
+        var hh = f.caixa.h * 0.2; g.lineWidth = Math.max(2, Math.min(3, f.caixa.h * 0.02));
+        g.beginPath(); g.moveTo(s.x, s.y - hh); g.lineTo(s.x, s.y + hh); g.stroke();
+      });
+      if (tau > (reduzido() ? 0.4 : 0.88) && listras.length) {
+        g.globalCompositeOperation = 'source-over';
+        var a0 = listras[Math.floor(listras.length / 2)], ly = Math.max(40, f.caixa.y - 40);
+        g.strokeStyle = 'rgba(255,240,180,.9)'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(a0.x, a0.y - f.caixa.h * 0.25); g.lineTo(a0.x, ly + 8); g.stroke();
+        g.font = '600 30px system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff6d8';
+        g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 8;
+        g.fillText('listras nos flancos', Math.max(150, Math.min(W - 150, a0.x)), ly); g.shadowBlur = 0;
+      }
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      if (tau < 1) requestAnimationFrame(quadro);
+      else { el.rev.setAttribute('data-revelando', '0'); pronto(); }
+    }
+    requestAnimationFrame(quadro);
+  }
+  function easeOut(x) { return 1 - Math.pow(1 - x, 3); }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+
+  // ------------------------------------------------------------------ ficha e álbum
+  var abertoPor = null;
+  function abrirFolha(folha, origem) {
+    abertoPor = origem || document.activeElement;
+    folha.hidden = false;
+    folha.querySelector('.x').focus();
+  }
+  function fecharFolhas() {
+    var aberta = !el.ficha.hidden || !el.album.hidden;
+    el.ficha.hidden = true; el.album.hidden = true;
+    if (aberta && abertoPor && abertoPor.offsetParent !== null) abertoPor.focus();
+  }
+  function copiaFoto(f, larg) {
+    var c = document.createElement('canvas'); c.width = f.canvas.width; c.height = f.canvas.height;
+    c.getContext('2d').drawImage(f.canvas, 0, 0);
+    c.className = 'foto-copia'; if (larg) c.style.width = larg;
+    return c;
+  }
+  function abrirFicha(origem) {
+    var fi = F.ficha, f = E.album[E.album.length - 1];
+    el.fichaCorpo.innerHTML =
+      '<figure class="ficha-foto"></figure>' +
+      '<p class="selo-sim">Simulação educativa</p>' +
+      '<h2 id="fichaNome">' + fi.nomeComum + '</h2><p class="sci"><i>' + fi.nomeCientifico + '</i></p>' +
+      '<dl>' + fi.linhas.map(function (l) { return '<div><dt>' + l.rotulo + '</dt><dd>' + l.texto + '</dd></div>'; }).join('') + '</dl>' +
+      '<p class="fonte">Fonte: <a href="' + fi.fonte.url + '" target="_blank" rel="noopener noreferrer">' + fi.fonte.texto + '</a></p>' +
+      '<p class="aviso-sim">' + fi.aviso + '</p>';
+    if (f) {
+      var fig = el.fichaCorpo.querySelector('.ficha-foto');
+      fig.appendChild(copiaFoto(f));
+      fig.insertAdjacentHTML('beforeend', '<figcaption>Sua foto no jogo · ' + (f.rodada === 'bonus' ? 'rodada bônus' : 'rodada 1') + '</figcaption>');
+    }
+    abrirFolha(el.ficha, origem);
+  }
+  function abrirAlbum(origem) {
+    el.albumGrade.innerHTML = '';
+    if (!E.album.length) el.albumGrade.innerHTML = '<p class="vazio">Ainda sem fotos. Complete a missão para registrar a primeira.</p>';
+    E.album.forEach(function (f, i) {
+      var li = document.createElement('li');
+      li.appendChild(copiaFoto(f));
+      var h = f.hora, hh = ('0' + h.getHours()).slice(-2) + ':' + ('0' + h.getMinutes()).slice(-2);
+      li.insertAdjacentHTML('beforeend', '<p><b>Foto ' + (i + 1) + '</b> · ' + (f.rodada === 'bonus' ? 'Rodada bônus' : 'Rodada 1') + ' · tentativa ' + f.tentativa + ' · ' + hh + '</p>');
+      el.albumGrade.appendChild(li);
+    });
+    abrirFolha(el.album, origem);
+  }
+  function atualizarAlbumBotao() {
+    el.bAlbum.hidden = !E.album.length;
+    el.bAlbum.querySelector('span').textContent = String(E.album.length);
+    el.bAlbum.setAttribute('aria-label', 'Álbum: ' + E.album.length + (E.album.length === 1 ? ' foto' : ' fotos'));
+    el.bBonus.hidden = !E.bonusLiberado;
+  }
+
+  // ------------------------------------------------------------------ entradas
+  function raioJoy() { return Math.max(52, Math.min(80, R.tela().W * 0.17)); }
+
+  el.cena.addEventListener('pointerdown', function (e) {
+    if (E.drag || (e.button && e.button !== 0)) return;
+    e.preventDefault();
+    var r = el.cena.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    E.drag = { id: e.pointerId, ox: x, oy: y, x: x, y: y, ux: x, uy: y, ut: performance.now() };
+    try { el.cena.setPointerCapture(e.pointerId); } catch (x2) { /* ignora */ }
+    onda(x, y, 1);
+    el.joy.hidden = false;
+    el.joy.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    el.knob.style.transform = 'translate(0px,0px)';
+    if (!E.dicaVista && E.modo === 'jogando') { E.dicaVista = true; el.dica.hidden = true; }
+  });
+  el.cena.addEventListener('pointermove', function (e) {
+    var d = E.drag; if (!d || d.id !== e.pointerId) return;
+    var r = el.cena.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, agora = performance.now();
+    var dtm = Math.max(8, agora - d.ut);
+    E.fluxos.push({ x: x, y: y, vx: (x - d.x) / dtm * 1000, vy: (y - d.y) / dtm * 1000, t: tempo });
+    d.x = x; d.y = y; d.ut = agora;
+    if (Math.hypot(x - d.ux, y - d.uy) > 38) { onda(x, y, 0.5); d.ux = x; d.uy = y; }
+    var v = vetorDrag();
+    el.knob.style.transform = 'translate(' + (v.x * raioJoy()) + 'px,' + (v.y * raioJoy()) + 'px)';
+  });
+  function soltar(e) { if (E.drag && E.drag.id === e.pointerId) { E.drag = null; el.joy.hidden = true; } }
+  el.cena.addEventListener('pointerup', soltar);
+  el.cena.addEventListener('pointercancel', soltar);
+
+  function vetorDrag() {
+    var d = E.drag; if (!d) return null;
+    var R0 = raioJoy(), x = (d.x - d.ox) / R0, y = (d.y - d.oy) / R0, n = Math.hypot(x, y);
+    if (n > 1) { x /= n; y /= n; }
+    return { x: x, y: y };
+  }
+
+  function onda(x, y, forca) {
+    E.ondas.push({ x: x, y: y, t0: tempo, forca: forca });
+    if (E.ondas.length > 24) E.ondas.shift();
+    if (R && !reduzido()) R.semearLuz(x, y, forca >= 1 ? 4 : 1);
+    som.bolha(forca);
+  }
+
+  var TECLAS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1], A: [-1, 0], D: [1, 0], W: [0, -1], S: [0, 1] };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { if (!el.ficha.hidden || !el.album.hidden) { e.preventDefault(); fecharFolhas(); } return; }
+    var alvo = e.target, emControle = alvo && /^(BUTTON|A|INPUT)$/.test(alvo.tagName);
+    if (TECLAS[e.key] && !emControle && E.modo === 'jogando') { e.preventDefault(); E.teclas[e.key] = true; return; }
+    if ((e.key === ' ' || e.key === 'Enter') && !emControle && E.modo === 'jogando') { e.preventDefault(); if (!e.repeat) fotografar(); }
+  });
+  document.addEventListener('keyup', function (e) { delete E.teclas[e.key]; });
+  window.addEventListener('blur', function () { E.teclas = {}; });
+
+  function vetorTeclado() {
+    var x = 0, y = 0, k;
+    for (k in E.teclas) { x += TECLAS[k][0]; y += TECLAS[k][1]; }
+    if (!x && !y) return null;
+    var n = Math.hypot(x, y); return { x: x / n, y: y / n };
+  }
+
+  // ------------------------------------------------------------------ inclinação (opcional, só após toque explícito)
+  function eixosTela(e) {
+    var ang = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (window.orientation || 0);
+    if (ang === 90) return { beta: -e.gamma, gamma: e.beta };
+    if (ang === -90 || ang === 270) return { beta: e.gamma, gamma: -e.beta };
+    return { beta: e.beta, gamma: e.gamma };
+  }
+  function ouvirInclinacao(e) {
+    var ax = eixosTela(e);
+    var r = L.amostraInclinacao(E.tilt.filtro, ax.beta, ax.gamma);
+    if (!r) return;
+    E.tilt.ultimo = performance.now();
+    if (!E.tilt.calibrado && !r.calibrando) {
+      E.tilt.calibrado = true;
+      estadoIncl('ligada');
+      aviso('Inclinação ligada e calibrada. Incline o celular para pilotar. O arrasto continua valendo.', 'ok');
+    }
+    E.tilt.vetor = r.calibrando ? null : { x: r.x, y: r.y };
+  }
+  function estadoIncl(s) {
+    el.bIncl.setAttribute('data-estado', s);
+    el.bIncl.setAttribute('aria-pressed', s === 'ligada' || s === 'calibrando' ? 'true' : 'false');
+    el.bIncl.setAttribute('aria-label', s === 'ligada' ? 'Desativar inclinação' : s === 'calibrando' ? 'Calibrando inclinação' : 'Ativar inclinação');
+    el.bRecal.hidden = s !== 'ligada';
+    el.app.setAttribute('data-inclinacao', s);
+  }
+  function desligarInclinacao(motivo) {
+    if (E.tilt.ouvinte) window.removeEventListener('deviceorientation', E.tilt.ouvinte);
+    E.tilt.ouvinte = null; E.tilt.ativo = false; E.tilt.vetor = null; E.tilt.calibrado = false;
+    clearTimeout(E.tilt.timer);
+    estadoIncl('desligada');
+    if (motivo) aviso(motivo, 'info', 6500);
+  }
+  function calibrarInclinacao() {
+    L.calibrar(E.tilt.filtro); E.tilt.calibrado = false; E.tilt.vetor = null;
+    estadoIncl('calibrando');
+    aviso('Calibrando: segure o celular parado na posição confortável…', 'info', 2500);
+    clearTimeout(E.tilt.timer);
+    E.tilt.timer = setTimeout(function () {
+      if (!E.tilt.calibrado) desligarInclinacao('O sensor de inclinação não respondeu. Siga pilotando com o arrasto: toque e arraste em qualquer lugar.');
+    }, 2200);
+  }
+  function ativarInclinacao() {
+    if (E.tilt.ativo) { desligarInclinacao('Inclinação desligada. Pilote arrastando o dedo.'); return; }
+    var DOE = window.DeviceOrientationEvent;
+    if (!DOE) { desligarInclinacao('Este aparelho não oferece inclinação. Pilote arrastando o dedo em qualquer lugar.'); return; }
+    function ligar() {
+      E.tilt.ativo = true;
+      E.tilt.ouvinte = ouvirInclinacao;
+      window.addEventListener('deviceorientation', ouvirInclinacao);
+      calibrarInclinacao();
+    }
+    if (typeof DOE.requestPermission === 'function') {
+      estadoIncl('pedindo');
+      Promise.resolve().then(function () { return DOE.requestPermission(); }).then(function (r) {
+        if (r === 'granted') ligar();
+        else desligarInclinacao('Permissão de inclinação recusada. Tudo bem: pilote arrastando o dedo em qualquer lugar da tela.');
+      }, function () { desligarInclinacao('Não foi possível pedir a inclinação. Pilote arrastando o dedo em qualquer lugar da tela.'); });
+    } else ligar();
+  }
+  el.bIncl.addEventListener('click', ativarInclinacao);
+  el.bRecal.addEventListener('click', function () { if (E.tilt.ativo) calibrarInclinacao(); });
+
+  function controle() {
+    var v = vetorDrag() || vetorTeclado();
+    if (!v && E.tilt.ativo && E.tilt.calibrado && E.tilt.vetor) v = E.tilt.vetor;
+    return v || { x: 0, y: 0 };
+  }
+
+  // ------------------------------------------------------------------ botões
+  el.bSom.addEventListener('click', function () {
+    var on = som.alternar();
+    el.bSom.setAttribute('aria-pressed', on ? 'true' : 'false');
+    el.bSom.setAttribute('aria-label', on ? 'Desligar som da água' : 'Ligar som da água');
+    if (!som.disponivel) aviso('Som indisponível neste navegador.', 'info');
+  });
+  el.bReiniciar.addEventListener('click', function () {
+    var r = E.rodada;
+    comecar(r);
+    aviso('Missão reiniciada do começo (' + (r === 'bonus' ? 'rodada bônus' : 'rodada 1') + ').', 'info');
+  });
+  el.bAlbum.addEventListener('click', function () { abrirAlbum(el.bAlbum); });
+  el.bAlbum2.addEventListener('click', function () { abrirAlbum(el.bAlbum2); });
+  el.bFicha.addEventListener('click', function () { abrirFicha(el.bFicha); });
+  el.fichaX.addEventListener('click', fecharFolhas);
+  el.albumX.addEventListener('click', fecharFolhas);
+  el.bComecar.addEventListener('click', function () { comecar('normal'); });
+  el.bBonus.addEventListener('click', function () { comecar('bonus'); });
+  el.bBonusFim.addEventListener('click', function () { comecar('bonus'); });
+  el.bRepetir.addEventListener('click', function () { comecar('normal'); });
+  el.disparo.addEventListener('click', fotografar);
+  el.tgReduzir.addEventListener('change', function () { E.reduzidoForcado = el.tgReduzir.checked; el.app.setAttribute('data-reduzido', reduzido() ? '1' : '0'); });
+  el.tgLocal.addEventListener('change', function () {
+    var u = new URL(location.href);
+    if (el.tgLocal.checked) u.searchParams.set('arte', 'local'); else u.searchParams.delete('arte');
+    location.replace(u.toString());
+  });
+
+  // ------------------------------------------------------------------ laço
+  function laco(ts) {
+    var dt = ultimoTs ? Math.min(0.1, (ts - ultimoTs) / 1000) : 1 / 60;
+    ultimoTs = ts;
+    if (document.hidden) { requestAnimationFrame(laco); return; }
+    dt *= cfg.ritmo;
+    tempo += dt;
+    if (E.tilt.ativo && E.tilt.calibrado && performance.now() - E.tilt.ultimo > 1800) {
+      desligarInclinacao('O sensor de inclinação parou de responder. Voltamos ao arrasto: toque e arraste em qualquer lugar.');
+    }
+    E.fluxos = E.fluxos.filter(function (f) { return tempo - f.t < 0.25; });
+    E.ondas = E.ondas.filter(function (o) { return tempo - o.t0 < 2; });
+    if (E.modo === 'jogando') {
+      var u = controle(), passos = Math.ceil(dt / 0.034), sub = dt / passos;
+      el.app.setAttribute('data-controle', vetorDrag() ? 'arrasto' : vetorTeclado() ? 'teclado' : E.tilt.ativo && E.tilt.calibrado ? 'inclinacao' : 'nenhum');
+      for (var i = 0; i < passos; i++) L.passo(p, sub, u, R.tela());
+      processarEventos();
+      atualizarHud();
+    }
+    R.render(p, { t: tempo, luz: E.luz, ondas: E.ondas, fluxos: E.fluxos, hud: E.modo === 'jogando' });
+    requestAnimationFrame(laco);
+  }
+
+  // ------------------------------------------------------------------ início
+  el.tgReduzir.checked = E.reduzidoForcado;
+  el.tgLocal.checked = cfg.local;
+  el.app.setAttribute('data-reduzido', reduzido() ? '1' : '0');
+  if (mqReduce && mqReduce.addEventListener) mqReduce.addEventListener('change', function () { el.app.setAttribute('data-reduzido', reduzido() ? '1' : '0'); });
+  estadoIncl('desligada');
+  window.addEventListener('resize', function () { if (R) R.redimensionar(); });
+
+  Arte.preparar(document, { local: cfg.local, reduzido: reduzido(), timeoutMs: 6000 }).then(function (arte) {
+    A = arte;
+    el.app.setAttribute('data-arte', A.origem);
+    el.seloArte.hidden = A.origem === 'dedicada';
+    el.seloArte.textContent = A.origem === 'mista' ? 'Arte dedicada parcial + arte local provisória' : 'Arte local provisória · aguardando arte dedicada';
+    R = Render.create(el.cena, A, { reduzido: reduzido });
+    novaPartida('normal');
+    E.modo = 'inicio';
+    el.app.setAttribute('data-modo', 'inicio');
+    el.inicio.hidden = false;
+    el.bComecar.focus();
+    requestAnimationFrame(laco);
+  });
+
+  // Gancho de inspeção para testes (sem dados pessoais).
+  window.__exp = {
+    E: E, cfg: cfg,
+    partida: function () { return p; },
+    tela: function () { return R && R.tela(); },
+    arte: function () { return A && { origem: A.origem, usados: A.usados.slice() }; },
+    avaliar: function () { return p && R ? L.avaliarFoto(p, R.tela().f, R.tela().W, R.tela().H) : null; },
+    alvoTela: function () {
+      if (!p || !R) return null;
+      var T = R.tela(), alvo;
+      if (p.etapa === 'arcos') { var a = p.arcos[p.arcoAtual]; if (!a) return null; alvo = { x: a.x, y: a.y }; }
+      else if (p.tubarao) alvo = { x: p.tubarao.x, y: p.tubarao.y };
+      else return null;
+      return { dx: alvo.x - p.drone.x, dy: alvo.y - p.drone.y, etapa: p.etapa, W: T.W, H: T.H };
+    }
+  };
+})();
+
+</script>
+</body>
+</html>
