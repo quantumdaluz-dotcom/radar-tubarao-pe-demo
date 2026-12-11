@@ -7,6 +7,7 @@
   grid-template-rows: auto auto 1fr;
   gap: clamp(20px, 2.7vw, 32px) clamp(32px, 5vw, 74px);
   text-align: left;
+  scroll-margin-top: 16px;
 }
 .radar-split-intro { grid-area: intro; }
 #essencia .radar-split-intro h2 {
@@ -19,16 +20,18 @@
 }
 #essencia .radar-split-intro p { max-width: 49ch; margin: 0; color: var(--secondary); font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.55; }
 .radar-split-intro strong { padding-inline: .13em; border-radius: 4px; background: #d5f2ef; color: #073d4d; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.radar-split-how { grid-area: how; scroll-margin-top: 22px; }
+#essencia .radar-split-how { grid-area: how; scroll-margin-top: 22px; text-align: left; }
+#essencia .radar-split-how h3 { text-align: left; }
 .radar-split-how h3, .radar-split-resources h3 { margin: 0 0 13px; font-size: clamp(1.15rem, 2vw, 1.36rem); color: var(--ink); }
 .radar-video-steps { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
 .radar-video-steps li { display: grid; grid-template-columns: 30px minmax(0,1fr); align-items: start; gap: 10px; }
 .radar-video-marker { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #9ccbd0; border-radius: 50%; background: #edf7f8; color: #075064; font-weight: 750; }
-.radar-video-steps li > div { padding-top: 4px; }
+#essencia .radar-video-steps li > div { padding-top: 4px; text-align: left; }
 .radar-video-step-icon, .radar-news-bell { margin-right: .3em; }
 .radar-video-steps strong { color: #164e62; font-size: .96rem; line-height: 1.4; }
 .radar-video-steps p { margin: 2px 0 0; color: var(--secondary); font-size: .88rem; line-height: 1.45; }
 .radar-split-extras { grid-area: extras; padding-top: 17px; border-top: 1px solid #c6dfe4; }
+#essencia #recursos.radar-split-resources { padding: 0; }
 .radar-split-resources ul { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 22px; list-style: none; padding: 0; margin: 0; }
 .radar-split-resources h4 { margin: 0 0 3px; color: #164e62; line-height: 1.3; font-size: .9rem; }
 .radar-split-resources p { margin: 0; color: var(--secondary); font-size: .83rem; line-height: 1.45; }
