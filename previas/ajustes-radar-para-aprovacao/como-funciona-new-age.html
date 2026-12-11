@@ -2,14 +2,13 @@
 #essencia.radar-about-split {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  grid-template-areas: "intro media" "how media";
+  grid-template-areas: "copy media";
   align-items: start;
-  grid-template-rows: 1fr 1fr;
   gap: clamp(20px, 2.7vw, 32px) clamp(32px, 5vw, 74px);
   text-align: left;
   scroll-margin-top: 16px;
 }
-.radar-split-intro { grid-area: intro; align-self: end; }
+.radar-split-copy { grid-area: copy; align-self: center; display: grid; gap: clamp(20px,3.3vw,36px); min-width: 0; }
 #essencia .radar-split-intro h2 {
   max-width: 19ch;
   margin: 0 0 12px;
@@ -20,16 +19,22 @@
 }
 #essencia .radar-split-intro p { max-width: 49ch; margin: 0; color: var(--secondary); font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.55; }
 .radar-split-intro strong { padding-inline: .13em; border-radius: 4px; background: #d5f2ef; color: #073d4d; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-#essencia .radar-split-how { grid-area: how; scroll-margin-top: 22px; text-align: left; }
+#essencia .radar-split-how { scroll-margin-top: 22px; text-align: left; }
 #essencia .radar-split-how h3 { text-align: left; }
 .radar-split-how h3 { margin: 0 0 13px; font-size: clamp(1.15rem, 2vw, 1.36rem); color: var(--ink); }
-.radar-video-steps { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
-.radar-video-steps li { display: grid; grid-template-columns: 30px minmax(0,1fr); align-items: start; gap: 10px; }
-.radar-video-marker { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #9ccbd0; border-radius: 50%; background: #edf7f8; color: #075064; font-weight: 750; }
-#essencia .radar-video-steps li > div { padding-top: 4px; text-align: left; }
-.radar-video-step-icon { margin-right: .3em; }
-.radar-video-steps strong { color: #164e62; font-size: .96rem; line-height: 1.4; }
-.radar-video-steps p { margin: 2px 0 0; color: var(--secondary); font-size: .88rem; line-height: 1.45; }
+.radar-video-steps {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: clamp(18px,2.8vw,32px) clamp(10px,2.3vw,26px);
+  max-width: 35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#essencia .radar-video-steps li { min-width: 0; text-align: center; }
+.radar-feature-icon { display: block; width: clamp(32px,4vw,44px); height: auto; margin: 0 auto 9px; color: #087b8b; }
+.radar-video-steps strong { display: block; color: #164e62; font-size: clamp(.89rem,1.5vw,1rem); line-height: 1.35; }
+.radar-video-steps p { margin: 4px 0 0; color: var(--secondary); font-size: .82rem; line-height: 1.4; }
 .radar-split-media {
   grid-area: media;
   align-self: stretch;
@@ -46,7 +51,7 @@
 .radar-how-film figcaption span { color: var(--secondary); font-size: .79rem; }
 .radar-how-film video { display: block; box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 9/16; margin: 0 auto; border: 4px solid #143e52; border-radius: 20px; background: #0b394d; box-shadow: 0 14px 28px #0b394d29; }
 @media (max-width: 767px) {
-  #essencia.radar-about-split { grid-template-columns: minmax(0,1fr); grid-template-areas: "intro" "how" "media"; grid-template-rows: none; gap: 22px; }
+  #essencia.radar-about-split { grid-template-columns: minmax(0,1fr); grid-template-areas: "copy" "media"; gap: 22px; }
   #essencia .radar-split-intro h2 { max-width: none; }
   .radar-how-film { width: min(100%, 242px); }
 }
@@ -64,14 +69,31 @@
 <li class="layer-slide"><img class="layer-art" src="radar-site/camadas-ilustradas/expedicao.webp" alt="Ilustração do jogo com uma câmera fotografando a vida marinha nos arrecifes." loading="lazy" decoding="async"><div class="layer-detail"><img src="radar-site/media/camada-expedicao.jpg" alt="" width="32" height="32" loading="lazy"><div><h3>Expedição aos Arrecifes</h3><p>Fotografe espécies e complete seu álbum no jogo educativo.</p></div></div></li></ul></div></section></div>
 <div class="band essence-band radar-preview-about">
 <section id="essencia" class="more polished radar-about-split" aria-labelledby="essence-title">
-  <div class="radar-split-intro"><h2 id="essence-title">O que é o Radar Tubarão PE?</h2><p><strong>Mapa da orla de Pernambuco</strong> para consultar riscos, condições do mar e serviços.</p></div>
+  <div class="radar-split-copy">
+    <div class="radar-split-intro"><h2 id="essence-title">O que é o Radar Tubarão PE?</h2><p><strong>Mapa da orla de Pernambuco</strong> para consultar riscos, condições do mar e serviços.</p></div>
   <div id="como" class="radar-split-how" aria-labelledby="radar-how-title">
-<h3 id="radar-how-title">Como funciona</h3>
-<ol class="radar-video-steps" role="list">
-  <li><span class="radar-video-marker" aria-hidden="true">1</span><div><strong><span class="radar-video-step-icon" aria-hidden="true">🗺️</span>Abra o mapa</strong></div></li>
-  <li><span class="radar-video-marker" aria-hidden="true">2</span><div><strong><span class="radar-video-step-icon" aria-hidden="true">🧭</span>Escolha uma camada</strong></div></li>
-  <li><span class="radar-video-marker" aria-hidden="true">3</span><div><strong><span class="radar-video-step-icon" aria-hidden="true">🦈</span>Veja os pontos no mapa</strong><p>Ex.: acidentes com tubarões.</p></div></li>
-</ol></div>
+      <h3 id="radar-how-title">Como funciona</h3>
+      <ol class="radar-video-steps" role="list">
+        <li>
+          <svg class="radar-feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg>
+          <strong>Abra o mapa</strong>
+        </li>
+        <li>
+          <svg class="radar-feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.2 15.2 5.3 5.3"/></svg>
+          <strong>Busque sua praia</strong>
+        </li>
+        <li>
+          <svg class="radar-feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 9 5-9 5-9-5 9-5zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></svg>
+          <strong>Escolha uma camada</strong>
+        </li>
+        <li>
+          <svg class="radar-feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 10c0 5-7 10.5-7 10.5S5 15 5 10a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2.1"/></svg>
+          <strong>Veja os pontos no mapa</strong>
+          <p>Ex.: acidentes com tubarões.</p>
+        </li>
+      </ol>
+    </div>
+  </div>
   <div class="radar-split-media">
     <figure class="radar-how-film">
     <figcaption><strong>Veja como usar o Radar</strong><span>34 segundos</span></figcaption>
