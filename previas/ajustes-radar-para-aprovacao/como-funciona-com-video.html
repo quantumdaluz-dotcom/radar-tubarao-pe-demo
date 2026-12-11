@@ -1,0 +1,115 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta property="og:type" content="website"><meta property="og:title" content="Radar Tubarão PE"><meta property="og:description" content="Consulte sua praia e explore as condições do mar e as informações da orla de Pernambuco."><meta property="og:url" content="https://radartubaraope.com.br/"><meta property="og:image" content="https://radartubaraope.com.br/radar-site/media/mapa.webp"><title>Radar Tubarão PE · Prévia de ajustes</title><meta name="description" content="Consulte informações sobre a orla de Pernambuco, as condições do mar e registros históricos no mapa do Radar Tubarão PE."><link rel="stylesheet" href="radar-site/vitalsense-base.css"><link rel="stylesheet" href="radar-site/radar.css"><link rel="stylesheet" href="radar-site/abertura-20261211.css"><link rel="stylesheet" href="radar-site/carrossel-20261211.css"><link rel="stylesheet" href="radar-site/ajustes-aprovacao.css"><style>
+.radar-how { scroll-margin-top: 18px; margin-bottom: 24px; border: 1px solid #c8e3e9; border-radius: 18px; background: linear-gradient(140deg,#f9fdfd,#e3f3f5); padding: clamp(20px,4vw,34px); color: var(--ink); }
+.radar-how h3 { margin: 0 0 clamp(22px,3vw,34px); font-size: clamp(1.35rem,3vw,1.85rem); line-height: 1.2; text-align: center; }
+.radar-how h4 { margin: 0; color: var(--ink); font-size: 1rem; line-height: 1.35; }
+.radar-how p { margin: 7px 0 0; color: var(--secondary); font-size: .88rem; line-height: 1.5; }
+.radar-flow { --node: 48px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); list-style: none; margin: 0; padding: 0; }
+.radar-marker { position: relative; z-index: 1; display: grid; place-items: center; width: var(--node); height: var(--node); margin-inline: auto; border: 2px solid #2f8992; border-radius: 50%; background: #f9ffff; color: #075064; font: 750 .94rem/1 ui-monospace,monospace; }
+.radar-emoji { display: inline-block; line-height: 1; }
+
+.radar-how--interactive { --filled: 0%; }
+.radar-flow--interactive { position: relative; }
+.radar-flow--interactive::before {
+  content: ""; position: absolute; inset: calc(var(--node) / 2) 16.666% auto;
+  height: 3px; background: linear-gradient(to right,#137986 var(--filled),#badce1 var(--filled));
+}
+.radar-step-button {
+  position: relative; display: grid; justify-items: center; align-content: start; gap: 9px; width: 100%;
+  padding: 0 6px 12px; border: 0; border-radius: 10px; background: transparent;
+  color: #164e62; font: inherit; font-size: .9rem; font-weight: 700; line-height: 1.35; cursor: pointer;
+}
+.radar-step-button:hover .radar-marker,.radar-step-button:focus-visible .radar-marker { box-shadow: 0 0 0 4px #c2ecee; }
+.radar-step-button:focus-visible { outline: 2px solid #0c586b; outline-offset: 3px; }
+.radar-step-button[aria-current="step"] .radar-marker { background: #0c6575; border-color: #0c6575; color: white; }
+.radar-step-button .radar-emoji { margin-right: .25em; }
+.radar-step-demo { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: clamp(16px,4vw,34px); margin: 13px 0 0; padding: clamp(14px,2.4vw,23px); border: 1px solid #c3e1e6; border-radius: 14px; background: #fff; }
+.radar-step-shot { display: grid; place-items: center; height: 245px; padding: 10px; border-radius: 10px; background: #0b394d; }
+.radar-step-shot img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+@media(max-width: 639px) {
+  .radar-flow--interactive { grid-template-columns: 1fr; gap: 10px; }
+  .radar-flow--interactive::before { display: none; }
+  .radar-step-button { grid-template-columns: var(--node) 1fr; align-items: center; justify-items: start; text-align: left; padding: 0; }
+  .radar-step-demo { grid-template-columns: 1fr; }
+}
+
+.radar-step-detail { grid-column: 2; grid-row: 1; min-width: 0; }
+.radar-step-detail .radar-step-shot { margin-top: 12px; }
+.radar-how-film { grid-column: 1; grid-row: 1; margin: 0; min-width: 0; text-align: center; }
+.radar-how-film figcaption { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 10px; margin-bottom: 12px; color: var(--ink); line-height: 1.4; }
+.radar-how-film figcaption span { color: var(--secondary); font-size: .8rem; }
+.radar-how-film video { display: block; width: min(100%, 200px); height: auto; aspect-ratio: 9/16; margin: 0 auto; border-radius: 12px; background: #0b394d; }
+@media(max-width: 639px) {
+  .radar-step-detail { grid-column: 1; }
+  .radar-how-film { grid-column: 1; grid-row: 2; border-top: 1px solid #c3e1e6; padding-top: 16px; }
+}
+</style>
+</head>
+<body><header id="inicio"><a href="#inicio" aria-label="Radar Tubarão PE, início"><img class="brand-petal" src="radar-site/media/radar-logo.webp" alt="" width="480" height="160"></a><nav class="links" aria-label="Nesta página"><a href="#camadas">Camadas</a><a href="#como">Como funciona</a><a href="#essencia">Sobre</a><a href="#tubarinatos">Os Tubarinatos</a></nav></header>
+<main id="conteudo"><section class="hero radar-preview-hero" aria-labelledby="titulo"><h1 id="titulo">Consulte sua praia <em>antes de entrar no mar.</em></h1><p>Veja os riscos e as condições do mar em Pernambuco.</p><div class="radar-stores"><a href="https://play.google.com/store/apps/details?id=br.com.radartubaraope.app&hl=pt_BR&gl=BR"><img src="radar-site/media/google-play.png" alt="Disponível no Google Play" width="184" height="71"></a><a href="https://apps.apple.com/br/app/id6843193739"><img src="radar-site/media/app-store.svg" alt="Baixar na App Store" width="120" height="40"></a></div><div class="demo" role="group" aria-label="Três telas reais do Radar Tubarão PE"><div class="scene"><div class="side-phone device side l" aria-hidden="true"><img src="radar-site/media/mapa.webp" alt=""></div><div class="side-phone device side r" aria-hidden="true"><img src="radar-site/media/rota.webp" alt=""></div><div class="phone"><img class="frame on" src="radar-site/media/camadas.webp" alt="Mapa de Boa Viagem com os pontos da orla e o painel de camadas aberto" fetchpriority="high"></div></div></div></section>
+<div class="section-transition transition-hero" aria-hidden="true"></div><div class="band radar-prevention-band"><section id="camadas" class="more polished radar-prevention" aria-labelledby="prevention-title"><div class="section-intro"><h2 id="prevention-title">O que você encontra no mapa</h2></div><div class="radar-carousel"><p id="layer-keyboard" class="radar-sr">Use as setas do teclado para navegar e Espaço para pausar ou retomar o carrossel.</p><ul class="layer-track" tabindex="0" aria-label="Camadas do Radar Tubarão PE" aria-describedby="layer-keyboard"><li class="layer-slide"><img class="layer-art" src="radar-site/camadas-ilustradas/acidentes.webp" alt="Mapa com marcadores de ocorrências na orla ao lado de uma ilustração de tubarão." decoding="async"><div class="layer-detail"><img src="radar-site/media/camada-caso.webp" alt="" width="32" height="32" loading="lazy"><div><h3>Acidentes com tubarões</h3><p>Veja no mapa onde ocorreram os incidentes registrados.</p></div></div></li>
+<li class="layer-slide"><img class="layer-art" src="radar-site/camadas-ilustradas/afogamento.webp" alt="Ondas e bandeira de alerta ao lado de um mapa com pontos de risco." decoding="async"><div class="layer-detail"><img src="radar-site/media/camada-mar.webp" alt="" width="32" height="32" loading="lazy"><div><h3>Risco de afogamento</h3><p>Veja os trechos onde o mar pode puxar para longe da areia.</p></div></div></li>
+<li class="layer-slide"><img class="layer-art" src="radar-site/camadas-ilustradas/sinalizacao.webp" alt="Placa de banho proibido na orla e ficha de sinalização do Radar." decoding="async"><div class="layer-detail"><img src="radar-site/media/camada-seguranca.webp" alt="" width="32" height="32" loading="lazy"><div><h3>Placas e guarda-vidas</h3><p>Encontre placas de alerta e postos de guarda-vidas cadastrados.</p></div></div></li>
+<li class="layer-slide"><img class="layer-art" src="radar-site/camadas-ilustradas/mare.webp" alt="Ilustração de um mesmo arrecife em maré alta e maré baixa." loading="lazy" decoding="async"><div class="layer-detail"><img src="radar-site/media/camada-mare.webp" alt="" width="32" height="32" loading="lazy"><div><h3>Nível da maré</h3><p>Confira os horários estimados de maré alta e baixa.</p></div></div></li>
+<li class="layer-slide"><img class="layer-art" src="radar-site/camadas-ilustradas/tempo.webp" alt="Orla e cartão com a previsão do tempo no Radar." loading="lazy" decoding="async"><div class="layer-detail"><img src="radar-site/media/camada-banho.webp" alt="" width="32" height="32" loading="lazy"><div><h3>Tempo agora</h3><p>Veja a previsão de chuva, vento e temperatura para a região.</p></div></div></li>
+<li class="layer-slide"><img class="layer-art" src="radar-site/camadas-ilustradas/especies.webp" alt="Ilustração educativa de um tubarão com a ficha da espécie." loading="lazy" decoding="async"><div class="layer-detail"><img src="radar-site/media/camada-especie.webp" alt="" width="32" height="32" loading="lazy"><div><h3>Espécies de tubarões</h3><p>Conheça os tubarões registrados na região e seu habitat.</p></div></div></li>
+<li class="layer-slide"><img class="layer-art" src="radar-site/camadas-ilustradas/servicos.webp" alt="Quiosque na orla e mapa dos pontos de Wi-Fi grátis." loading="lazy" decoding="async"><div class="layer-detail"><img src="radar-site/media/camada-barracas.webp" alt="" width="32" height="32" loading="lazy"><div><h3>Serviços da orla</h3><p>Localize Wi-Fi grátis, quiosques, banheiros e outros serviços cadastrados.</p></div></div></li>
+<li class="layer-slide"><img class="layer-art" src="radar-site/camadas-ilustradas/expedicao.webp" alt="Ilustração do jogo com uma câmera fotografando a vida marinha nos arrecifes." loading="lazy" decoding="async"><div class="layer-detail"><img src="radar-site/media/camada-expedicao.jpg" alt="" width="32" height="32" loading="lazy"><div><h3>Expedição aos Arrecifes</h3><p>Fotografe espécies e complete seu álbum no jogo educativo.</p></div></div></li></ul></div></section></div>
+<div class="band essence-band radar-preview-about"><section id="essencia" class="more polished" aria-labelledby="essence-title"><div class="section-intro"><h2 id="essence-title">O que é o Radar Tubarão PE?</h2><p>Um <strong>mapa da orla de Pernambuco</strong> para consultar riscos, condições do mar e serviços antes de ir à praia.</p></div><div class="radar-overview radar-about-compact"><div id="como" class="radar-how radar-how--interactive" aria-labelledby="radar-how-title">
+<h3 id="radar-how-title">Como funciona</h3>
+<ol class="radar-flow radar-flow--interactive" role="list">
+  <li><button class="radar-step-button" type="button" aria-controls="radar-step-demo" aria-current="step"><span class="radar-marker" aria-hidden="true">1</span><span><span class="radar-emoji" aria-hidden="true">🗺️</span>Abra o mapa</span></button></li>
+  <li><button class="radar-step-button" type="button" aria-controls="radar-step-demo"><span class="radar-marker" aria-hidden="true">2</span><span><span class="radar-emoji" aria-hidden="true">🧭</span>Escolha uma camada</span></button></li>
+  <li><button class="radar-step-button" type="button" aria-controls="radar-step-demo"><span class="radar-marker" aria-hidden="true">3</span><span><span class="radar-emoji" aria-hidden="true">🦈</span>Confira os pontos no mapa</span></button></li>
+</ol>
+<div class="radar-step-demo" id="radar-step-demo">
+  <div class="radar-step-detail">
+    <div aria-live="polite"><h4>Abra o mapa</h4><p hidden></p></div>
+    <div class="radar-step-shot"><img src="radar-site/media/mapa.webp" alt="Mapa da orla de Boa Viagem aberto no Radar" width="540" height="1170"></div>
+  </div>
+  <figure class="radar-how-film">
+    <figcaption><strong>Veja como usar o Radar</strong><span>34 segundos</span></figcaption>
+    <video controls playsinline preload="none" width="480" height="854" aria-label="Vídeo de 34 segundos sobre como usar o Radar Tubarão PE" poster="radar-site/media/radar-primeiro-acesso-capa.webp">
+      <source src="radar-site/media/radar-primeiro-acesso-web.mp4" type="video/mp4">
+    </video>
+  </figure>
+</div>
+</div><div id="recursos" class="radar-about-resources"><h3>Mais no Radar</h3><ul><li><h4>Wi-Fi grátis</h4><p>Pontos do Conecta Recife.</p></li><li><h4>Estacionamento</h4><p>Opções perto da praia.</p></li><li><h4>Fotos e Histórico</h4><p>Registre e reveja suas visitas.</p></li><li><h4>Notícias e avisos</h4><p><a href="https://www2.cprh.pe.gov.br/monitoramento-ambiental/balneabilidade/">Boletim da CPRH</a></p></li></ul></div></div><p class="radar-overview-note">Na praia, siga a sinalização e as orientações dos guarda-vidas.</p></section></div><div class="band essence-band"><section class="more polished radar-series" id="tubarinatos"><img src="radar-site/camadas-ilustradas/tubarinatos-familia.webp" width="960" height="540" loading="lazy" alt="A família de Os Tubarinatos e o siri Pipoco em uma cena nos arrecifes"><div class="section-intro"><h2>Os Tubarinatos</h2><p>Uma série do Radar Tubarão PE para crianças e adultos, com humor e histórias sobre a vida marinha e o respeito ao habitat dos tubarões.</p><a class="cta" href="https://www.youtube.com/@OsTubarinatos">Assistir no YouTube</a></div></section></div>
+</main>
+<footer id="rodape" class="site-footer"><div class="footer-main"><section class="footer-brand"><a class="footer-logo" href="#inicio"><img src="radar-site/media/radar-logo.webp" width="480" height="160" alt="Radar Tubarão PE"></a><p>Mapa de prevenção, condições do mar e informações da orla de Pernambuco.</p></section><nav aria-label="Navegação do rodapé"><h2>Navegação</h2><ul><li><a href="#como">Como funciona</a></li><li><a href="#camadas">Camadas do mapa</a></li><li><a href="#tubarinatos">Os Tubarinatos</a></li></ul></nav><section><h2>Acessos</h2><ul><li><a href="https://app.radartubaraope.com.br/">Versão web</a></li><li><a href="https://play.google.com/store/apps/details?id=br.com.radartubaraope.app&hl=pt_BR&gl=BR">Google Play</a></li><li><a href="https://apps.apple.com/br/app/id6843193739">App Store</a></li></ul></section><section class="footer-company"><h2>Responsável pela plataforma</h2><p>VitalSense Tecnologia e Bem-Estar Ltda.</p><p>CNPJ 62.329.434/0001-97</p><p><a href="mailto:contato@vitalsenseapp.com.br">contato@vitalsenseapp.com.br</a></p><h2>Redes sociais</h2><ul><li><a href="https://www.instagram.com/radartubaraope/">Instagram do Radar</a></li><li><a href="https://www.youtube.com/@OsTubarinatos">YouTube de Os Tubarinatos</a></li><li><a href="https://www.instagram.com/ostubarinatos/">Instagram de Os Tubarinatos</a></li><li><a href="https://www.tiktok.com/@ostubarinatos">TikTok de Os Tubarinatos</a></li></ul></section></div><div class="section-transition transition-legal" aria-hidden="true"></div><div class="footer-legal"><div class="footer-legal-inner"><span>© 2026 Radar Tubarão PE</span><div><a href="https://app.radartubaraope.com.br/termos-de-uso">Termos de uso</a><a href="https://app.radartubaraope.com.br/privacidade">Privacidade</a></div></div></div></footer>
+<script src="radar-site/carrossel-aprovacao.js" defer></script><script>
+(() => {
+  const section = document.querySelector('.radar-how--interactive');
+  const buttons = [...section.querySelectorAll('.radar-step-button')];
+  const panel = section.querySelector('.radar-step-demo');
+  const title = panel.querySelector('h4');
+  const description = panel.querySelector('p');
+  const image = panel.querySelector('img');
+  const steps = [{"emoji":"🗺️","title":"Abra o mapa","image":"media/mapa.webp","alt":"Mapa da orla de Boa Viagem aberto no Radar"},{"emoji":"🧭","title":"Escolha uma camada","image":"media/camadas.webp","alt":"Painel Camadas do mapa aberto no Radar"},{"emoji":"🦈","title":"Confira os pontos no mapa","example":"Por exemplo, veja onde houve acidentes com tubarões.","image":"camadas-ilustradas/acidentes.webp","alt":"Ilustração da camada de acidentes com tubarões com marcadores no mapa"}];
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => {
+      section.querySelector('[aria-current="step"]').removeAttribute('aria-current');
+      button.setAttribute('aria-current', 'step');
+      section.style.setProperty('--filled', `${index * 50}%`);
+      const step = steps[index];
+      title.textContent = step.title;
+      description.textContent = step.example || '';
+      description.hidden = !step.example;
+      image.alt = step.alt;
+      image.src = 'radar-site/' + step.image;
+    });
+  });
+})();
+</script>
+<script>
+(() => {
+  if (location.hostname !== 'htmlpreview.github.io') return;
+  const sourcePage = new URL(location.search.slice(1));
+  if (sourcePage.origin !== 'https://raw.githubusercontent.com') return;
+  const video = document.querySelector('.radar-how-film video');
+  for (const [element, attribute] of [[video, 'poster'], [video.querySelector('source'), 'src']]) {
+    const asset = new URL(element.getAttribute(attribute), sourcePage);
+    element.setAttribute(attribute, asset.href);
+  }
+})();
+</script>
+</body></html>
