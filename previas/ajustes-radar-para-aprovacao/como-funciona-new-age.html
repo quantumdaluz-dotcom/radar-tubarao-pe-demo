@@ -1,14 +1,16 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta property="og:type" content="website"><meta property="og:title" content="Radar Tubarão PE"><meta property="og:description" content="Consulte sua praia e explore as condições do mar e as informações da orla de Pernambuco."><meta property="og:url" content="https://radartubaraope.com.br/"><meta property="og:image" content="https://radartubaraope.com.br/radar-site/media/mapa.webp"><title>Radar Tubarão PE · Prévia de ajustes</title><meta name="description" content="Consulte informações sobre a orla de Pernambuco, as condições do mar e registros históricos no mapa do Radar Tubarão PE."><link rel="stylesheet" href="radar-site/vitalsense-base.css"><link rel="stylesheet" href="radar-site/radar.css"><link rel="stylesheet" href="radar-site/abertura-20261211.css"><link rel="stylesheet" href="radar-site/carrossel-20261211.css"><link rel="stylesheet" href="radar-site/ajustes-aprovacao.css"><style>
 #essencia.radar-about-split {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
   grid-template-areas: "copy media";
   align-items: start;
-  gap: clamp(20px, 2.7vw, 32px) clamp(32px, 5vw, 74px);
+  max-width: 1300px;
+  padding-block-end: clamp(24px, 3vw, 40px);
+  gap: clamp(20px, 2.7vw, 32px) clamp(24px, 3.5vw, 54px);
   text-align: left;
   scroll-margin-top: 16px;
 }
-.radar-split-copy { grid-area: copy; align-self: center; display: grid; gap: clamp(20px,3.3vw,36px); min-width: 0; }
+.radar-split-copy { grid-area: copy; align-self: center; display: grid; gap: clamp(24px,3.3vw,40px); min-width: 0; }
 #essencia .radar-split-intro h2 {
   max-width: 19ch;
   margin: 0 0 12px;
@@ -21,38 +23,53 @@
 .radar-split-intro strong { padding-inline: .13em; border-radius: 4px; background: #d5f2ef; color: #073d4d; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 #essencia .radar-split-how { scroll-margin-top: 22px; text-align: left; }
 #essencia .radar-split-how h3 { text-align: left; }
-.radar-split-how h3 { margin: 0 0 13px; font-size: clamp(1.15rem, 2vw, 1.36rem); color: var(--ink); }
+.radar-split-how h3 { margin: 0 0 clamp(16px,2.4vw,26px); font-size: clamp(1.15rem, 2vw, 1.45rem); color: var(--ink); }
 .radar-video-steps {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: clamp(18px,2.8vw,32px) clamp(10px,2.3vw,26px);
-  max-width: 35rem;
+  gap: clamp(24px,3.6vw,46px) clamp(14px,2.7vw,36px);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 #essencia .radar-video-steps li { min-width: 0; text-align: center; }
-.radar-feature-icon { display: block; width: clamp(32px,4vw,44px); height: auto; margin: 0 auto 9px; color: #087b8b; }
-.radar-video-steps strong { display: block; color: #164e62; font-size: clamp(.89rem,1.5vw,1rem); line-height: 1.35; }
-.radar-video-steps p { margin: 4px 0 0; color: var(--secondary); font-size: .82rem; line-height: 1.4; }
+.radar-feature-icon { display: block; width: clamp(52px,5.4vw,76px); height: auto; margin: 0 auto 12px; color: #087b8b; }
+.radar-video-steps strong { display: block; color: #164e62; font-size: clamp(1.1rem,1.65vw,1.42rem); line-height: 1.35; }
+.radar-video-steps p { margin: 6px 0 0; color: var(--secondary); font-size: .9rem; line-height: 1.4; }
 .radar-split-media {
   grid-area: media;
-  align-self: stretch;
+  align-self: center;
+  width: 100%;
   display: grid;
   place-items: center;
-  padding: clamp(16px, 2.5vw, 30px);
+  padding: clamp(16px, 2.1vw, 27px);
   border-radius: 22px;
   background:
     radial-gradient(circle at 52% 49%, #c1e6e5 0 49%, transparent 49.3% 57%, #fff7 57.3% 58%, transparent 58.3%),
     linear-gradient(150deg, #e6f4f5, #d3ebe9);
 }
-.radar-how-film { width: min(100%, 278px); margin: 0; text-align: center; }
+.radar-how-film { width: min(100%, 304px); margin: 0; text-align: center; }
 .radar-how-film figcaption { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 8px; margin-bottom: 10px; color: #164e62; font-size: .94rem; line-height: 1.35; }
 .radar-how-film figcaption span { color: var(--secondary); font-size: .79rem; }
 .radar-how-film video { display: block; box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 9/16; margin: 0 auto; border: 4px solid #143e52; border-radius: 20px; background: #0b394d; box-shadow: 0 14px 28px #0b394d29; }
-@media (max-width: 767px) {
+.band.radar-preview-about { background: #f8fcfd; }
+.section-transition.radar-transition-series {
+  --transition-from: #f8fcfd;
+  --transition-mid: #d5ecef;
+  --transition-to: #e9f6f7;
+  --wave-color: #8fcbd260;
+  --wave-origin: 68%;
+  height: clamp(28px, 4vw, 52px);
+}
+.band.radar-series-band { background: linear-gradient(180deg,#e9f6f7,var(--essence-paper,#f4f8f9) 75%); }
+.radar-series-band #tubarinatos { padding-block-start: clamp(26px, 3.8vw, 54px); }
+@media (max-width: 840px) {
   #essencia.radar-about-split { grid-template-columns: minmax(0,1fr); grid-template-areas: "copy" "media"; gap: 22px; }
   #essencia .radar-split-intro h2 { max-width: none; }
+  .radar-video-steps { gap: 24px 13px; }
+  .radar-feature-icon { width: clamp(42px, 11vw, 58px); margin-bottom: 9px; }
+  .radar-video-steps strong { font-size: clamp(.96rem, 3.7vw, 1.15rem); }
+  .radar-video-steps p { font-size: .82rem; }
   .radar-how-film { width: min(100%, 242px); }
 }
 </style>
@@ -104,7 +121,8 @@
   </div>
   
 </section>
-</div><div class="band essence-band"><section class="more polished radar-series" id="tubarinatos"><img src="radar-site/camadas-ilustradas/tubarinatos-familia.webp" width="960" height="540" loading="lazy" alt="A família de Os Tubarinatos e o siri Pipoco em uma cena nos arrecifes"><div class="section-intro"><h2>Os Tubarinatos</h2><p>Uma série do Radar Tubarão PE para crianças e adultos, com humor e histórias sobre a vida marinha e o respeito ao habitat dos tubarões.</p><a class="cta" href="https://www.youtube.com/@OsTubarinatos">Assistir no YouTube</a></div></section></div>
+</div><div class="section-transition radar-transition-series" aria-hidden="true"></div>
+<div class="band essence-band radar-series-band"><section class="more polished radar-series" id="tubarinatos"><img src="radar-site/camadas-ilustradas/tubarinatos-familia.webp" width="960" height="540" loading="lazy" alt="A família de Os Tubarinatos e o siri Pipoco em uma cena nos arrecifes"><div class="section-intro"><h2>Os Tubarinatos</h2><p>Uma série do Radar Tubarão PE para crianças e adultos, com humor e histórias sobre a vida marinha e o respeito ao habitat dos tubarões.</p><a class="cta" href="https://www.youtube.com/@OsTubarinatos">Assistir no YouTube</a></div></section></div>
 </main>
 <footer id="rodape" class="site-footer"><div class="footer-main"><section class="footer-brand"><a class="footer-logo" href="#inicio"><img src="radar-site/media/radar-logo.webp" width="480" height="160" alt="Radar Tubarão PE"></a><p>Mapa de prevenção, condições do mar e informações da orla de Pernambuco.</p></section><nav aria-label="Navegação do rodapé"><h2>Navegação</h2><ul><li><a href="#como">Como funciona</a></li><li><a href="#camadas">Camadas do mapa</a></li><li><a href="#tubarinatos">Os Tubarinatos</a></li></ul></nav><section><h2>Acessos</h2><ul><li><a href="https://app.radartubaraope.com.br/">Versão web</a></li><li><a href="https://play.google.com/store/apps/details?id=br.com.radartubaraope.app&hl=pt_BR&gl=BR">Google Play</a></li><li><a href="https://apps.apple.com/br/app/id6843193739">App Store</a></li></ul></section><section class="footer-company"><h2>Responsável pela plataforma</h2><p>VitalSense Tecnologia e Bem-Estar Ltda.</p><p>CNPJ 62.329.434/0001-97</p><p><a href="mailto:contato@vitalsenseapp.com.br">contato@vitalsenseapp.com.br</a></p><h2>Redes sociais</h2><ul><li><a href="https://www.instagram.com/radartubaraope/">Instagram do Radar</a></li><li><a href="https://www.youtube.com/@OsTubarinatos">YouTube de Os Tubarinatos</a></li><li><a href="https://www.instagram.com/ostubarinatos/">Instagram de Os Tubarinatos</a></li><li><a href="https://www.tiktok.com/@ostubarinatos">TikTok de Os Tubarinatos</a></li></ul></section></div><div class="section-transition transition-legal" aria-hidden="true"></div><div class="footer-legal"><div class="footer-legal-inner"><span>© 2026 Radar Tubarão PE</span><div><a href="https://app.radartubaraope.com.br/termos-de-uso">Termos de uso</a><a href="https://app.radartubaraope.com.br/privacidade">Privacidade</a></div></div></div></footer>
 <script src="radar-site/carrossel-aprovacao.js" defer></script>
