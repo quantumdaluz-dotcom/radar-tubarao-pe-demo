@@ -116,7 +116,16 @@
 .site-footer ul.radar-social-icons { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
 .site-footer .radar-social-icons li { margin: 0; }
 .site-footer .radar-social-icons a { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #498294; border-radius: 50%; color: #fff; background: #15465a; }
-.site-footer .radar-social-icons a:hover, .site-footer .radar-social-icons a:focus-visible { color: #10394b; background: #c5eff0; }
+.site-footer .radar-social-icons a[href*="instagram.com/"] {
+  border-color: #ee8cb0;
+  background: linear-gradient(35deg, #ba4d14 3%, #c82368 46%, #7132a5 85%);
+}
+.site-footer .radar-social-icons a[href*="youtube.com/"] { border-color: #ff777b; background: #e2002a; }
+.site-footer .radar-social-icons a[href*="tiktok.com/"] { border-color: #6099a1; background: #0d141a; }
+.site-footer .radar-social-icons a[href*="tiktok.com/"] svg {
+  filter: drop-shadow(-1px -0.5px #25f4ee) drop-shadow(1px 0.5px #fe2c55);
+}
+.site-footer .radar-social-icons a:hover { border-color: #fff; }
 .site-footer .radar-social-icons a:focus-visible { outline: 2px solid #c5eff0; outline-offset: 3px; }
 .site-footer .radar-social-icons svg { width: 19px; height: 19px; }
 </style>
