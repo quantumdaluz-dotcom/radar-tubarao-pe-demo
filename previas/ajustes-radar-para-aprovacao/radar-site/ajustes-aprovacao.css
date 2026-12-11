@@ -1,7 +1,7 @@
 body > header { display: flex; justify-content: space-between; column-gap: 18px; }
 body > header .links { width: auto; }
 .radar-preview-hero { padding-top: clamp(24px, 3.4vw, 48px); padding-bottom: clamp(24px, 4vw, 46px); }
-.radar-preview-hero .radar-stores { position: relative; z-index: 3; margin-top: 14px; }
+.radar-preview-hero .radar-stores { position: relative; z-index: 3; }
 .radar-preview-hero .demo { max-width: 700px; margin: 14px auto 0; }
 .radar-preview-hero .demo .scene { --phone-width: clamp(140px, 19vw, 213px); height: clamp(300px, 38vw, 445px); }
 .radar-preview-hero .demo .side-phone { opacity: .76; }
