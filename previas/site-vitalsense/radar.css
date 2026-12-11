@@ -1,0 +1,76 @@
+:root {
+  --brand-indigo: #07516c;
+  --brand-berry: #0b696c;
+  --brand-violet: #116e87;
+  --brand-lilac: #35a7ae;
+  --brand-blue: #a8eff1;
+  --hero-deep: #062b42;
+  --page-paper: #f7fbfc;
+  --ink: #112f42;
+  --secondary: #385b6b;
+  --border: #cbdfe4;
+  --journey-paper: #e8f4f6;
+  --essence-paper: #f8fcfd;
+  --plans-paper: #eaf5f7;
+  --footer-paper: #10384a;
+  --legal-paper: #082a3b;
+}
+body > header .brand-petal { width: clamp(107px, 14vw, 175px); }
+body > header { min-height: 74px; }
+.hero {
+  background: linear-gradient(to bottom, transparent 86%, var(--brand-indigo)),
+    radial-gradient(ellipse at 50% 76%, var(--brand-violet), var(--brand-indigo) 65%, var(--hero-deep));
+}
+.hero h1 { max-width: 990px; }
+.hero h1 em { color: #b6f3ee; }
+.hero .radar-primary, .last .radar-primary { display: inline-flex; align-items: center; gap: 12px; background: #e6fbfc; color: #083a52; position: relative; z-index: 1; }
+.hero .demo { margin-top: 20px; }
+.demo .scene { --phone-width: clamp(134px, 17vw, 211px); height: clamp(300px, 37vw, 450px); }
+.phone .frame, .side-phone img { object-fit: cover; object-position: top; }
+.side-phone img { filter: brightness(.84); }
+.radar-stores { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 11px; }
+.radar-stores a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+.radar-stores a:first-child img { width: auto; height: 54px; }
+.radar-stores a:last-child img { width: auto; height: 40px; }
+.feature-panel .journey-list li { grid-template-columns: 1fr; }
+.deck-card img { width: 100%; height: auto; }
+.radar-watch { display: flex; align-items: center; gap: 14px; margin-top: 17px; padding: 10px; border: 1px solid var(--border); border-radius: 16px; color: var(--ink); background: var(--page-paper); }
+.radar-watch img { border-radius: 8px; object-fit: cover; }
+.radar-watch small { display: block; margin-top: 5px; }
+.essence-highlights > li { grid-template-columns: 1fr; }
+.plan-comparison td { text-align: left; }
+.plan-comparison .feature-col { width: 38%; }
+.radar-series { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(20px, 5vw, 56px); }
+.radar-series .section-intro { text-align: left; margin: 0; }
+.radar-series img { width: 100%; height: auto; border-radius: 18px; }
+.radar-series .cta { margin-top: 14px; width: fit-content; }
+.last { background: linear-gradient(180deg,var(--brand-indigo),#084961 64%,#0e3c50); }
+.last .radar-stores { margin-top: 14px; }
+.transition-hero { --transition-mid:#8ec3cc; --wave-color:#d7f3f780; }
+.transition-about, .transition-plans { --transition-mid:#e0eff1; --wave-color:#99ccd335; }
+.transition-download { --transition-mid:#86bac6; --wave-color:#ddf5f790; }
+.transition-footer { --transition-from:#0e3c50; --transition-mid:#103a4d; --wave-color:#497d8736; }
+.transition-legal { --transition-mid:#0d3042; --wave-color:#46717d36; }
+.footer-brand .footer-logo { width: 165px; height: auto; padding: 9px; }
+.footer-brand .footer-logo img { width: 100%; height: auto; }
+dialog { width: min(410px, calc(100% - 22px)); max-height: calc(100dvh - 20px); border: 1px solid var(--border); border-radius: 16px; padding: 12px; color: var(--ink); }
+dialog::backdrop { background: #062336d9; }
+.radar-video-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.radar-video-head h2 { font-size: 1rem; margin: 0; }
+.radar-video-head button { min-width: 44px; min-height: 44px; border: 1px solid var(--border); border-radius: 8px; font-size: 1.4rem; background: #fff; color: var(--ink); cursor: pointer; }
+dialog video { display: block; width: auto; max-width: 100%; height: min(76dvh, 650px); margin: auto; background: #000; }
+@media (max-width: 660px) {
+  body > header { min-height: 58px; }
+  .demo .scene { --phone-width: clamp(117px, 37vw, 152px); height: clamp(245px, 74vw, 315px); }
+  .radar-series { grid-template-columns: 1fr; }
+}
+
+.hero h1 { margin-inline: auto; }
+.hero .phone { border-color: #052b41; box-shadow: 0 22px 45px #041d3290, 0 0 0 1px #ade2ec; }
+.hero .side-phone { border-color: #08394c; }
+.plan-comparison thead th { background: #e8f4f6; }
+.plan-comparison thead th:last-child { background: #d9eef0; }
+@media (max-width: 660px) {
+  body > header .links { gap: clamp(7px, 3vw, 20px); font-size: clamp(10px, 3.1vw, 13px); }
+  body > header .links a { white-space: nowrap; }
+}
