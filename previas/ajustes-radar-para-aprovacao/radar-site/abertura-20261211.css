@@ -1,0 +1,23 @@
+.hero p { max-width: 660px; margin-inline: auto; }
+.radar-prevention { padding-bottom: clamp(10px, 2vw, 22px); }
+.radar-prevention .section-intro { margin-bottom: clamp(16px, 3vw, 26px); }
+.radar-prevention .radar-layer-grid-priority { margin-bottom: 0; }
+.radar-bulletin { display: inline-block; color: var(--brand-indigo); font-size: .9rem; font-weight: 720; margin-top: 8px; }
+.radar-scene-pause {
+  display: grid;
+  place-items: center;
+  opacity: 1;
+  pointer-events: auto;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  min-width: 44px;
+  min-height: 44px;
+  border-color: #b4e3ea;
+  background: #06354c;
+  color: #fff;
+}
+.radar-scene-pause[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hero .frame { transition: none; }
+}

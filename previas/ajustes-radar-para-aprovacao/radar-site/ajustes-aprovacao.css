@@ -1,0 +1,31 @@
+body > header { display: flex; justify-content: space-between; column-gap: 18px; }
+body > header .links { width: auto; }
+.radar-preview-hero { padding-top: clamp(24px, 3.4vw, 48px); padding-bottom: clamp(24px, 4vw, 46px); }
+.radar-preview-hero .radar-stores { position: relative; z-index: 3; }
+.radar-preview-hero .demo { max-width: 700px; margin: 14px auto 0; }
+.radar-preview-hero .demo .scene { --phone-width: clamp(140px, 19vw, 213px); height: clamp(300px, 38vw, 445px); }
+.radar-preview-hero .demo .side-phone { opacity: .76; }
+.radar-preview-hero .side-phone img { filter: brightness(.95); }
+.radar-preview-hero .phone img { object-fit: fill; }
+.radar-preview-hero .phone, .radar-preview-hero .side-phone { animation: none; }
+.radar-prevention .section-intro, .radar-prevention .section-intro h2 { text-align: center; }
+.layer-track { scrollbar-width: none; padding-bottom: 0; }
+.layer-track::-webkit-scrollbar { display: none; }
+.radar-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.radar-preview-about { background: #f8fcfd; }
+.radar-preview-about .section-intro p { max-width: 58ch; }
+.radar-preview-about .section-intro strong { background: #d5f2ef; color: #073d4d; border-radius: 4px; padding-inline: .13em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.radar-overview { border-radius: 17px; border: 1px solid var(--border); background: #eef7f8; padding: clamp(14px, 2.3vw, 26px); }
+.radar-overview-flow { max-width: 68ch; margin-inline: auto; text-align: center; }
+.radar-overview-flow h3 { font-size: clamp(17px, 2vw, 22px); margin: 0 0 4px; }
+.radar-overview-flow p { margin: 0; color: var(--secondary); line-height: 1.5; }
+.radar-overview .radar-extras { margin-top: 16px; padding: 14px 16px; background: white; border: 1px solid var(--border); }
+.radar-overview .radar-extras > h3 { margin-bottom: 10px; }
+.radar-overview #recursos { padding-top: 0; }
+.radar-overview-note { margin: 12px 0 0; color: var(--secondary); font-size: .85rem; text-align: center; }
+@media (max-width: 660px) {
+  body > header { flex-wrap: wrap; justify-content: center; min-height: 0; row-gap: 3px; padding-block: 10px; }
+  body > header .links { width: auto; order: initial; }
+  .radar-preview-hero .demo .scene { --phone-width: clamp(112px, 37vw, 151px); height: clamp(236px, 71vw, 311px); }
+}
+@media (max-width: 380px) { .radar-overview .radar-extras ul { grid-template-columns: 1fr; } }
