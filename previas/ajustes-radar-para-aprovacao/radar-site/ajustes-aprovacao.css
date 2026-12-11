@@ -9,6 +9,7 @@ body > header .links { width: auto; }
 .radar-preview-hero .phone img { object-fit: fill; }
 .radar-preview-hero .phone, .radar-preview-hero .side-phone { animation: none; }
 .radar-prevention .section-intro, .radar-prevention .section-intro h2 { text-align: center; }
+.radar-prevention .section-intro p { margin-inline: auto; text-align: center; }
 .layer-track { scrollbar-width: none; padding-bottom: 0; }
 .layer-track::-webkit-scrollbar { display: none; }
 .radar-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
