@@ -40,3 +40,15 @@ body > header .links { width: auto; }
 @media (max-width: 680px) {
   .radar-about-resources ul { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px 9px; }
 }
+
+.radar-overview-steps > h3 { margin: 0 0 12px; font-size: clamp(1.05rem, 2vw, 1.35rem); }
+.radar-visual-steps { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; list-style: none; padding: 0; margin: 0; text-align: left; }
+.radar-visual-steps > li { padding: 12px; border: 1px solid var(--border); border-radius: 13px; background: white; }
+.radar-visual-steps h4 { display: flex; align-items: center; gap: 8px; color: var(--brand-indigo); font-size: clamp(.94rem,1.6vw,1.08rem); margin: 0 0 9px; }
+.radar-visual-steps h4 span { display: grid; place-items: center; border-radius: 50%; min-width: 27px; height: 27px; color: #073b51; background: #d5f1ee; font-weight: 780; }
+.radar-step-screen { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; }
+.radar-visual-steps p { color: var(--secondary); margin: 9px 0 0; font-size: .9rem; }
+.radar-step-topics { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; list-style: none; padding: 0; margin: 9px 0 0; }
+.radar-step-topics li { display: flex; align-items: center; gap: 4px; color: var(--ink); font-size: .8rem; font-weight: 670; }
+.radar-step-topics img { border-radius: 4px; object-fit: contain; }
+@media (max-width: 620px) { .radar-visual-steps { grid-template-columns: 1fr; gap: 10px; } }
