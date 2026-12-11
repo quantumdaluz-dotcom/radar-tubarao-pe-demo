@@ -68,7 +68,7 @@
   z-index: -1;
   position: absolute;
   left: 0;
-  width: 78%;
+  width: min(96%, 416px);
   aspect-ratio: 1;
   border-radius: 50%;
   background: linear-gradient(145deg,#07566e,#83d4d2);
@@ -76,16 +76,16 @@
 .radar-new-age-row .shape-1, .radar-new-age-row .shape-2 { position: absolute; z-index: -1; fill: #087b8b; }
 .radar-new-age-row .shape-1 { top: 9%; right: 4%; width: 16px; transform: rotate(10deg); }
 .radar-new-age-row .shape-2 { bottom: 14%; left: 10%; width: 11px; }
-.radar-how-film { width: min(100%, 280px); margin: 0; text-align: center; }
+.radar-how-film { width: min(100%, clamp(245px, 20vw, 294px)); margin: 0; text-align: center; }
 .radar-how-film figcaption { margin: 0 0 9px; color: #164e62; font-size: .94rem; line-height: 1.35; }
-.radar-how-film .device {
+.radar-how-film .radar-video-frame {
   padding: 4px;
   border: 2px solid #234f62;
   border-radius: 24px;
   background: #0b2534;
   box-shadow: 0 10px 25px #0b394d36, inset 0 0 0 1px #7195a0;
 }
-.radar-how-film .screen { overflow: hidden; border-radius: 18px; background: #0b394d; }
+.radar-how-film .radar-video-screen { overflow: hidden; border-radius: 18px; background: #0b394d; }
 .radar-how-film video { display: block; width: 100%; height: auto; aspect-ratio: 9/16; }
 .band.radar-preview-about { background: #f8fcfd; }
 .section-transition.radar-transition-series {
@@ -106,9 +106,9 @@
   .radar-feature-icon { width: clamp(42px, 11vw, 58px); }
   .radar-video-steps strong { margin-top: 8px; font-size: clamp(.96rem, 3.7vw, 1.15rem); }
   .radar-video-steps p { font-size: .82rem; }
-  .radar-new-age-row .circle { left: 50%; width: min(78%, 320px); transform: translateX(-50%); }
+  .radar-new-age-row .circle { left: 50%; width: min(88%, 344px); transform: translateX(-50%); }
   .radar-new-age-row .shape-1, .radar-new-age-row .shape-2 { display: none; }
-  .radar-how-film { width: min(100%, 242px); }
+  .radar-how-film { width: min(80%, 248px); }
 }
 </style>
 </head>
@@ -186,7 +186,7 @@ THE SOFTWARE.
       <svg class="shape-2" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50"/></svg>
       <figure class="radar-how-film">
     <figcaption><strong>Veja o vídeo</strong></figcaption>
-    <div class="device-wrapper"><div class="device"><div class="screen"><video controls playsinline preload="none" width="480" height="854" aria-label="Vídeo de 34 segundos sobre como usar o Radar Tubarão PE" poster="radar-site/media/radar-primeiro-acesso-capa.webp">
+    <div class="radar-video-wrapper"><div class="radar-video-frame"><div class="radar-video-screen"><video controls playsinline preload="none" width="480" height="854" aria-label="Vídeo de 34 segundos sobre como usar o Radar Tubarão PE" poster="radar-site/media/radar-primeiro-acesso-capa.webp">
       <source src="radar-site/media/radar-primeiro-acesso-web.mp4" type="video/mp4">
     </video></div></div></div>
   </figure>
